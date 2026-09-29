@@ -1,4 +1,6 @@
 import type { BlockRegistry } from "../blocks";
+import { keyedItems } from "../blocks/elements";
+import type { FieldMap } from "../blocks/fields";
 import { sanitizeSiteLayout } from "../theme/layout";
 import { sanitizeOverrides } from "../theme/overrides";
 import { sanitizeSiteStyles } from "../theme/slots";
@@ -16,6 +18,25 @@ import { CURRENT_SCHEMA_VERSION, type ProjectDocument } from "./types";
 const MIGRATIONS: Record<number, (doc: RawDocument, registry: BlockRegistry) => RawDocument> = {
   1: migrateV1,
   2: migrateV2,
+  3: (doc, registry) => {
+    const upgrade = (section: { variant: string; props: Record<string, unknown> }) => {
+      const def = registry.get(section.variant);
+      if (!def) return;
+      for (const [key, field] of Object.entries(def.fields as FieldMap)) {
+        if (field.kind === "repeater" && Array.isArray(section.props?.[key])) {
+          const items = section.props[key] as unknown[];
+          if (items.every(item => item && typeof item === "object" && !Array.isArray(item))) {
+            section.props[key] = keyedItems(items as Record<string, unknown>[]);
+          }
+        }
+      }
+    };
+    for (const page of (doc.pages ?? []) as { sections: { variant: string; props: Record<string, unknown> }[] }[]) {
+      for (const section of page.sections ?? []) upgrade(section);
+    }
+    for (const section of Object.values(doc.shared ?? {}) as { variant: string; props: Record<string, unknown> }[]) upgrade(section);
+    return { ...doc, schemaVersion: 4 };
+  },
 };
 
 export type LoadResult = {

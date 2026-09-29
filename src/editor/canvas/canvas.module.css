@@ -239,3 +239,12 @@
   opacity: 0.3;
   cursor: default;
 }
+.elementHover {
+  position: absolute;
+  pointer-events: none;
+  border: 1px dashed var(--editor-select);
+  color: var(--editor-text);
+  font: 11px / 1.4 var(--editor-font);
+  z-index: 4;
+  overflow: hidden;
+}

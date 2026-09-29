@@ -27,6 +27,10 @@ export type ButtonVariant = "filled" | "outlined" | "ghost" | "link";
 export type SlotDef = {
   label: string;
   role: ElementRole;
+  /** Content fields edited by this element; repeated fields use `items.title`. */
+  fields?: readonly string[];
+  /** A declared boolean content field controlling this optional element. */
+  visibility?: string;
   /** The element repeats (a card in a list): one style applies to every item */
   repeats?: boolean;
   /** Restricts the role's controls; defaults to all of them */

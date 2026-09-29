@@ -56,12 +56,12 @@ export default defineBlock({
   component: FeaturesCards,
   design: {
     slots: {
-      eyebrow: { label: "Eyebrow", role: "pill" },
-      heading: { label: "Heading", role: "heading" },
-      intro: { label: "Intro", role: "body" },
-      card: { label: "Card", role: "card", repeats: true },
-      cardTitle: { label: "Card title", role: "subheading", repeats: true },
-      cardText: { label: "Card text", role: "body", repeats: true },
+      eyebrow: { fields: ["eyebrow"], label: "Eyebrow", role: "pill" },
+      heading: { fields: ["heading"], label: "Heading", role: "heading" },
+      intro: { fields: ["intro"], label: "Intro", role: "body" },
+      card: { fields: ["items.title","items.description"], label: "Card", role: "card", repeats: true },
+      cardTitle: { fields: ["items.title"], label: "Card title", role: "subheading", repeats: true },
+      cardText: { fields: ["items.description"], label: "Card text", role: "body", repeats: true },
     },
   },
 });

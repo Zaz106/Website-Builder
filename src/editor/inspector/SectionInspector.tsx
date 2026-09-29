@@ -20,7 +20,8 @@ import {
   type SlotDef,
 } from "@/core/theme";
 import { Link2, Pencil, Replace, RotateCcw, Trash2, Unlink } from "lucide-react";
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo } from "react";
+import { ElementContent } from "./ElementContent";
 import { BlockThumbnail } from "../panels/BlockThumbnail";
 import { variantsOf } from "../panels/catalog";
 import { useEditorStore, type InspectorTab } from "../store/editorStore";
@@ -71,14 +72,31 @@ export function SectionInspector({ section, content, shared, slot, definition }:
   const fields = Object.entries(definition.fields as FieldMap);
   const designFields = fields.filter(([, f]) => f.tab === "design");
   const contentFields = fields.filter(([, f]) => f.tab !== "design");
+  const element = slot ? definition.design?.slots?.[slot] : undefined;
 
   return (
     <div className={styles.inspector}>
       <div className={styles.header}>
         <div className={styles.inspectorHeader}>
+          {element && (
+            <Button
+              size="small"
+              onClick={() => useEditorStore.getState().select({ kind: "section", id: section.id })}
+            >
+              ← Back to block
+            </Button>
+          )}
           <LayerName section={section} fallback={definition.label} />
+          {element && (
+            <strong>
+              {element.label}
+              {element.repeats ? " · style applies to all items" : ""}
+            </strong>
+          )}
           <span className={styles.subtle}>
-            {shared ? `Shared · ${shared.name}` : `${definition.category} · ${definition.label}`}
+            {shared
+              ? `Shared · ${shared.name} · edits affect ${project.pages.filter((page) => page.sections.some((item) => item.sharedId === shared.id)).length} pages`
+              : `${definition.category} · ${definition.label}`}
           </span>
         </div>
         <div className={styles.tabs}>
@@ -94,7 +112,48 @@ export function SectionInspector({ section, content, shared, slot, definition }:
         </div>
       </div>
       <div className={styles.body}>
-        {tab === "design" ? (
+        {element ? (
+          <>
+            <ElementContent section={content} definition={definition} slot={element} />
+            {element.visibility && (
+              <Group title="Visibility">
+                <Toggle
+                  label={`Show ${element.label}`}
+                  checked={resolveContent(definition, content.props)[element.visibility] !== false}
+                  onChange={(visible) =>
+                    dispatch({
+                      type: "section.updateProps",
+                      sectionId: section.id,
+                      props: { [element.visibility!]: visible },
+                    })
+                  }
+                />
+              </Group>
+            )}
+            {tab === "design" && (
+              <ElementPanel
+                sectionId={section.id}
+                name={slot!}
+                def={element}
+                style={content.overrides?.slots?.[slot!] ?? {}}
+                site={siteStyleFor(element, project.theme.styles)}
+                onChange={(style, coalesceKey) =>
+                  dispatch(
+                    {
+                      type: "section.setOverrides",
+                      sectionId: section.id,
+                      overrides: {
+                        ...content.overrides,
+                        slots: { ...content.overrides?.slots, [slot!]: style },
+                      },
+                    },
+                    { coalesceKey },
+                  )
+                }
+              />
+            )}
+          </>
+        ) : tab === "design" ? (
           <DesignTab
             section={section}
             content={content}
@@ -106,7 +165,12 @@ export function SectionInspector({ section, content, shared, slot, definition }:
           />
         ) : (
           <Group>
-            <FieldList section={section} content={content} definition={definition} fields={contentFields} />
+            <FieldList
+              section={section}
+              content={content}
+              definition={definition}
+              fields={contentFields}
+            />
             {contentFields.length === 0 && (
               <p className={styles.note}>This block has no content.</p>
             )}
@@ -252,33 +316,6 @@ function LayoutCard({
  * The declared elements the section actually renders right now, read from the canvas, so a
  * hero without a subheading doesn't offer one. Null while the section isn't on screen.
  */
-function useRenderedSlots(sectionId: string): Set<string> | null {
-  const key = useSyncExternalStore(
-    subscribeToCanvas,
-    () => renderedSlotKey(sectionId),
-    () => null,
-  );
-  return useMemo(() => (key === null ? null : new Set(key ? key.split(" ") : [])), [key]);
-}
-
-function subscribeToCanvas(onChange: () => void) {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.body, { childList: true, subtree: true });
-  return () => observer.disconnect();
-}
-
-/** The section's rendered slot names as a stable string, or null when it isn't on the canvas. */
-function renderedSlotKey(sectionId: string): string | null {
-  const root = document.querySelector(
-    `[data-canvas-frame] > [data-site-root] > [data-section-id="${CSS.escape(sectionId)}"]`,
-  );
-  if (!root) return null;
-  const names = new Set(
-    [...root.querySelectorAll<HTMLElement>("[data-slot]")].map((n) => n.dataset.slot!),
-  );
-  return [...names].sort().join(" ");
-}
-
 function DesignTab({
   section,
   content,
@@ -299,8 +336,7 @@ function DesignTab({
   const overrides: SectionOverrides = content.overrides ?? {};
   const root = definition.design?.root ?? {};
   const declared = definition.design?.slots ?? {};
-  const rendered = useRenderedSlots(section.id);
-  const elements = Object.entries(declared).filter(([name]) => !rendered || rendered.has(name));
+  const elements = Object.entries(declared);
 
   const setOverrides = (next: SectionOverrides, coalesceKey?: string, before: Command[] = []) =>
     dispatch(
@@ -355,6 +391,7 @@ function DesignTab({
           elements={elements}
           active={slot}
           styled={overrides.slots ?? {}}
+          values={resolveContent(definition, content.props)}
         />
       )}
       {definition.states && <StatesGroup sectionId={section.id} definition={definition} />}
@@ -363,7 +400,11 @@ function DesignTab({
           value={overrides.background}
           siteColor={theme.palettes[theme.mode].background}
           onChange={(background, before, coalesceKey) =>
-            setOverrides({ ...overrides, background }, coalesceKey && `${section.id}:${coalesceKey}`, before)
+            setOverrides(
+              { ...overrides, background },
+              coalesceKey && `${section.id}:${coalesceKey}`,
+              before,
+            )
           }
         />
       )}
@@ -415,11 +456,13 @@ function ElementList({
   elements,
   active,
   styled,
+  values,
 }: {
   sectionId: string;
   elements: [string, SlotDef][];
   active?: string;
   styled: Record<string, ElementStyle>;
+  values: Record<string, unknown>;
 }) {
   const select = useEditorStore((s) => s.select);
   return (
@@ -438,6 +481,7 @@ function ElementList({
             <span>
               {def.label}
               {def.repeats ? " (each)" : ""}
+              {def.visibility && values[def.visibility] === false ? " · hidden" : ""}
             </span>
             {styled[name] && <span className={styles.slotDot} title="Styled in this section" />}
           </button>
@@ -467,7 +511,11 @@ function ElementPanel({
     <Group
       title={def.label}
       aside={
-        <button type="button" className={styles.reset} onClick={() => select({ kind: "section", id: sectionId })}>
+        <button
+          type="button"
+          className={styles.reset}
+          onClick={() => select({ kind: "section", id: sectionId })}
+        >
           Done
         </button>
       }
@@ -477,7 +525,9 @@ function ElementPanel({
         def={def}
         stored={style}
         inherited={site}
-        onSet={(key, value) => onChange({ ...style, [key]: value }, `${sectionId}:slot:${name}:${key}`)}
+        onSet={(key, value) =>
+          onChange({ ...style, [key]: value }, `${sectionId}:slot:${name}:${key}`)
+        }
         onReset={(key) => {
           const next = { ...style };
           delete next[key];
@@ -509,11 +559,28 @@ function LayoutGroup({
   spacing: boolean;
   onChange: (layout: SectionLayout, coalesceKey?: string) => void;
 }) {
-  const rows: { key: keyof SectionLayout; label: string; inherited?: number; fallback: number }[] = [];
-  if (width) rows.push({ key: "width", label: "Content width", inherited: site.width, fallback: DEFAULT_CONTENT_WIDTH });
+  const rows: { key: keyof SectionLayout; label: string; inherited?: number; fallback: number }[] =
+    [];
+  if (width)
+    rows.push({
+      key: "width",
+      label: "Content width",
+      inherited: site.width,
+      fallback: DEFAULT_CONTENT_WIDTH,
+    });
   if (spacing) {
-    rows.push({ key: "spaceTop", label: "Space above", inherited: site.spacing, fallback: DEFAULT_SPACING });
-    rows.push({ key: "spaceBottom", label: "Space below", inherited: site.spacing, fallback: DEFAULT_SPACING });
+    rows.push({
+      key: "spaceTop",
+      label: "Space above",
+      inherited: site.spacing,
+      fallback: DEFAULT_SPACING,
+    });
+    rows.push({
+      key: "spaceBottom",
+      label: "Space below",
+      inherited: site.spacing,
+      fallback: DEFAULT_SPACING,
+    });
   }
   return (
     <Group title="Layout">
@@ -552,7 +619,13 @@ function LayoutGroup({
 }
 
 /** Force a block's hidden states (an open menu, an expanded answer) so they can be designed. */
-function StatesGroup({ sectionId, definition }: { sectionId: string; definition: AnyBlockDefinition }) {
+function StatesGroup({
+  sectionId,
+  definition,
+}: {
+  sectionId: string;
+  definition: AnyBlockDefinition;
+}) {
   const forced = useEditorStore((s) => s.previewStates[sectionId]);
   const setPreviewState = useEditorStore((s) => s.setPreviewState);
   const interact = useEditorStore((s) => s.interact);
@@ -561,11 +634,17 @@ function StatesGroup({ sectionId, definition }: { sectionId: string; definition:
       {Object.entries(definition.states ?? {}).map(([key, state]) => {
         const options = [{ value: "auto", label: "Live" }, ...state.options];
         const value = forced?.[key] ?? "auto";
-        const onChange = (v: string) => setPreviewState(sectionId, key, v === "auto" ? undefined : v);
+        const onChange = (v: string) =>
+          setPreviewState(sectionId, key, v === "auto" ? undefined : v);
         return (
           <Field key={key} label={state.label}>
             {options.length > 5 ? (
-              <Select aria-label={state.label} value={value} options={options} onChange={onChange} />
+              <Select
+                aria-label={state.label}
+                value={value}
+                options={options}
+                onChange={onChange}
+              />
             ) : (
               <Segmented label={state.label} value={value} options={options} onChange={onChange} />
             )}

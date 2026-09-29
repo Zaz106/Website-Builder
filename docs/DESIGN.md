@@ -2,17 +2,17 @@
 
 This is the plan for the inspector’s **Design** tab — the part that will grow into a huge,
 vital piece of the product. Nothing here invents a new source of truth: the project document,
-commands, and `defineBlock()` stay as they are. What we add is *declared, bounded design*,
+commands, and `defineBlock()` stay as they are. What we add is _declared, bounded design_,
 not a CSS editor.
 
 Share this with the architecture review. Do not implement the later stages until that review
 lands; the hooks below are already in the code so the review can be concrete.
 
-> **Read "Current system (schema v3)" directly below first.** It is what the code does today and
+> **Read "Current system (schema v4)" directly below first.** It is what the code does today and
 > wins over everything after it. The rest of this file is the history of how we got there
 > (tokens, surfaces, texture and colour mode per section were tried in v2 and removed).
 
-## Current system (schema v3)
+## Current system (schema v4)
 
 Everything is independent yet unbreakable: when a section is selected, every element it
 renders (headings, body text, pills, links, buttons, cards, images) and its background and
@@ -28,6 +28,10 @@ layout can be styled on its own, but only through bounded controls a registry de
   while nothing is set. `ELEMENT_PROPS` defines each prop once: label, control (enum, number,
   colour, corners, point) and the CSS it produces.
 - `controls` narrows a slot to some of its role's props (a logo doesn't get alignment).
+- `fields` binds an element to the content fields shown in focused element scope. Repeated DOM
+  elements expose `data-item-key`; the v4 migration gives repeater items stable `_key` values.
+- `visibility` names an optional boolean field. Hidden declared elements remain in the inspector's
+  element list so they can always be restored.
   `siteProps` limits which **site-wide** role styles reach it (a nav logo takes the heading
   colour and font, but not the heading size). `variant` is a button's natural look (filled,
   ghost…) so recolouring it keeps its character.
@@ -69,7 +73,8 @@ its elements.
 
 ### Inspector rule
 
-Only show what applies. The element list is filtered to slots actually rendered on the canvas,
+Only show what applies. The element list is driven by declared slots; rendered state adds hover
+and measurement data, while hidden optional slots remain available for restoration.
 so a hero without a subheading or cards never shows those groups.
 
 ### Adding a property
@@ -86,9 +91,9 @@ override key needs a schema change and a migration.
 
 There are three different jobs, and they must not be jammed into one “colours” list:
 
-1. **Swap the block** — this hero for a different hero. Same *type*, different *variant*.
+1. **Swap the block** — this hero for a different hero. Same _type_, different _variant_.
    Content that still fits is kept. This is `section.setVariant`, opened from Design → Block
-   (thumbnail + Change) or the canvas toolbar. Unique-per-page types (nav, footer) *replace*
+   (thumbnail + Change) or the canvas toolbar. Unique-per-page types (nav, footer) _replace_
    rather than stacking; they never error with “already have one”.
 2. **Arrange this block** — image left/right/stacked, 2/3/4 columns, card vs list. These are
    **fields on the block** with `tab: "design"`. They live in `props` like content does, because
@@ -123,7 +128,7 @@ reads (`content.layout`, `content.columns`). Keep that split.
 
 ## What a block must declare
 
-Today a block declares `fields`. That is enough for content *and* for per-block layout
+Today a block declares `fields`. That is enough for content _and_ for per-block layout
 (mark those fields `tab: "design"` — see `hero-media` / `features-cards`).
 
 To make colour/type/image controls honest, each block should also declare **what it uses**:
@@ -157,16 +162,16 @@ sync: they all see `"headingScale": "lg"`, never `"fontSize": "37px"`.
 
 Proposed override keys (add to `sectionOverridesSchema` when we implement, with a migration):
 
-| Override        | Values                         | CSS variable                         |
-| --------------- | ------------------------------ | ------------------------------------ |
-| `mode`          | site / light / dark            | already exists                       |
-| `colors.*`      | `#rrggbb`                      | already exists                       |
-| `density`       | compact / default / roomy      | `--section-space`, `--stack-gap`     |
-| `headingScale`  | sm / md / lg / xl              | `--heading-size` (clamp per token)   |
-| `bodyScale`     | sm / md / lg                   | `--body-size`                        |
-| `mediaScale`    | sm / md / lg / full            | `--media-max` / aspect-ratio         |
+| Override       | Values                    | CSS variable                       |
+| -------------- | ------------------------- | ---------------------------------- |
+| `mode`         | site / light / dark       | already exists                     |
+| `colors.*`     | `#rrggbb`                 | already exists                     |
+| `density`      | compact / default / roomy | `--section-space`, `--stack-gap`   |
+| `headingScale` | sm / md / lg / xl         | `--heading-size` (clamp per token) |
+| `bodyScale`    | sm / md / lg              | `--body-size`                      |
+| `mediaScale`   | sm / md / lg / full       | `--media-max` / aspect-ratio       |
 
-Block fields (in `props`, `tab: "design"`) cover things that are *not* universal:
+Block fields (in `props`, `tab: "design"`) cover things that are _not_ universal:
 
 - `layout`: imageRight / imageLeft / stacked
 - `columns`: 2 / 3 / 4
@@ -179,7 +184,7 @@ block that has no subheading omits `"secondary"` from `tokens` and the colour ro
 ## What the Design tab looks like (target)
 
 1. **Block** — live thumbnail of the current variant; click opens the flyout of every variant
-   of this *type*, previewed with this section’s content. This is how you change “the
+   of this _type_, previewed with this section’s content. This is how you change “the
    component”. Not a native `<select>` labelled Layout.
 2. **Arrangement** — the block’s `tab: "design"` fields, as segmented controls when there are
    few options (image position, columns), otherwise the custom Select.
@@ -197,7 +202,7 @@ None of 5–7 ship until the schema review. 1–4 and the field `tab` already ex
 - A general “font size” or “image width %” on every section. It explodes the export and
   fights the token system.
 - Per-element selection on the canvas (click the heading, get a heading inspector). The
-  unit of editing is the section. Type/media controls are *roles the block named*, not DOM
+  unit of editing is the section. Type/media controls are _roles the block named_, not DOM
   nodes. (Revised by the v1 direction: selecting a **named slot** is fine, because a slot is a
   role the block declared, not an arbitrary node.)
 - Override bags that accept any CSS. Named options only.
@@ -224,7 +229,7 @@ through `migrate.ts`.
 3. `design.type` / `headingScale` / `bodyScale` as enums, variables consumed by
    `ui.module.css` (`.heading`, `.lead`, `.eyebrow`).
 4. `design.media` / `mediaScale` for the image slot on blocks that have one.
-5. Only then: per-block extras (letter-spacing, max-width of the text column) as *named*
+5. Only then: per-block extras (letter-spacing, max-width of the text column) as _named_
    design fields, not a new override namespace.
 
 The two reference blocks (`hero-media`, `features-cards`) should gain `design.tokens` first
@@ -244,8 +249,8 @@ and become the template; legacy blocks can opt in as they are replaced.
 
 ### Requirements
 
-1. **Styles are defined in their entirety at two scopes.** First *site settings* (global),
-   then *per component*. Every **user-relevant design decision** must be represented by the
+1. **Styles are defined in their entirety at two scopes.** First _site settings_ (global),
+   then _per component_. Every **user-relevant design decision** must be represented by the
    design system or deliberately fixed by the block author. Implementation constants
    (accessibility helpers, stacking, small alignment corrections, animation mechanics) don't
    need a control. The block exposes an intentional design surface, not every CSS
@@ -255,7 +260,7 @@ and become the template; legacy blocks can opt in as they are replaced.
    etc. are per-page and differ from page to page.
 3. **Control every detail, not only text and colour.** Backgrounds, spacing, sizes, type,
    alignment, borders, corners, buttons, media: all editable per component. It must still
-   honour the project rules: every option is *named and bounded* (enums, token scales,
+   honour the project rules: every option is _named and bounded_ (enums, token scales,
    clamped ranges), mapped to CSS variables, and never arbitrary CSS.
 4. **The background is independent of light/dark mode while still respecting it.** Picking
    a background must not be the same act as picking a mode, and a background must still
@@ -270,8 +275,8 @@ and become the template; legacy blocks can opt in as they are replaced.
   spacing or type.
 - **Block design fields** (`tab: "design"`) exist but only a few blocks use them.
 - **No shared components.** `createPage` (`src/core/project/factory.ts`) gives each new page
-  its *own copy* of `nav-a` / `footer-classic`. Editing the nav on one page does not change
-  another. `placement.maxPerPage` only stops a second nav *on the same page*.
+  its _own copy_ of `nav-a` / `footer-classic`. Editing the nav on one page does not change
+  another. `placement.maxPerPage` only stops a second nav _on the same page_.
 - **Backgrounds are tied to mode inside blocks.** About 15 legacy blocks pick their own
   background from the mode (for example `theme === "dark" ? "#0a0a0a" : "#f9f8f6"` in
   `SplitCTA.tsx`, plus `_shared/styles.ts`). That is exactly the coupling requirement 4
@@ -300,7 +305,7 @@ Questions for the review:
 ### B. Site-wide shared components
 
 The owner's examples are header, footer and CTA. A CTA is interesting because a site may want
-one shared CTA *and* one-off CTAs, so "shared" is probably a property of the **instance**,
+one shared CTA _and_ one-off CTAs, so "shared" is probably a property of the **instance**,
 not only of the block type.
 
 Options:
@@ -334,16 +339,16 @@ Whatever is chosen must cover:
 Candidate property groups per component. Each is a named option or a token scale; blocks
 declare which ones they support, extending the `design: { tokens, type, media }` idea above:
 
-| Group       | Examples (all named or clamped)                                          |
-| ----------- | ------------------------------------------------------------------------ |
-| Background  | surface token, custom colour pair, gradient preset, image + overlay      |
-| Spacing     | section padding (top/bottom separately), stack gap, content width        |
-| Typography  | per role (eyebrow/heading/body/button): scale, weight, tracking, case    |
-| Layout      | alignment, columns, image position, order of slots the block names       |
-| Shape       | corner radius, border/divider on/off and style, shadow level             |
-| Buttons     | per button: variant (filled/outlined/ghost/link), size                   |
-| Media       | aspect ratio, fit (cover/contain), focal point, max size                 |
-| Visibility  | show/hide optional slots (eyebrow, secondary button, image, logos)       |
+| Group      | Examples (all named or clamped)                                       |
+| ---------- | --------------------------------------------------------------------- |
+| Background | surface token, custom colour pair, gradient preset, image + overlay   |
+| Spacing    | section padding (top/bottom separately), stack gap, content width     |
+| Typography | per role (eyebrow/heading/body/button): scale, weight, tracking, case |
+| Layout     | alignment, columns, image position, order of slots the block names    |
+| Shape      | corner radius, border/divider on/off and style, shadow level          |
+| Buttons    | per button: variant (filled/outlined/ghost/link), size                |
+| Media      | aspect ratio, fit (cover/contain), focal point, max size              |
+| Visibility | show/hide optional slots (eyebrow, secondary button, image, logos)    |
 
 Open questions:
 
@@ -362,13 +367,13 @@ Open questions:
 
 Today "dark mode" implicitly means "dark background". The requirement separates them:
 
-- **Mode** decides the *palette* in use (text colours, borders, the default surface).
+- **Mode** decides the _palette_ in use (text colours, borders, the default surface).
 - **Background** is chosen separately, and must stay legible and on-brand in both modes.
 
 Options (they can be combined):
 
-- **(a) Surface tokens.** Site settings define a small set of surfaces *per mode*
-  (`base`, `raised`, `muted`, `inverse`, `accent`). A section picks a surface *name*, and
+- **(a) Surface tokens.** Site settings define a small set of surfaces _per mode_
+  (`base`, `raised`, `muted`, `inverse`, `accent`). A section picks a surface _name_, and
   switching mode swaps its value automatically. This is the cleanest and most AI-friendly.
 - **(b) Colour pairs.** A custom background is stored as `{ light, dark }`. The dark value is
   optional and derived (via lightness mapping) when missing.
@@ -462,9 +467,18 @@ defineBlock({
   design: {
     root: { background: true, spacing: true, contentWidth: true, border: true, effects: true },
     slots: {
-      heading:       { kind: "text",   controls: ["color", "scale", "weight", "align", "tracking", "case"] },
-      primaryAction: { kind: "action", controls: ["variant", "color", "size", "padding", "radius"] },
-      primaryMedia:  { kind: "media",  controls: ["size", "aspectRatio", "fit", "focalPoint", "radius", "opacity"] },
+      heading: {
+        kind: "text",
+        controls: ["color", "scale", "weight", "align", "tracking", "case"],
+      },
+      primaryAction: {
+        kind: "action",
+        controls: ["variant", "color", "size", "padding", "radius"],
+      },
+      primaryMedia: {
+        kind: "media",
+        controls: ["size", "aspectRatio", "fit", "focalPoint", "radius", "opacity"],
+      },
     },
   },
 });
@@ -498,7 +512,7 @@ Radius   10px   Inherited from Site   [Reset]
 A per-type default layer ("every hero is roomy") is not needed for v1. Style kits and saved
 presets cover it.
 
-**Component configuration** (what the block *is*, not how it's styled): block variant, layout
+**Component configuration** (what the block _is_, not how it's styled): block variant, layout
 fields (`tab: "design"`), content fields, visibility, repeaters and interaction settings.
 
 ### Tokens, enums and bounded numbers
@@ -555,7 +569,7 @@ semantic web components, not arbitrary shapes.
 ### Bounded rich text (colouring one word)
 
 Heading and body fields can support a small set of **semantic marks**: bold, italic, accent,
-muted, link. "Build websites that *actually feel designed*" stores an `accent` mark on that
+muted, link. "Build websites that _actually feel designed_" stores an `accent` mark on that
 range, and the mark resolves to the current accent token, so themes, AI and export stay
 reliable. Never store `<span style="color:#8732ff">` in content. A custom-colour mark can come
 later if it's really needed. This needs a new field kind (for example `field.richText`) with a
@@ -637,18 +651,18 @@ Tech) felt cheap because a preset could only change palette, mode, radius, butto
 There's nothing else to change yet. Once the tokens above exist, presets become **style kits**
 that set:
 
-| System     | Example                             |
-| ---------- | ----------------------------------- |
-| Palette    | brand and neutral palette           |
-| Surfaces   | base, raised, muted, inverse        |
-| Typography | families, scale, weights, tracking  |
-| Spacing    | tight to generous                   |
-| Shape      | corners, borders                    |
-| Buttons    | shape, weight, sizing, padding      |
-| Width      | narrow / standard / broad           |
-| Effects    | shadow language                     |
-| Media      | default radii and aspect feel       |
-| Motion     | later                               |
+| System     | Example                            |
+| ---------- | ---------------------------------- |
+| Palette    | brand and neutral palette          |
+| Surfaces   | base, raised, muted, inverse       |
+| Typography | families, scale, weights, tracking |
+| Spacing    | tight to generous                  |
+| Shape      | corners, borders                   |
+| Buttons    | shape, weight, sizing, padding     |
+| Width      | narrow / standard / broad          |
+| Effects    | shadow language                    |
+| Media      | default radii and aspect feel      |
+| Motion     | later                              |
 
 An "Editorial" kit should really feel editorial, "Luxury" restrained and spacious, "Technical"
 tight and sharp. Rename or replace the "Apple" preset before commercialising, and build a

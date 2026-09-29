@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useEditorStore } from "../store/editorStore";
 import { useProjectStore } from "../store/projectStore";
 import { repository } from "./repository";
+import { createSaveQueue } from "./saveQueue";
 
 const SAVE_DELAY_MS = 400;
 
@@ -12,30 +13,25 @@ export function useAutosave() {
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const { setSaveStatus } = useEditorStore.getState();
+    let queue = createSaveQueue(repository.save.bind(repository), setSaveStatus);
 
     const unsubscribe = useProjectStore.subscribe((state, prev) => {
       if (!state.project || state.project === prev.project) return;
-      if (!prev.project || prev.project.id !== state.project.id) return;
-      setSaveStatus("unsaved");
+      if (!prev.project || prev.project.id !== state.project.id) {
+        clearTimeout(timer);
+        queue.dispose();
+        void queue.flush();
+        queue = createSaveQueue(repository.save.bind(repository), setSaveStatus);
+        return;
+      }
+      queue.enqueue(state.project);
       clearTimeout(timer);
-      timer = setTimeout(async () => {
-        const project = useProjectStore.getState().project;
-        if (!project) return;
-        setSaveStatus("saving");
-        try {
-          await repository.save(project);
-          setSaveStatus("saved");
-        } catch {
-          setSaveStatus("error");
-        }
-      }, SAVE_DELAY_MS);
+      timer = setTimeout(() => { void queue.flush(); }, SAVE_DELAY_MS);
     });
 
     const flush = () => {
-      const project = useProjectStore.getState().project;
-      if (project && useEditorStore.getState().saveStatus === "unsaved") {
-        void repository.save(project);
-      }
+      clearTimeout(timer);
+      void queue.flush();
     };
     // IndexedDB writes are async, so also save when the tab is hidden: unload may cut them off.
     const onHide = () => {
@@ -47,6 +43,8 @@ export function useAutosave() {
     return () => {
       unsubscribe();
       clearTimeout(timer);
+      queue.dispose();
+      void queue.flush();
       window.removeEventListener("beforeunload", flush);
       document.removeEventListener("visibilitychange", onHide);
     };

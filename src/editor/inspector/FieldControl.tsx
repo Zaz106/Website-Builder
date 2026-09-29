@@ -376,9 +376,9 @@ function RepeaterControl({ field, value, onChange }: Props<RepeaterField>) {
   const min = field.min ?? 0;
 
   const blank = () =>
-    Object.fromEntries(
+    ({ _key: crypto.randomUUID(), ...Object.fromEntries(
       Object.entries(field.fields).map(([k, f]) => [k, structuredClone(f.default)]),
-    );
+    ) });
   const update = (next: Record<string, unknown>[], before?: Command[]) => onChange(next, before);
   const move = (from: number, to: number) => {
     const next = [...items];
@@ -400,7 +400,7 @@ function RepeaterControl({ field, value, onChange }: Props<RepeaterField>) {
             (field.itemTitle && String(item[field.itemTitle] ?? "")) || `Item ${index + 1}`;
           const expanded = open === index;
           return (
-            <div key={index} className={styles.repeaterItem}>
+            <div key={String(item._key ?? index)} className={styles.repeaterItem}>
               <div className={styles.repeaterHeader}>
                 <button
                   type="button"

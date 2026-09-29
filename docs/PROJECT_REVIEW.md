@@ -1,16 +1,22 @@
-# Builder alignment review — 29 September 2026
+# Builder alignment review — 29–30 September 2026
+
+> **Implementation status:** the baseline, focused element editing, v4 repeater identity,
+> infrastructure corrections, LMSC/Luxe block sets and templates, legacy catalog retirement and
+> regression gates described here are complete. The next work is the editor-only
+> [flat redesign plan](FLAT_EDITOR_PLAN.md).
 
 ## Decision and scope
 
 Keep the current architecture. The next investment should be coherent element editing and a
 small, excellent block collection. Another rewrite, more style controls, and interaction-flow
-expansion are not the next step. This review changes documentation only; no features, blocks,
-saved documents or application behaviour were changed.
+expansion are not the next step. The first pass was a source review; the recommendations through
+homepage integration have now been implemented.
 
 Basis: the referenced “Rebuild Web Builder Architecture” conversation, current source and
 project documentation. The retrieved conversation text is bounded; current code takes precedence
-over historical claims. The two proposed homepages were not supplied or evaluated. Findings
-below are source-level findings, not a completed visual or browser accessibility audit.
+over historical claims. The two proposed homepages were subsequently supplied, decomposed and
+verified in the browser. This still does not claim a completed accessibility audit; axe coverage
+is part of the redesign plan.
 
 ## What exists now
 
@@ -77,30 +83,26 @@ Define visibility as a declared block capability. Optional actions should use th
 content structure where possible; required elements should not gain a universal Hide switch.
 Check layout collapse, semantics and exports, not just whether pixels disappear.
 
-## Infrastructure work worth doing
+## Infrastructure work
 
 1. **Localise canvas observation.** SectionInspector observes child-list mutations on the entire
    document body to discover slots, then queries the canvas. Move discovery/measurement behind
    a canvas-owned adapter and subscribe only to the relevant frame/section. Declared capabilities
    must remain discoverable even when an element is conditionally absent. This is an ownership
    and scaling concern, not a measured performance regression.
-2. **Tighten dependency enforcement.** ESLint guards copied runtime directories against several
-   forbidden alias imports. It does not enforce all domain boundaries or relative-path bypasses.
-   Add focused import-boundary coverage before more modules arrive. A type-only React component
-   type in the block contract is not evidence that project data has become framework-dependent.
-3. **Review save ordering/status.** useAutosave sets “saved” after an awaited write without checking
-   whether the document changed during that write; its lifecycle flush ignores rejected promises.
-   Add delayed/rejected repository tests and revision-aware status before introducing remote
-   persistence. A repository interface alone does not solve conflict resolution or concurrent edits.
+2. **Dependency enforcement — completed.** Focused import-boundary coverage now checks alias and
+   relative-path imports across the architectural layers.
+3. **Save ordering/status — completed.** Autosave uses a serial latest-value queue with
+   revision-aware state and delayed/rejected repository tests. A repository interface still does
+   not solve remote conflict resolution or concurrent edits.
 4. **Measure rendering before optimising.** Several consumers subscribe to the whole project via
    useProject, and canvas measurement runs on project changes. Profile realistic long pages,
    repeaters and image-heavy content, then narrow subscriptions where evidence justifies it.
-5. **Make exports part of the acceptance gate.** Current tests inspect generated files and runtime
-   boundaries, but repository CI does not install/build a generated Next and Vite fixture.
-   Add representative export builds and browser smoke checks when implementing the new block set.
-   Vite is currently a client-rendered SPA; per-route prerendered HTML remains future work.
-6. **Establish version control before implementation.** This folder is not a Git repository.
-   Create a baseline and preserve saved-project fixtures before migrations or retiring variants.
+5. **Export acceptance gate — completed for the current scope.** CI and local scripts exercise
+   browser workflows and install/build representative Next and Vite exports. Vite per-route
+   prerendered HTML remains future publishing work.
+6. **Version control — completed.** A baseline commit preserves the pre-migration state and the
+   repository has a GitHub remote.
 
 The existing important boundaries should stay: document → commands; renderer independent of
 editor; AI → validated actions; Flow derived from the document; no arbitrary CSS injection.
@@ -163,10 +165,11 @@ framework exporters parked. They do not resolve the current block-quality and ed
 
 ## Verification and limits
 
-- `npm.cmd run check`: passed lint, TypeScript and all 301 tests across 12 files.
-- `npm.cmd run build`: failed fetching Instrument Sans and Inter from Google Fonts in this
-  environment. Production build is therefore unverified here; no font or dependency changes made.
-- PowerShell's `npm` launcher points at a missing global npm-cli.js; `npm.cmd` successfully ran
-  the repository check. This is a local launcher issue, not an application test failure.
-- No browser interaction, responsive visual audit, generated-export build or homepage comparison
-  was completed in this alignment pass. Those remain explicit implementation acceptance work.
+- `npm.cmd run check`: passed lint, TypeScript and 409 tests across 17 files.
+- `npm.cmd run build`: passed for the builder.
+- `npm.cmd run test:browser`: passed focused editing, item targeting, save/reload and responsive
+  overflow checks against both templates at all four viewports.
+- `npm.cmd run test:exports`: generated, installed and built LMSC and Luxe projects for both Next
+  and Vite.
+- Visual browser review covered the new Construction and Studio templates. A full automated
+  accessibility audit remains part of the flat redesign acceptance plan.

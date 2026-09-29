@@ -135,7 +135,7 @@ export function SelectionOverlay({ rects, slotRects, page, frameWidth }: Props) 
               }}
             />
           ))}
-          <SectionTools
+          {!(selection?.kind === "section" && selection.slot) && <SectionTools
             page={page}
             sectionId={selected.id}
             place={(toolbarHeight) => {
@@ -146,7 +146,7 @@ export function SelectionOverlay({ rects, slotRects, page, frameWidth }: Props) 
                 top: stick(box.top, box.height, toolbarHeight),
               };
             }}
-          />
+          />}
         </>
       )}
     </div>

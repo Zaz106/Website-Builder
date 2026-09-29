@@ -34,7 +34,7 @@ export type Command =
   | { type: "theme.update"; patch: ThemePatch }
   | { type: "theme.applyKit"; name: string }
   | { type: "theme.setMode"; mode: ColorMode }
-  | { type: "page.add"; name: string; pageId?: string }
+  | { type: "page.add"; name: string; pageId?: string; template?: "lmsc" | "luxe" }
   | { type: "page.update"; pageId: string; name?: string; slug?: string; seo?: Partial<PageSeo> }
   | { type: "page.duplicate"; pageId: string; newPageId?: string }
   | { type: "page.remove"; pageId: string }

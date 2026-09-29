@@ -31,7 +31,7 @@ export default function FeaturesCards({
         </header>
         <ul className={styles.grid} data-columns={columns}>
           {items.map((item, index) => (
-            <li key={index} className={styles.card} data-slot="card">
+            <li key={item._key ?? index} data-item-key={item._key} className={styles.card} data-slot="card">
               <span className={styles.index} aria-hidden="true">
                 {String(index + 1).padStart(2, "0")}
               </span>

@@ -8,6 +8,7 @@ import {
   type AssetResolver,
 } from "./media";
 import type { AnyBlockDefinition, BlockDefinition } from "./types";
+import { keyedItems, validateElements } from "./elements";
 
 /**
  * Turn stored references into loadable URLs: `asset:<id>` images and `page:<id>` links. Without
@@ -18,6 +19,7 @@ export type ContentResolvers = { asset?: AssetResolver; link?: LinkResolver };
 export function defineBlock<M extends FieldMap>(
   definition: BlockDefinition<M>,
 ): BlockDefinition<M> {
+  validateElements(definition);
   return definition;
 }
 
@@ -30,7 +32,7 @@ export function getDefaultContent<M extends FieldMap>(
 ): InferContent<M> {
   const content: Record<string, unknown> = {};
   for (const [key, field] of Object.entries(definition.fields)) {
-    content[key] = clone(field.default);
+    content[key] = field.kind === "repeater" ? keyedItems(clone(field.default)) : clone(field.default);
   }
   return content as InferContent<M>;
 }
@@ -106,13 +108,12 @@ export function resolveContent(
     if (field.kind !== "repeater") {
       content[key] = resolveScalar(field, value, resolvers);
     } else if (value === undefined || !matchesKind(field, value)) {
-      content[key] = clone(field.default);
+      content[key] = keyedItems(clone(field.default));
     } else {
-      content[key] = (value as Record<string, unknown>[]).map((item) => {
+      content[key] = keyedItems(value as Record<string, unknown>[]).map((item) => {
         const next = { ...item };
         for (const [subKey, sub] of Object.entries(field.fields)) {
-          if ((sub.kind === "image" || sub.kind === "link") && subKey in item)
-            next[subKey] = resolveScalar(sub, item[subKey], resolvers);
+          next[subKey] = resolveScalar(sub, item[subKey], resolvers);
         }
         return next;
       });
@@ -150,7 +151,9 @@ export function sanitizeProps(
 ): Record<string, unknown> {
   const result: Record<string, unknown> = {};
   for (const [key, field] of Object.entries(definition.fields as FieldMap)) {
-    if (key in props && isStorable(field, props[key])) result[key] = props[key];
+    if (key in props && isStorable(field, props[key])) {
+      result[key] = field.kind === "repeater" ? keyedItems(props[key] as Record<string, unknown>[]) : props[key];
+    }
   }
   return result;
 }

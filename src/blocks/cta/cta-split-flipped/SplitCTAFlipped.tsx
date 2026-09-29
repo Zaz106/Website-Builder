@@ -166,7 +166,6 @@ const SplitCTAFlipped = ({
           }}
         >
           {imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- blocks must stay framework-neutral
             <img src={imageUrl} alt={image?.alt ?? ""} className={styles.image} />
           ) : (
             "Image Placeholder"

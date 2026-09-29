@@ -13,7 +13,7 @@ export const ZOOM_PRESETS = [0.25, 0.5, 0.75, 1, 1.5, 2] as const;
 
 /** A section, optionally narrowed to one of its named slots (a button, the heading, a card). */
 export type Selection =
-  | { kind: "section"; id: string; slot?: string }
+  | { kind: "section"; id: string; slot?: string; itemKey?: string }
   | { kind: "page"; id: string }
   | null;
 

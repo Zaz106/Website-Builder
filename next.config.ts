@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
       "./src/renderer/**/*",
       "./src/blocks/**/*",
       "./public/fonts/**/*",
+      "./public/block-assets/**/*",
     ],
   },
 };

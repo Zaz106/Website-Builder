@@ -42,20 +42,20 @@ describe("section commands", () => {
     const { project, page } = setup();
     run(project, { type: "section.add", pageId: page.id, variant: "stats-a" });
     const list = variants(project);
-    expect(list.at(-1)).toBe("footer-classic");
+    expect(list.at(-1)).toBe("footer-lmsc");
     expect(list.at(-2)).toBe("stats-a");
   });
 
   it("clamps flow sections between the nav and footer", () => {
     const { project, page } = setup();
     run(project, { type: "section.add", pageId: page.id, variant: "stats-a", index: 0 });
-    expect(variants(project)[0]).toBe("nav-a");
+    expect(variants(project)[0]).toBe("nav-lmsc");
     expect(variants(project)[1]).toBe("stats-a");
   });
 
   it("swaps a unique-per-page block instead of stacking a second one", () => {
     const { project, page } = setup();
-    expect(variants(project)[0]).toBe("nav-a");
+    expect(variants(project)[0]).toBe("nav-lmsc");
     run(project, { type: "section.add", pageId: page.id, variant: "nav-b" });
     expect(variants(project)[0]).toBe("nav-b");
     expect(page.sections.filter((s) => s.type === "nav")).toHaveLength(1);
@@ -65,7 +65,7 @@ describe("section commands", () => {
     const { project, page } = setup();
     const hero = page.sections[1];
     run(project, { type: "section.move", sectionId: hero.id, toIndex: 99 });
-    expect(variants(project).at(-1)).toBe("footer-classic");
+    expect(variants(project).at(-1)).toBe("footer-lmsc");
     expect(variants(project).at(-2)).toBe(hero.variant);
     run(project, { type: "section.move", sectionId: hero.id, toIndex: 0 });
     expect(variants(project)[1]).toBe(hero.variant);
@@ -196,7 +196,10 @@ describe("theme commands", () => {
 
   it("sets, validates and resets element styles per role", () => {
     const { project } = setup();
-    run(project, { type: "theme.update", patch: { styles: { button: { radius: 0, padding: 32 } } } });
+    run(project, {
+      type: "theme.update",
+      patch: { styles: { button: { radius: 0, padding: 32 } } },
+    });
     expect(project.theme.styles.button).toMatchObject({ radius: 0, padding: 32 });
     expect(() =>
       run(project, { type: "theme.update", patch: { styles: { button: { radius: 999 } } } }),
@@ -247,7 +250,10 @@ describe("section overrides", () => {
         } as never,
       },
     });
-    expect(hero.overrides?.slots).toEqual({ heading: { color: "accent" }, primary: { padding: 40 } });
+    expect(hero.overrides?.slots).toEqual({
+      heading: { color: "accent" },
+      primary: { padding: 40 },
+    });
     expect(hero.overrides?.background).toEqual({ color: "#222222", overlay: 90, blur: 12 });
     expect(hero.overrides?.layout).toEqual({ width: 900 });
   });
@@ -258,7 +264,8 @@ describe("shared components", () => {
     const { project } = setup();
     run(project, { type: "page.add", name: "About" });
     const [home, about] = project.pages;
-    const sharedIds = (p: typeof home) => p.sections.filter((s) => s.sharedId).map((s) => s.sharedId);
+    const sharedIds = (p: typeof home) =>
+      p.sections.filter((s) => s.sharedId).map((s) => s.sharedId);
     expect(sharedIds(home).length).toBe(2);
     expect(sharedIds(about)).toEqual(sharedIds(home));
   });
@@ -268,11 +275,11 @@ describe("shared components", () => {
     run(project, { type: "page.add", name: "About" });
     const [home, about] = project.pages;
     const nav = home.sections.find((s) => s.sharedId)!;
-    run(project, { type: "section.updateProps", sectionId: nav.id, props: { logo: "Acme" } });
+    run(project, { type: "section.updateProps", sectionId: nav.id, props: { brand: "Acme" } });
     const source = project.shared[nav.sharedId!];
-    expect(source.props.logo).toBe("Acme");
+    expect(source.props.brand).toBe("Acme");
     const other = about.sections.find((s) => s.sharedId === nav.sharedId)!;
-    expect(resolveShared(other, project.shared).props.logo).toBe("Acme");
+    expect(resolveShared(other, project.shared).props.brand).toBe("Acme");
   });
 
   it("creates and detaches shared components; the last detach removes the component", () => {
@@ -282,7 +289,12 @@ describe("shared components", () => {
     expect(hero.sharedId).toBe("shr_hero");
     expect(project.shared.shr_hero.name).toBe("Hero");
 
-    run(project, { type: "shared.insert", pageId: page.id, sharedId: "shr_hero", sectionId: "copy" });
+    run(project, {
+      type: "shared.insert",
+      pageId: page.id,
+      sharedId: "shr_hero",
+      sectionId: "copy",
+    });
     const copy = page.sections.find((s) => s.id === "copy")!;
     expect(copy.sharedId).toBe("shr_hero");
 

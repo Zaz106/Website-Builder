@@ -15,11 +15,14 @@ Reference implementations to copy:
 
 - `src/blocks/hero/hero-media` — text, links, image, select-driven layout.
 - `src/blocks/features/features-cards` — repeater (a list of cards of any length).
+- `src/blocks/nav/nav-lmsc` and `nav-luxe` — responsive interactive navigation.
+- The `*-lmsc` and `*-luxe` families — complete reusable homepage sections, composed by
+  `src/core/project/templates.ts` rather than wrapped in monolithic page blocks.
 
-The other 37 blocks have `status: "legacy"`: they're carried over from the original builder, work,
-and are marked "legacy" in the library. They're the ones to replace. Porting new blocks is
-deliberately deferred until after v1 of the builder; the legacy blocks are the test material
-meanwhile. `faq-b` and `faq-c` demonstrate states, `cta-bold` is interactive because of its form.
+The original 37 designs have `status: "legacy"`. They remain registered so saved projects render
+and export, but the editor catalog and variant picker omit them. Replace compatibility variants
+only with an explicit content migration. `faq-b` and `faq-c` demonstrate states; `cta-bold` is
+interactive because of its form.
 
 ## Design capabilities, states and runtime
 
@@ -29,8 +32,8 @@ Optional keys on `defineBlock` (types in `src/core/blocks/types.ts`):
 design: {
   root: { background: true, spacing: true, width: true },   // section controls, default all on
   slots: {
-    eyebrow:   { label: "Eyebrow", role: "pill" },
-    heading:   { label: "Heading", role: "heading" },
+    eyebrow:   { label: "Eyebrow", role: "pill", fields: ["eyebrow"], visibility: "showEyebrow" },
+    heading:   { label: "Heading", role: "heading", fields: ["heading"] },
     body:      { label: "Text", role: "body" },
     primary:   { label: "Primary button", role: "button", variant: "filled" },
     secondary: { label: "Secondary button", role: "button", variant: "ghost" },
@@ -48,8 +51,10 @@ runtime: "interactive",
   with a **role**: `heading`, `subheading`, `body`, `pill`, `link`, `button`, `card` or `image`
   (for images, put it on the wrapper whose direct child is the `<img>`, or on the `<img>`
   itself). Site styles for the role and the section's own styles are applied with scoped CSS,
-  so the block needs no code for them. Repeated pieces (cards, nav links) are one slot with
-  `repeats: true`. Use `controls` to hide props that make no sense for the piece, and
+  so the block needs no code for them. Bind focused content with `fields`; use `visibility` only
+  for a declared optional boolean. Repeated pieces (cards, nav links) are one slot with
+  `repeats: true`, and each rendered item carries its stable `_key` as `data-item-key`. Use
+  `controls` to hide props that make no sense for the piece, and
   `siteProps` when a site-wide style would break it (a nav logo is a `heading` but must not
   take the site heading size; circular avatars shouldn't take the site image radius). Give
   buttons their natural `variant` (`filled`, `outlined`, `ghost`, `link`). `registry.test.ts`

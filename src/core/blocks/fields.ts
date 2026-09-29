@@ -98,7 +98,7 @@ type InferScalarContent<F extends Record<string, ScalarField>> = {
 
 type FieldValue<F extends FieldDef> =
   F extends RepeaterField<infer Inner>
-    ? InferScalarContent<Inner>[]
+    ? (InferScalarContent<Inner> & { _key?: string })[]
     : F extends ScalarField
       ? ScalarValue<F>
       : never;

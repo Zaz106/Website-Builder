@@ -3,9 +3,9 @@
 What's done, and what's deliberately left for later. Existing foundations support this direction;
 new persisted capabilities may still require contract changes and versioned migrations.
 
-Read [the September 2026 alignment review](PROJECT_REVIEW.md) for the current source-based
-assessment, evidence, limitations and proposed order. Historical Done sections below describe
-their respective versions; the schema v3 simplification supersedes v1 features it removed.
+Read [the September 2026 alignment review](PROJECT_REVIEW.md) for the source-based assessment
+that led to the current work. Historical Done sections below describe their respective versions;
+the schema v3 simplification supersedes v1 features it removed.
 
 ## Done (v0.2 rebuild)
 
@@ -71,25 +71,35 @@ Owner feedback on v1: too much for users who've never used a design tool. Migrat
 - **Flow view** sits on the same pan/zoom camera as the page canvas.
 - **Viewports** are mobile 390, tablet 768, laptop 1280 and desktop 1920.
 
-## Next
+## Done (focused editing and homepage proof, schema v4)
 
-Block porting was deliberately deferred until the builder itself was done; legacy blocks remain
-the test material.
+- Git baseline and GitHub remote established before the migration.
+- Autosave writes are serialised, save status is revision-aware, project changes flush safely,
+  and delayed/rejected writes have focused tests.
+- Import-boundary tests now catch alias and relative-path violations across core, blocks, renderer,
+  editor and export.
+- Slots may bind to content fields and an optional visibility field. Bindings are validated against
+  the block definition instead of inferred from rendered text or component-specific DOM.
+- Repeater values receive stable `_key` identities through the v4 migration. A clicked repeated
+  element targets one item's content while appearance remains shared by the declared slot.
+- Element selection has a focused Content/Design inspector, parent breadcrumb, hover feedback,
+  keyboard-safe section actions, and a restoration path for hidden optional elements.
+- LMSC and Luxe were decomposed into reusable responsive blocks and page templates. Their bundled
+  images are optimised assets; internal links use project targets and survive both exporters.
+- Legacy definitions remain registered for saved projects but are hidden from normal discovery.
+  New pages and starter choices use stable blocks.
+- Unit, architecture, browser workflow, responsive-overflow and generated Next/Vite export-build
+  checks cover the new contract and both templates.
 
-1. **Protect the baseline:** version control, save-lifecycle verification and dependency boundaries.
-2. **Settle element editing:** separate section/element inspector scope, map slots to content
-   fields, clarify repeated-item targeting, and plan hover and optional-element restoration.
-3. **Use the two proposed homepages to prove the contract:** port a header, hero and repeated
-   section first, then compose pages from reusable blocks. Source homepages still need review.
-4. **Retire legacy discovery safely:** replace starter choices and hide old designs from the
-   picker while retaining runtime support for saved projects. Do not simply delete the registry entries.
-5. **Flatten the editor UI:** neutral surfaces, consistent controls and clear selection hierarchy,
-   independently of the site's own visual style.
-6. **Expand quality gates:** responsive/content stress cases, accessibility, visual checks and
-   generated-export builds, then the publishing-quality work below.
+## Next: flat editor redesign
+
+The next implementation is the editor-only visual and interaction redesign in
+[FLAT_EDITOR_PLAN.md](FLAT_EDITOR_PLAN.md). It starts from the now-settled selection hierarchy and
+does not change rendered websites, project data or block capabilities. Do not fold new features
+into that pass.
 
 Interaction bindings, editable Flow wiring, more gradients and custom rich-text colours remain
-parked until block quality and focused editing are proven. This is a plan, not implemented work.
+parked until the flat redesign is complete and measured.
 
 ## After v1: publishing quality (parked, direction only)
 
@@ -97,19 +107,19 @@ Don't start these until v1 is done. The direction is recorded here so it isn't l
 
 ### Site identity and metadata live in the project
 
-Metadata belongs in the document, not in the exporter. Export only *checks* it. Today
+Metadata belongs in the document, not in the exporter. Export only _checks_ it. Today
 `PageDocument.seo` has `title` and `description`. Extend it (schema bump plus migration):
 
-| Site-level                      | Page-level                         |
-| ------------------------------- | ---------------------------------- |
-| Site name                       | SEO title                          |
-| Production URL                  | Meta description                   |
-| Favicon (and generated icons)   | Slug                               |
-| Default OG image                | Canonical override                 |
-| Social handles                  | OG title / description overrides   |
-| Default locale                  | OG image override                  |
-| Organisation / business details | Index / no-index                   |
-| Title template (`%s · Site`)    |                                    |
+| Site-level                      | Page-level                       |
+| ------------------------------- | -------------------------------- |
+| Site name                       | SEO title                        |
+| Production URL                  | Meta description                 |
+| Favicon (and generated icons)   | Slug                             |
+| Default OG image                | Canonical override               |
+| Social handles                  | OG title / description overrides |
+| Default locale                  | OG image override                |
+| Organisation / business details | Index / no-index                 |
+| Title template (`%s · Site`)    |                                  |
 
 A Site settings → Identity/SEO panel edits these at any time. Favicon and OG image go through
 the existing asset pipeline.
@@ -175,4 +185,3 @@ Lighthouse CI against a sample export in CI. Static blocks ship no JavaScript (s
   ever needs real viewport media queries or global CSS.
 - **Shared rate limiting** for `/api/ai-content` and `/api/ai-edit` (currently in-memory per
   server instance, `src/app/api/_lib/gemini.ts`).
-- **Git** — this folder isn't a git repository yet; initialise one before the next round of work.

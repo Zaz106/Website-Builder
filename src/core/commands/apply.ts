@@ -243,6 +243,10 @@ export function applyCommand(doc: ProjectDocument, cmd: Command, ctx: CommandCon
 
     case "page.add": {
       const name = cmd.name.trim().slice(0, MAX_NAME) || "New page";
+      if (cmd.template) {
+        doc.pages.push(createTemplatePage(ctx.registry, cmd.template, name, uniqueSlug(name, doc.pages.map(p => p.slug)), cmd.pageId));
+        break;
+      }
       const page = createPage(ctx.registry, {
         name,
         slug: uniqueSlug(
@@ -465,3 +469,4 @@ export function applyCommand(doc: ProjectDocument, cmd: Command, ctx: CommandCon
   pruneShared(doc);
   touch(doc);
 }
+import { createTemplatePage } from "../project/templates";

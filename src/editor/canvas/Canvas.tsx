@@ -36,6 +36,7 @@ export function Canvas() {
   const frameRef = useRef<HTMLDivElement>(null);
   const [rects, setRects] = useState<SectionRect[]>([]);
   const [slotRects, setSlotRects] = useState<SlotRect[]>([]);
+  const hoverRef = useRef<HTMLDivElement>(null);
   const [panning, setPanning] = useState(false);
   const spaceDown = useRef(false);
   const hasFitted = useRef(false);
@@ -123,7 +124,19 @@ export function Canvas() {
     if (!frame) return;
     const observer = new ResizeObserver(measure);
     observer.observe(frame);
-    return () => observer.disconnect();
+    let pending = 0;
+    const schedule = () => {
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(measure);
+    };
+    // Observe only rendered site content, never inspector/editor chrome.
+    const mutations = new MutationObserver(schedule);
+    mutations.observe(frame, { childList: true, subtree: true, characterData: true });
+    frame.addEventListener("load", schedule, true);
+    return () => {
+      observer.disconnect(); mutations.disconnect(); cancelAnimationFrame(pending);
+      frame.removeEventListener("load", schedule, true);
+    };
   }, [measure]);
 
   useEffect(() => {
@@ -161,7 +174,8 @@ export function Canvas() {
       const current = editor.selection;
       const slot = target.closest<HTMLElement>("[data-slot]")?.dataset.slot;
       const drillIn = current?.kind === "section" && current.id === id && slot;
-      editor.select(drillIn ? { kind: "section", id, slot } : { kind: "section", id });
+      const itemKey = target.closest<HTMLElement>("[data-item-key]")?.dataset.itemKey;
+      editor.select(drillIn ? { kind: "section", id, slot, itemKey } : { kind: "section", id });
     };
     const onSubmit = (e: Event) => e.preventDefault();
     frame.addEventListener("click", onClick, true);
@@ -213,6 +227,7 @@ export function Canvas() {
     const { draggingSectionId, interact: interacting } = useEditorStore.getState();
     if (!frame || !pointer.current.inside || draggingSectionId || interacting) {
       hover(null);
+      if (hoverRef.current) hoverRef.current.hidden = true;
       return;
     }
     const { x, y } = pointer.current;
@@ -221,6 +236,18 @@ export function Canvas() {
       (el): el is HTMLElement => el instanceof HTMLElement && frame.contains(el),
     );
     hover(node?.closest<HTMLElement>("[data-section-id]")?.dataset.sectionId ?? null);
+    const element = node?.closest<HTMLElement>("[data-slot]");
+    const outline = hoverRef.current;
+    const container = containerRef.current;
+    if (outline && container) {
+      outline.hidden = !element;
+      if (element) {
+        const bounds = element.getBoundingClientRect();
+        const origin = container.getBoundingClientRect();
+        Object.assign(outline.style, { left: `${bounds.left - origin.left}px`, top: `${bounds.top - origin.top}px`, width: `${bounds.width}px`, height: `${bounds.height}px` });
+        outline.textContent = element.dataset.slot ?? "";
+      }
+    }
   }, []);
 
   useEffect(
@@ -247,6 +274,7 @@ export function Canvas() {
       onPointerLeave={() => {
         pointer.current.inside = false;
         hover(null);
+        if (hoverRef.current) hoverRef.current.hidden = true;
       }}
     >
       <World source="camera">
@@ -279,6 +307,7 @@ export function Canvas() {
         </div>
       </World>
       <SelectionOverlay rects={rects} slotRects={slotRects} page={page} frameWidth={width} />
+      <div ref={hoverRef} hidden className={styles.elementHover} aria-hidden="true" />
     </div>
   );
 }

@@ -51,7 +51,6 @@ export default function HeroMedia({ id, content, theme }: BlockComponentProps<He
         </div>
         {image.src && (
           <div className={styles.media} data-slot="media">
-            {/* eslint-disable-next-line @next/next/no-img-element -- blocks must stay framework-neutral */}
             <img src={image.src} alt={image.alt} className={styles.image} />
           </div>
         )}

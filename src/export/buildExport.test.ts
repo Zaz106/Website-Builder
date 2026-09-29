@@ -11,7 +11,11 @@ function sampleProject() {
   const project = createProject(registry, "Acme Studio");
   applyCommand(project, { type: "page.add", name: "About", pageId: "about" }, { registry });
   // Satoshi is self-hosted, so the export has to ship its files.
-  applyCommand(project, { type: "theme.update", patch: { fonts: { heading: "Satoshi" } } }, { registry });
+  applyCommand(
+    project,
+    { type: "theme.update", patch: { fonts: { heading: "Satoshi" } } },
+    { registry },
+  );
   return project;
 }
 
@@ -91,9 +95,7 @@ describe("buildExport", () => {
     expect(files.has("public/assets/img_unused.png")).toBe(false);
 
     const exported = JSON.parse(text(files.get("src/project.json")));
-    const exportedHero = exported.pages[0].sections.find(
-      (s: { id: string }) => s.id === hero.id,
-    );
+    const exportedHero = exported.pages[0].sections.find((s: { id: string }) => s.id === hero.id);
     expect(exportedHero.props.image.src).toBe("/assets/img_used.png");
     expect(Object.keys(exported.assets)).toEqual(["img_used"]);
     expect(JSON.stringify(exported)).not.toContain("base64");
@@ -118,7 +120,7 @@ describe("buildExport", () => {
     expect(sections.some((s: { sharedId?: string }) => s.sharedId)).toBe(false);
     const nav = exported.pages[1].sections[0];
     expect(nav.type).toBe("nav");
-    expect(nav.props.logo).toBeTruthy();
+    expect(nav.props.brand).toBeTruthy();
     const exportedHero = exported.pages[0].sections.find((s: { id: string }) => s.id === hero.id);
     expect(exportedHero.props.primary.href).toBe("/about");
   });

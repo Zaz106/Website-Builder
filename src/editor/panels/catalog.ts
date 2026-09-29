@@ -9,7 +9,7 @@ const byQuality = (a: AnyBlockDefinition, b: AnyBlockDefinition) =>
 /** Library categories in registry order; within each, stable blocks before legacy ones. */
 export const CATEGORIES: BlockCategory[] = (() => {
   const map = new Map<string, AnyBlockDefinition[]>();
-  for (const def of registry.all) map.set(def.category, [...(map.get(def.category) ?? []), def]);
+  for (const def of registry.all.filter(def => def.status !== "legacy")) map.set(def.category, [...(map.get(def.category) ?? []), def]);
   return [...map.entries()].map(([category, blocks]) => ({
     category,
     blocks: [...blocks].sort(byQuality),
@@ -25,4 +25,4 @@ export function searchBlocks(query: string): AnyBlockDefinition[] {
 }
 
 /** Other layouts for a section type, stable first. */
-export const variantsOf = (type: string) => [...registry.variantsOf(type)].sort(byQuality);
+export const variantsOf = (type: string) => [...registry.variantsOf(type)].filter(def => def.status !== "legacy").sort(byQuality);

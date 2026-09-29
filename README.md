@@ -18,30 +18,34 @@ GEMINI_API_KEY=your-key
 
 ## Scripts
 
-| Command          | What it does                       |
-| ---------------- | ---------------------------------- |
-| `npm run dev`    | Development server                 |
-| `npm run build`  | Production build                   |
-| `npm run check`  | Lint + typecheck + tests           |
-| `npm test`       | Vitest once (`npm run test:watch`) |
-| `npm run format` | Prettier                           |
+| Command                | What it does                       |
+| ---------------------- | ---------------------------------- |
+| `npm run dev`          | Development server                 |
+| `npm run build`        | Production build                   |
+| `npm run check`        | Lint + typecheck + tests           |
+| `npm test`             | Vitest once (`npm run test:watch`) |
+| `npm run test:browser` | Playwright editor workflows        |
+| `npm run test:exports` | Build representative exports       |
+| `npm run format`       | Prettier                           |
 
 ## Using the editor
 
 - **Left panel** — Pages, Layers (drag to reorder, hide, rename) and Add (block library).
-- **Canvas** — click a section to select it. Scroll to pan, Ctrl + scroll to zoom, Space + drag to
-  pan. The bottom toolbar switches between desktop, tablet and mobile widths.
-- **Right panel** — Content and Design for the selected section, page settings for a page, or
-  site-wide theme when nothing is selected.
+- **Canvas** — click a section, then one of its declared elements, to edit only that target. Scroll
+  to pan, Ctrl + scroll to zoom, Space + drag to pan. The bottom toolbar switches among mobile,
+  tablet, laptop and desktop widths.
+- **Right panel** — focused Content and Design for the selected section or element, page settings
+  for a page, or site-wide theme when nothing is selected.
 - **Header** — rename, undo/redo, AI Fill, Preview and Export.
 - Shortcuts: Ctrl+Z / Ctrl+Shift+Z undo/redo, Ctrl+D duplicate, Delete remove, Alt+↑/↓ move,
   Ctrl +/−/0 zoom, Esc deselect.
 
-Projects save automatically to the browser's localStorage.
+Projects save automatically to IndexedDB through a serial save queue.
 
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md) — how the pieces fit together.
 - [Blocks](docs/BLOCKS.md) — adding, porting and replacing section components.
 - [Roadmap](docs/ROADMAP.md) — what's next.
+- [Flat editor plan](docs/FLAT_EDITOR_PLAN.md) — the next staged redesign, intentionally not yet implemented.
 - `docs/legacy/` — docs and source archive of the original builder.

@@ -5,7 +5,7 @@ their content and design through a generated inspector, preview the result, and 
 Next.js or React + Vite project.
 
 For the current source-based gap assessment and next priorities, see
-[PROJECT_REVIEW.md](PROJECT_REVIEW.md). Current styling is schema v3's element-role system;
+[PROJECT_REVIEW.md](PROJECT_REVIEW.md). Current styling is schema v4's element-role system;
 the older token/surface design remains historical context in DESIGN.md.
 
 The core rule: **the project document is the product.** The editor, preview, AI and exporter all
@@ -32,23 +32,23 @@ read and write one framework-neutral JSON document through a small set of valida
 
 ## Directory map
 
-| Path           | Responsibility                                                              |
-| -------------- | --------------------------------------------------------------------------- |
-| `src/core`     | Framework-free domain logic. Unit tested. Parts are copied into exports.    |
-| `src/blocks`   | One folder per block variant: `index.ts` (definition) + component + CSS.    |
-| `src/renderer` | The only way a document becomes HTML. Shared by canvas, preview and export. |
-| `src/editor`   | The editor app: stores, persistence, shell, canvas, panels, inspector, AI.  |
-| `src/export`   | Builds export file trees and project templates.                             |
-| `src/app`      | Routes: `/` (editor), `/preview`, `/api/export`, `/api/ai-content`, `/api/ai-edit`. |
-| `docs/legacy`  | The original builder's docs and a zip of its source, for reference only.    |
-| `docs/DESIGN.md` | The design system: element roles, the style cascade, backgrounds, layout. |
-| `docs/ROADMAP.md` | Order of work, including post-v1 export preflight, SEO and Lighthouse.  |
+| Path              | Responsibility                                                                      |
+| ----------------- | ----------------------------------------------------------------------------------- |
+| `src/core`        | Framework-free domain logic. Unit tested. Parts are copied into exports.            |
+| `src/blocks`      | One folder per block variant: `index.ts` (definition) + component + CSS.            |
+| `src/renderer`    | The only way a document becomes HTML. Shared by canvas, preview and export.         |
+| `src/editor`      | The editor app: stores, persistence, shell, canvas, panels, inspector, AI.          |
+| `src/export`      | Builds export file trees and project templates.                                     |
+| `src/app`         | Routes: `/` (editor), `/preview`, `/api/export`, `/api/ai-content`, `/api/ai-edit`. |
+| `docs/legacy`     | The original builder's docs and a zip of its source, for reference only.            |
+| `docs/DESIGN.md`  | The design system: element roles, the style cascade, backgrounds, layout.           |
+| `docs/ROADMAP.md` | Order of work, including post-v1 export preflight, SEO and Lighthouse.              |
 
 ## The project document
 
 Defined in `src/core/project/types.ts`, validated by `schema.ts`:
 
-- `ProjectDocument` — `schemaVersion` (3), `id`, `name`, timestamps, `theme`, `pages[]`,
+- `ProjectDocument` — `schemaVersion` (4), `id`, `name`, timestamps, `theme`, `pages[]`,
   `assets` and `shared` (shared components).
 - `PageDocument` — `id`, `name`, `slug` (`""` is the home page), `seo`, `sections[]`.
 - `SectionInstance` — `id`, `type`, `variant`, `version`, `props`, optional `overrides`, `hidden`,
@@ -105,7 +105,7 @@ the interface for AI: **the AI emits commands, never code.**
 
 Both routes share the origin check, rate limiter and Gemini call in `src/app/api/_lib/gemini.ts`.
 
-UI-only state (active page, selection and selected slot, viewport, zoom, Canvas/Flow view,
+UI-only state (active page, section/slot/item selection, viewport, zoom, Canvas/Flow view,
 Interact mode, previewed block states, open panels) lives separately in `editorStore.ts` and is
 never saved.
 
@@ -143,8 +143,9 @@ announced on a `BroadcastChannel` (`repository.subscribe`) so an open preview ta
 
 Swapping in a server/database backend means implementing that interface; nothing else changes.
 Unreadable data, and a project's pre-migration copy, are backed up under `luxe:backup:*` in
-localStorage when there's room. `useAutosave` debounces saves (400 ms) and flushes when the tab is
-hidden or unloads.
+localStorage when there's room. `useAutosave` debounces saves (400 ms) and submits them to a
+serial latest-value queue. Save state is tied to the submitted revision, so an older write cannot
+mark newer edits saved. The queue flushes safely when the tab is hidden, unloads or changes project.
 
 ## Rendering
 

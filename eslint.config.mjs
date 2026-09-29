@@ -44,6 +44,8 @@ const eslintConfig = defineConfig([
           ],
         },
       ],
+      // Exported blocks intentionally use portable HTML images, not next/image.
+      "@next/next/no-img-element": "off",
     },
   },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", ".tmp/**"]),

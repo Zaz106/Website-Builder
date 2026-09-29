@@ -1,6 +1,6 @@
 import type { SectionOverrides, SiteTheme } from "../theme/types";
 
-export const CURRENT_SCHEMA_VERSION = 3;
+export const CURRENT_SCHEMA_VERSION = 4;
 
 /**
  * Reserved for actions that aren't links: opening an overlay, submitting a form. Navigation and

@@ -41,12 +41,12 @@ export default defineBlock({
   component: HeroMedia,
   design: {
     slots: {
-      eyebrow: { label: "Eyebrow", role: "pill" },
-      heading: { label: "Heading", role: "heading" },
-      body: { label: "Body text", role: "body" },
-      primary: { label: "Primary button", role: "button", variant: "filled" },
-      secondary: { label: "Secondary button", role: "button", variant: "ghost" },
-      media: { label: "Image", role: "image" },
+      eyebrow: { fields: ["eyebrow"], label: "Eyebrow", role: "pill" },
+      heading: { fields: ["heading"], label: "Heading", role: "heading" },
+      body: { fields: ["body"], label: "Body text", role: "body" },
+      primary: { fields: ["primary"], label: "Primary button", role: "button", variant: "filled" },
+      secondary: { fields: ["secondary"], label: "Secondary button", role: "button", variant: "ghost" },
+      media: { fields: ["image"], label: "Image", role: "image" },
     },
   },
 });

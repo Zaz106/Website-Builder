@@ -78,10 +78,13 @@ export function useShortcuts() {
       const selection = editor.selection;
       if (e.key === "Escape") {
         if (editor.blockPicker) editor.closePicker();
+        else if (selection?.kind === "section" && selection.slot) editor.select({ kind: "section", id: selection.id });
         else editor.select(null);
         return;
       }
       if (selection?.kind !== "section" || !project) return;
+      // Section shortcuts must never delete or duplicate the parent while editing an element.
+      if (selection.slot) return;
 
       if (e.key === "Delete" || e.key === "Backspace") {
         e.preventDefault();
