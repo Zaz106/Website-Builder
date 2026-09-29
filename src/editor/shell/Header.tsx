@@ -41,7 +41,7 @@ export function Header() {
     <header className={styles.header}>
       <div className={styles.headerLeft}>
         <span className={styles.brandMark} aria-label="ChatGPT">
-          <Sparkles size={16} aria-hidden="true" />
+          <img src="/openai.svg" alt="" aria-hidden="true" />
         </span>
         <span className={styles.betaBadge}>Beta</span>
       </div>

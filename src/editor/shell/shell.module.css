@@ -48,6 +48,11 @@
   place-items: center;
 }
 
+.brandMark img {
+  width: 17px;
+  height: 17px;
+}
+
 .betaBadge {
   padding: 3px 7px;
   border: 1px solid var(--editor-border-strong);
