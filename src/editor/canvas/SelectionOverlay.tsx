@@ -110,9 +110,13 @@ export function SelectionOverlay({ rects, slotRects, page, frameWidth }: Props) 
         <>
           <div
             className={styles.outline}
-            style={{ left, width, ...project(hoverRect) }}
+            style={{
+              left: left - 3,
+              width: width + 6,
+              top: project(hoverRect).top - 3,
+              height: project(hoverRect).height + 6,
+            }}
           />
-          {label(hoverRect, "hover")}
         </>
       )}
 
@@ -120,7 +124,12 @@ export function SelectionOverlay({ rects, slotRects, page, frameWidth }: Props) 
         <>
           <div
             className={`${styles.outline} ${styles.selected}`}
-            style={{ left, width, ...project(selectedRect) }}
+            style={{
+              left: left - 3,
+              width: width + 6,
+              top: project(selectedRect).top - 3,
+              height: project(selectedRect).height + 6,
+            }}
           />
           {label(selectedRect, "selected")}
           {slotRects.map((r, i) => (
@@ -128,25 +137,30 @@ export function SelectionOverlay({ rects, slotRects, page, frameWidth }: Props) 
               key={i}
               className={`${styles.outline} ${styles.slotOutline}`}
               style={{
-                left: x + r.left * zoom,
-                top: y + r.top * zoom,
-                width: r.width * zoom,
-                height: r.height * zoom,
+                left: x + r.left * zoom - 3,
+                top: y + r.top * zoom - 3,
+                width: r.width * zoom + 6,
+                height: r.height * zoom + 6,
               }}
             />
           ))}
-          {!(selection?.kind === "section" && selection.slot) && <SectionTools
-            page={page}
-            sectionId={selected.id}
-            place={(toolbarHeight) => {
-              const box = project(selectedRect);
-              const toolbarWidth = TOOL_SIZE + TOOLBAR_PADDING * 2 + 2;
-              return {
-                left: Math.max(EDGE, Math.min(left + width + EDGE, visibleRight - toolbarWidth - EDGE)),
-                top: stick(box.top, box.height, toolbarHeight),
-              };
-            }}
-          />}
+          {!(selection?.kind === "section" && selection.slot) && (
+            <SectionTools
+              page={page}
+              sectionId={selected.id}
+              place={(toolbarHeight) => {
+                const box = project(selectedRect);
+                const toolbarWidth = TOOL_SIZE + TOOLBAR_PADDING * 2 + 2;
+                return {
+                  left: Math.max(
+                    EDGE,
+                    Math.min(left + width + EDGE, visibleRight - toolbarWidth - EDGE),
+                  ),
+                  top: stick(box.top, box.height, toolbarHeight),
+                };
+              }}
+            />
+          )}
         </>
       )}
     </div>
@@ -169,7 +183,13 @@ function SectionTools({
   const swappable = registry.variantsOf(section.type).length > 1;
   const single = definition?.maxPerPage === 1;
 
-  const tools: { key: string; title: string; icon: ReactNode; disabled?: boolean; run: () => void }[] = [];
+  const tools: {
+    key: string;
+    title: string;
+    icon: ReactNode;
+    disabled?: boolean;
+    run: () => void;
+  }[] = [];
   if (swappable)
     tools.push({
       key: "swap",

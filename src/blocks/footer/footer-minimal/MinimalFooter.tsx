@@ -1,9 +1,23 @@
 import React from "react";
-import type { BlockComponentProps } from "@/core/blocks";
+import type { BlockComponentProps, ImageValue } from "@/core/blocks";
 import styles from "./MinimalFooter.module.css";
 import layout from "@/blocks/_shared/layout.module.css";
+import { BrandLogo } from "@/blocks/_shared/BrandLogo";
 
-const Footer = ({ content, theme: globalStyles }: BlockComponentProps) => {
+type Content = {
+  logoText: string;
+  logoImage: ImageValue;
+  tagline: string;
+  email: string;
+  phone: string;
+  navLinks: string;
+  resourceLinks: string;
+  supportLinks: string;
+  copyright: string;
+  contactText?: string;
+};
+
+const Footer = ({ content, theme: globalStyles }: BlockComponentProps<Content>) => {
   const { colors, mode: theme, fonts } = globalStyles;
 
   const logoText = content.logoText ?? "Brand";
@@ -54,7 +68,7 @@ const Footer = ({ content, theme: globalStyles }: BlockComponentProps) => {
                   color: colors.primary,
                 }}
               >
-                {logoText}
+                <BrandLogo image={content.logoImage} text={logoText} />
               </div>
               <nav className={styles.navLinks}>
                 {navLinks.map((link: string) => (

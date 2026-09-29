@@ -1,9 +1,25 @@
 import React from "react";
-import type { BlockComponentProps } from "@/core/blocks";
+import type { BlockComponentProps, ImageValue } from "@/core/blocks";
 import styles from "./CorporateFooter.module.css";
 import layout from "@/blocks/_shared/layout.module.css";
+import { BrandLogo } from "@/blocks/_shared/BrandLogo";
 
-const CorporateFooter = ({ content: ct, theme: globalStyles }: BlockComponentProps) => {
+type Content = {
+  logo: string;
+  logoImage: ImageValue;
+  tagline: string;
+  col1Title: string;
+  col1Links: string;
+  col2Title: string;
+  col2Links: string;
+  col3Title: string;
+  col3Links: string;
+  copyright: string;
+  legal1: string;
+  legal2: string;
+};
+
+const CorporateFooter = ({ content: ct, theme: globalStyles }: BlockComponentProps<Content>) => {
   const { mode: theme, fonts } = globalStyles;
 
   const logo = ct.logo ?? "Brand";
@@ -56,7 +72,7 @@ const CorporateFooter = ({ content: ct, theme: globalStyles }: BlockComponentPro
               data-slot="logo"
               style={{ fontFamily: fonts.heading, color: textStrong }}
             >
-              {logo}
+              <BrandLogo image={ct.logoImage} text={logo} />
             </span>
             <p
               className={styles.tagline}

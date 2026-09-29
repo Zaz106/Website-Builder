@@ -15,14 +15,11 @@ Reference implementations to copy:
 
 - `src/blocks/hero/hero-media` — text, links, image, select-driven layout.
 - `src/blocks/features/features-cards` — repeater (a list of cards of any length).
-- `src/blocks/nav/nav-lmsc` and `nav-luxe` — responsive interactive navigation.
-- The `*-lmsc` and `*-luxe` families — complete reusable homepage sections, composed by
-  `src/core/project/templates.ts` rather than wrapped in monolithic page blocks.
 
-The original 37 designs have `status: "legacy"`. They remain registered so saved projects render
-and export, but the editor catalog and variant picker omit them. Replace compatibility variants
-only with an explicit content migration. `faq-b` and `faq-c` demonstrate states; `cta-bold` is
-interactive because of its form.
+The original 37 designs have `status: "legacy"`. They remain registered, visible in discovery and
+available to saved projects while replacement blocks are selected or authored deliberately.
+Replace compatibility variants only with an explicit content migration. `faq-b` and `faq-c`
+demonstrate states; `cta-bold` is interactive because of its form.
 
 ## Design capabilities, states and runtime
 
@@ -72,6 +69,9 @@ runtime: "interactive",
 - Never choose a background from `theme.mode`: paint `var(--section-bg)` (it becomes
   transparent when the user adds a background image) and cards with `var(--color-surface)`.
 - Model optional buttons as an actions repeater (`min: 0`), not `showCta` booleans.
+- Navigation and footer blocks may expose `logoImage: field.image(...)` alongside their text
+  fallback. Render it through `_shared/BrandLogo`; the normal image field ingestion validates,
+  re-encodes and stores uploads before the block receives an asset URL.
 
 ## Add a new block
 

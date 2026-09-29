@@ -1,8 +1,8 @@
 # Builder alignment review — 29–30 September 2026
 
 > **Implementation status:** the baseline, focused element editing, v4 repeater identity,
-> infrastructure corrections, LMSC/Luxe block sets and templates, legacy catalog retirement and
-> regression gates described here are complete. The next work is the editor-only
+> infrastructure corrections and regression gates described here are complete. The inferred
+> LMSC/Luxe ports were removed after owner review and legacy discovery was restored. The next work is the editor-only
 > [flat redesign plan](FLAT_EDITOR_PLAN.md).
 
 ## Decision and scope
@@ -167,9 +167,8 @@ framework exporters parked. They do not resolve the current block-quality and ed
 
 - `npm.cmd run check`: passed lint, TypeScript and 409 tests across 17 files.
 - `npm.cmd run build`: passed for the builder.
-- `npm.cmd run test:browser`: passed focused editing, item targeting, save/reload and responsive
-  overflow checks against both templates at all four viewports.
-- `npm.cmd run test:exports`: generated, installed and built LMSC and Luxe projects for both Next
-  and Vite.
-- Visual browser review covered the new Construction and Studio templates. A full automated
-  accessibility audit remains part of the flat redesign acceptance plan.
+- `npm.cmd run test:browser`: passed one-click focused editing, item targeting, element
+  hide/restore, save/reload and responsive overflow checks at all four viewports.
+- `npm.cmd run test:exports`: generated, installed and built the restored starter project for both
+  Next and Vite.
+- A full automated accessibility audit remains part of the flat redesign acceptance plan.

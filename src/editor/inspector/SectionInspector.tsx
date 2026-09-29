@@ -19,7 +19,7 @@ import {
   type SiteTheme,
   type SlotDef,
 } from "@/core/theme";
-import { Link2, Pencil, Replace, RotateCcw, Trash2, Unlink } from "lucide-react";
+import { Eye, EyeOff, Link2, Pencil, Replace, RotateCcw, Trash2, Unlink } from "lucide-react";
 import { useMemo } from "react";
 import { ElementContent } from "./ElementContent";
 import { BlockThumbnail } from "../panels/BlockThumbnail";
@@ -78,14 +78,6 @@ export function SectionInspector({ section, content, shared, slot, definition }:
     <div className={styles.inspector}>
       <div className={styles.header}>
         <div className={styles.inspectorHeader}>
-          {element && (
-            <Button
-              size="small"
-              onClick={() => useEditorStore.getState().select({ kind: "section", id: section.id })}
-            >
-              ← Back to block
-            </Button>
-          )}
           <LayerName section={section} fallback={definition.label} />
           {element && (
             <strong>
@@ -137,6 +129,7 @@ export function SectionInspector({ section, content, shared, slot, definition }:
                 def={element}
                 style={content.overrides?.slots?.[slot!] ?? {}}
                 site={siteStyleFor(element, project.theme.styles)}
+                palette={project.theme.palettes[project.theme.mode]}
                 onChange={(style, coalesceKey) =>
                   dispatch(
                     {
@@ -359,6 +352,7 @@ function DesignTab({
           def={declared[slot]}
           style={overrides.slots?.[slot] ?? {}}
           site={siteStyleFor(declared[slot], theme.styles)}
+          palette={theme.palettes[theme.mode]}
           onChange={(style, coalesceKey) => setElement(slot, style, coalesceKey)}
         />
       )}
@@ -468,24 +462,47 @@ function ElementList({
   return (
     <Group title="Elements">
       <div className={styles.slotList}>
-        {elements.map(([name, def]) => (
-          <button
-            key={name}
-            type="button"
-            className={styles.slotItem}
-            data-active={active === name || undefined}
-            onClick={() =>
-              select({ kind: "section", id: sectionId, slot: active === name ? undefined : name })
-            }
-          >
-            <span>
-              {def.label}
-              {def.repeats ? " (each)" : ""}
-              {def.visibility && values[def.visibility] === false ? " · hidden" : ""}
-            </span>
-            {styled[name] && <span className={styles.slotDot} title="Styled in this section" />}
-          </button>
-        ))}
+        {elements.map(([name, def]) => {
+          const visible = !def.visibility || values[def.visibility] !== false;
+          return (
+            <div key={name} className={styles.slotItem} data-active={active === name || undefined}>
+              <button
+                type="button"
+                className={styles.slotItemMain}
+                onClick={() =>
+                  select({
+                    kind: "section",
+                    id: sectionId,
+                    slot: active === name ? undefined : name,
+                  })
+                }
+              >
+                <span>
+                  {def.label}
+                  {def.repeats ? " (each)" : ""}
+                </span>
+                {styled[name] && <span className={styles.slotDot} title="Styled in this section" />}
+              </button>
+              {def.visibility && (
+                <button
+                  type="button"
+                  className={styles.slotVisibility}
+                  aria-label={`${visible ? "Hide" : "Show"} ${def.label}`}
+                  title={`${visible ? "Hide" : "Show"} ${def.label}`}
+                  onClick={() =>
+                    dispatch({
+                      type: "section.updateProps",
+                      sectionId,
+                      props: { [def.visibility!]: !visible },
+                    })
+                  }
+                >
+                  {visible ? <Eye size={14} /> : <EyeOff size={14} />}
+                </button>
+              )}
+            </div>
+          );
+        })}
       </div>
     </Group>
   );
@@ -497,6 +514,7 @@ function ElementPanel({
   def,
   style,
   site,
+  palette,
   onChange,
 }: {
   sectionId: string;
@@ -504,27 +522,17 @@ function ElementPanel({
   def: SlotDef;
   style: ElementStyle;
   site: ElementStyle | undefined;
+  palette: SiteTheme["palettes"][SiteTheme["mode"]];
   onChange: (style: ElementStyle, coalesceKey?: string) => void;
 }) {
-  const select = useEditorStore((s) => s.select);
   return (
-    <Group
-      title={def.label}
-      aside={
-        <button
-          type="button"
-          className={styles.reset}
-          onClick={() => select({ kind: "section", id: sectionId })}
-        >
-          Done
-        </button>
-      }
-    >
+    <Group title={def.label}>
       <ElementFields
         role={def.role}
         def={def}
         stored={style}
         inherited={site}
+        palette={palette}
         onSet={(key, value) =>
           onChange({ ...style, [key]: value }, `${sectionId}:slot:${name}:${key}`)
         }

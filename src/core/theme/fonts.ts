@@ -75,3 +75,16 @@ export function localFontFaceCss(names: readonly string[], urlPrefix = "/fonts/"
     )
     .join("\n\n");
 }
+
+/** Font families referenced by nested theme/override data, plus the site's two base families. */
+export function collectFontNames(value: unknown, base: readonly string[] = []): string[] {
+  const found = new Set(base);
+  const visit = (node: unknown, key?: string) => {
+    if (key === "font" && typeof node === "string" && findFont(node)) found.add(node);
+    else if (Array.isArray(node)) node.forEach((item) => visit(item));
+    else if (node && typeof node === "object")
+      Object.entries(node).forEach(([childKey, child]) => visit(child, childKey));
+  };
+  visit(value);
+  return [...found];
+}

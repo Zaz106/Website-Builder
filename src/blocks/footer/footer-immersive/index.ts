@@ -12,6 +12,7 @@ export default defineBlock({
   maxPerPage: 1,
   fields: {
     logo: field.text("Logo Text", "Brand"),
+    logoImage: field.image("Logo image (optional)", { src: "", alt: "" }),
     tagline: field.text("Top Tagline", "Build fast. Ship often."),
     brandName: field.text("Large Brand Name", "Brand"),
     col1Title: field.text("Column 1 Title", "Menu"),
@@ -28,6 +29,7 @@ export default defineBlock({
       logo: {
         label: "Logo",
         role: "heading",
+        fields: ["logo", "logoImage"],
         controls: ["color", "font", "size", "weight", "tracking", "case"],
         siteProps: ["font", "weight", "tracking", "case"],
       },

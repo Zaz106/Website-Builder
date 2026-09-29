@@ -37,7 +37,7 @@ export const commandSchema = z.discriminatedUnion("type", [
   }),
   z.object({ type: z.literal("theme.applyKit"), name: z.string() }),
   z.object({ type: z.literal("theme.setMode"), mode: colorModeSchema }),
-  z.object({ type: z.literal("page.add"), name: z.string(), pageId: id.optional(), template: z.enum(["lmsc", "luxe"]).optional() }),
+  z.object({ type: z.literal("page.add"), name: z.string(), pageId: id.optional() }),
   z.object({
     type: z.literal("page.update"),
     pageId: id,

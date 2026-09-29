@@ -1,10 +1,13 @@
 import React from "react";
-import type { BlockComponentProps } from "@/core/blocks";
+import type { BlockComponentProps, ImageValue } from "@/core/blocks";
 import { RADIUS, themeBg, themeMutedText, contrastText } from "@/blocks/_shared/styles";
 import layout from "@/blocks/_shared/layout.module.css";
+import { BrandLogo } from "@/blocks/_shared/BrandLogo";
 import styles from "./NavA.module.css";
 
-const NavA = ({ content: ct, theme: globalStyles }: BlockComponentProps) => {
+type Content = { logo: string; logoImage: ImageValue; links: string; ctaText: string };
+
+const NavA = ({ content: ct, theme: globalStyles }: BlockComponentProps<Content>) => {
   const { colors, borderRadius, mode: theme, fonts } = globalStyles;
 
   const logo = ct.logo ?? "Logo";
@@ -19,7 +22,7 @@ const NavA = ({ content: ct, theme: globalStyles }: BlockComponentProps) => {
           data-slot="logo"
           style={{ color: colors.primary, fontFamily: fonts.heading }}
         >
-          {logo}
+          <BrandLogo image={ct.logoImage} text={logo} />
         </div>
         <div className={styles.links}>
           {links.map((item) => (

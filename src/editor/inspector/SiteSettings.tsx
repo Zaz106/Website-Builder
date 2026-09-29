@@ -242,7 +242,9 @@ export function SiteSettings() {
                         type: "theme.update",
                         patch: {
                           styles: {
-                            [role]: Object.fromEntries(Object.keys(stored ?? {}).map((k) => [k, null])),
+                            [role]: Object.fromEntries(
+                              Object.keys(stored ?? {}).map((k) => [k, null]),
+                            ),
                           },
                         },
                       })
@@ -256,6 +258,7 @@ export function SiteSettings() {
               <ElementFields
                 role={role}
                 stored={stored}
+                palette={palette}
                 omit={SITE_OMIT}
                 onSet={(key, value) => setStyle(role, key, value)}
                 onReset={(key) => setStyle(role, key, null)}

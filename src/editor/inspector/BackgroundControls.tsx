@@ -10,7 +10,7 @@ import {
   type SectionBackground,
 } from "@/core/theme";
 import { ColorInput } from "../ui/ColorInput";
-import { Field, Group, Segmented, Slider } from "../ui/controls";
+import { Field, Group, Slider } from "../ui/controls";
 import { Select } from "../ui/Select";
 import { FocalPoint } from "./FocalPoint";
 import { ImageUpload, useImagePreview } from "./ImageUpload";
@@ -50,24 +50,11 @@ export function BackgroundControls({
       }
     >
       <Field label="Colour">
-        <div className={styles.stack}>
-          <Segmented
-            label="Background colour"
-            value={bg.color ? "custom" : "site"}
-            options={[
-              { value: "site", label: "Site" },
-              { value: "custom", label: "Custom" },
-            ]}
-            onChange={(v) => set({ color: v === "custom" ? siteColor : undefined })}
-          />
-          {bg.color && (
-            <ColorInput
-              label="Background colour"
-              value={bg.color}
-              onChange={(color) => set({ color }, "bg:color")}
-            />
-          )}
-        </div>
+        <ColorInput
+          label="Background colour"
+          value={bg.color ?? siteColor}
+          onChange={(color) => set({ color }, "bg:color")}
+        />
       </Field>
       <Field
         label="Image"
@@ -77,7 +64,14 @@ export function BackgroundControls({
               type="button"
               className={styles.reset}
               onClick={() =>
-                set({ image: undefined, focalX: undefined, focalY: undefined, overlay: undefined, overlayColor: undefined, blur: undefined })
+                set({
+                  image: undefined,
+                  focalX: undefined,
+                  focalY: undefined,
+                  overlay: undefined,
+                  overlayColor: undefined,
+                  blur: undefined,
+                })
               }
             >
               Remove
@@ -87,7 +81,9 @@ export function BackgroundControls({
       >
         <ImageUpload
           preview={preview}
-          onUpload={(asset) => set({ image: assetRef(asset.id) }, undefined, [{ type: "asset.add", asset }])}
+          onUpload={(asset) =>
+            set({ image: assetRef(asset.id) }, undefined, [{ type: "asset.add", asset }])
+          }
         />
       </Field>
       {bg.image && (
@@ -107,7 +103,7 @@ export function BackgroundControls({
                 value={bg.overlay ?? 0}
                 min={0}
                 max={MAX_OVERLAY}
-                step={5}
+                step={1}
                 unit="%"
                 onChange={(overlay) => set({ overlay: overlay || undefined }, "bg:overlay")}
               />

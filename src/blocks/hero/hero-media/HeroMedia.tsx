@@ -4,14 +4,26 @@ import styles from "./HeroMedia.module.css";
 import type { HeroMediaContent } from "./index";
 
 export default function HeroMedia({ id, content, theme }: BlockComponentProps<HeroMediaContent>) {
-  const { eyebrow, heading, body, primary, secondary, image, layout } = content;
+  const {
+    eyebrow,
+    showEyebrow,
+    heading,
+    body,
+    showBody,
+    primary,
+    secondary,
+    showSecondary,
+    image,
+    showImage,
+    layout,
+  } = content;
   const headingId = `${id}-heading`;
 
   return (
     <section className={ui.section} aria-labelledby={headingId}>
       <div className={`${ui.container} ${styles.grid}`} data-layout={layout}>
         <div className={styles.copy}>
-          {theme.showBadge && eyebrow && (
+          {theme.showBadge && showEyebrow && eyebrow && (
             <p className={ui.eyebrow} data-slot="eyebrow">
               {eyebrow}
             </p>
@@ -19,12 +31,12 @@ export default function HeroMedia({ id, content, theme }: BlockComponentProps<He
           <h1 id={headingId} className={`${ui.heading} ${styles.heading}`} data-slot="heading">
             {heading}
           </h1>
-          {body && (
+          {showBody && body && (
             <p className={ui.lead} data-slot="body">
               {body}
             </p>
           )}
-          {(primary.label || secondary.label) && (
+          {(primary.label || (showSecondary && secondary.label)) && (
             <div className={ui.actions}>
               {primary.label && (
                 <a
@@ -36,7 +48,7 @@ export default function HeroMedia({ id, content, theme }: BlockComponentProps<He
                   {primary.label}
                 </a>
               )}
-              {secondary.label && (
+              {showSecondary && secondary.label && (
                 <a
                   data-slot="secondary"
                   className={`${ui.button} ${ui.secondary}`}
@@ -49,7 +61,7 @@ export default function HeroMedia({ id, content, theme }: BlockComponentProps<He
             </div>
           )}
         </div>
-        {image.src && (
+        {showImage && image.src && (
           <div className={styles.media} data-slot="media">
             <img src={image.src} alt={image.alt} className={styles.image} />
           </div>

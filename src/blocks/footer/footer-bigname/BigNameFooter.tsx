@@ -1,9 +1,22 @@
 import React from "react";
-import type { BlockComponentProps } from "@/core/blocks";
+import type { BlockComponentProps, ImageValue } from "@/core/blocks";
 import styles from "./BigNameFooter.module.css";
 import layout from "@/blocks/_shared/layout.module.css";
+import { BrandLogo } from "@/blocks/_shared/BrandLogo";
 
-const BigNameFooter = ({ content: ct, theme: globalStyles }: BlockComponentProps) => {
+type Content = {
+  logo: string;
+  logoImage: ImageValue;
+  tagline: string;
+  col1Title: string;
+  col1Links: string;
+  col2Title: string;
+  col2Links: string;
+  socialLinks: string;
+  copyright: string;
+};
+
+const BigNameFooter = ({ content: ct, theme: globalStyles }: BlockComponentProps<Content>) => {
   const { mode: theme, fonts } = globalStyles;
 
   const logo = ct.logo ?? "Brand";
@@ -66,7 +79,7 @@ const BigNameFooter = ({ content: ct, theme: globalStyles }: BlockComponentProps
               data-slot="logo"
               style={{ fontFamily: fonts.heading, color: textStrong }}
             >
-              {logo}
+              <BrandLogo image={ct.logoImage} text={logo} />
             </span>
             <p
               className={styles.tagline}

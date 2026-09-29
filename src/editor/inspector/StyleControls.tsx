@@ -6,6 +6,7 @@ import {
   roleControls,
   type ElementProp,
   type ElementRole,
+  type PaletteColors,
   type ElementStyle,
   type SlotControl,
   type SlotDef,
@@ -48,19 +49,33 @@ export function ControlInput({
   value,
   label,
   onChange,
+  palette,
+  property,
 }: {
   control: SlotControl;
   value: SlotValue;
   label: string;
   onChange: (value: SlotValue) => void;
+  palette?: PaletteColors;
+  property?: ElementProp;
 }) {
   switch (control.kind) {
     case "enum":
       return control.options.length <= SEGMENT_LIMIT &&
         control.options.every((o) => o.label.length <= 8) ? (
-        <Segmented label={label} value={String(value)} options={control.options} onChange={onChange} />
+        <Segmented
+          label={label}
+          value={String(value)}
+          options={control.options}
+          onChange={onChange}
+        />
       ) : (
-        <Select aria-label={label} value={String(value)} options={control.options} onChange={onChange} />
+        <Select
+          aria-label={label}
+          value={String(value)}
+          options={control.options}
+          onChange={onChange}
+        />
       );
     case "number":
       return (
@@ -76,6 +91,22 @@ export function ControlInput({
       );
     case "color": {
       const custom = typeof value === "string" && isHexColor(value);
+      const named = String(value);
+      const resolved = custom
+        ? named
+        : named === "primary" ||
+            named === "secondary" ||
+            named === "paragraph" ||
+            named === "accent" ||
+            named === "background"
+          ? palette?.[named]
+          : named === "surface"
+            ? palette?.background
+            : named === "border" || named === "muted"
+              ? palette?.paragraph
+              : palette?.primary;
+      if (property !== "fill" && resolved)
+        return <ColorInput label={label} value={resolved} onChange={onChange} />;
       return (
         <div className={styles.stack}>
           <Select
@@ -147,6 +178,7 @@ export function ElementFields({
   inherited,
   inheritedLabel = "Site",
   omit,
+  palette,
   onSet,
   onReset,
 }: {
@@ -156,6 +188,7 @@ export function ElementFields({
   inherited?: ElementStyle;
   inheritedLabel?: string;
   omit?: readonly ElementProp[];
+  palette?: PaletteColors;
   onSet: (key: ElementProp, value: SlotValue) => void;
   onReset: (key: ElementProp) => void;
 }) {
@@ -182,6 +215,8 @@ export function ElementFields({
               control={control}
               value={own ?? parent ?? fallbackValue(role, key, def)}
               label={label}
+              palette={palette}
+              property={key}
               onChange={(v) => onSet(key, v)}
             />
           </Field>

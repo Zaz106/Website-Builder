@@ -31,7 +31,7 @@ layout can be styled on its own, but only through bounded controls a registry de
 - `fields` binds an element to the content fields shown in focused element scope. Repeated DOM
   elements expose `data-item-key`; the v4 migration gives repeater items stable `_key` values.
 - `visibility` names an optional boolean field. Hidden declared elements remain in the inspector's
-  element list so they can always be restored.
+  element list with a direct eye control so they can always be restored.
   `siteProps` limits which **site-wide** role styles reach it (a nav logo takes the heading
   colour and font, but not the heading size). `variant` is a button's natural look (filled,
   ghost…) so recolouring it keeps its character.
@@ -51,6 +51,8 @@ Block's own CSS  →  Site style for the role  →  Section style for that eleme
 `[data-section-id="…"] [data-slot="…"]`, marked `!important` so explicit choices beat legacy
 inline styles. Nothing is emitted for an untouched element, so blocks keep their own design.
 The inspector shows each value's source ("Site" or "Auto") with a reset.
+Element colours open the existing colour picker directly, and element fonts use the full font
+menu. Image filters are not offered; old stored filter keys are discarded by sanitisation.
 
 ### Background and layout
 

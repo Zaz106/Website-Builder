@@ -84,12 +84,11 @@ Owner feedback on v1: too much for users who've never used a design tool. Migrat
   element targets one item's content while appearance remains shared by the declared slot.
 - Element selection has a focused Content/Design inspector, parent breadcrumb, hover feedback,
   keyboard-safe section actions, and a restoration path for hidden optional elements.
-- LMSC and Luxe were decomposed into reusable responsive blocks and page templates. Their bundled
-  images are optimised assets; internal links use project targets and survive both exporters.
-- Legacy definitions remain registered for saved projects but are hidden from normal discovery.
-  New pages and starter choices use stable blocks.
+- The supplied LMSC and Luxe implementations were evaluated, then removed after owner review found
+  the ports were inferred rather than faithful. Legacy discovery and starter compositions are restored;
+  future blocks will be selected or authored deliberately inside the builder.
 - Unit, architecture, browser workflow, responsive-overflow and generated Next/Vite export-build
-  checks cover the new contract and both templates.
+  checks cover the new contract and restored starter composition.
 
 ## Next: flat editor redesign
 
@@ -97,6 +96,9 @@ The next implementation is the editor-only visual and interaction redesign in
 [FLAT_EDITOR_PLAN.md](FLAT_EDITOR_PLAN.md). It starts from the now-settled selection hierarchy and
 does not change rendered websites, project data or block capabilities. Do not fold new features
 into that pass.
+
+Responsive sizing, link editing, image sizing and image overlays are tracked in
+[OPEN_DESIGN_DECISIONS.md](OPEN_DESIGN_DECISIONS.md).
 
 Interaction bindings, editable Flow wiring, more gradients and custom rich-text colours remain
 parked until the flat redesign is complete and measured.

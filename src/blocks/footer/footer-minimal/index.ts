@@ -12,6 +12,7 @@ export default defineBlock({
   maxPerPage: 1,
   fields: {
     logoText: field.text("Logo Text", "Brand"),
+    logoImage: field.image("Logo image (optional)", { src: "", alt: "" }),
     tagline: field.text("Tagline", "Questions or feedback? Get in touch."),
     email: field.text("Email", "hello@example.com"),
     phone: field.text("Phone", "+1 234 567 890"),
@@ -27,6 +28,7 @@ export default defineBlock({
       logo: {
         label: "Logo",
         role: "heading",
+        fields: ["logoText", "logoImage"],
         controls: ["color", "font", "size", "weight", "tracking", "case"],
         siteProps: ["color", "font", "weight", "tracking", "case"],
       },

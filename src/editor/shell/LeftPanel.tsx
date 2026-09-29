@@ -5,7 +5,9 @@ import { LayersPanel } from "../panels/LayersPanel";
 import { LibraryPanel } from "../panels/LibraryPanel";
 import { PagesPanel } from "../panels/PagesPanel";
 import { useEditorStore, type LeftTab } from "../store/editorStore";
+import { useProject } from "../store/projectStore";
 import { Segmented } from "../ui/controls";
+import { ProjectName, SaveIndicator } from "./Header";
 import styles from "./shell.module.css";
 
 const TABS = [
@@ -38,8 +40,13 @@ const TABS = [
 /** Structure: what the site is made of. */
 export function LeftPanel() {
   const tab = useEditorStore((s) => s.leftTab);
+  const project = useProject();
   return (
     <aside className={styles.leftPanel} aria-label="Structure">
+      <div className={styles.projectHeading}>
+        <ProjectName name={project.name} />
+        <SaveIndicator />
+      </div>
       <div className={styles.panelTabs}>
         <Segmented
           label="Structure panel"

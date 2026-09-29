@@ -1,22 +1,3 @@
-import navLmsc from "./nav/nav-lmsc";
-import navLuxe from "./nav/nav-luxe";
-import port0 from "./hero/hero-lmsc";
-import port1 from "./hero/hero-luxe";
-import port2 from "./stats/stats-lmsc";
-import port3 from "./features/features-lmsc-about";
-import port4 from "./features/features-lmsc-services";
-import port5 from "./gallery/gallery-lmsc-projects";
-import port6 from "./testimonials/testimonials-lmsc";
-import port7 from "./cta/cta-lmsc";
-import port8 from "./features/features-luxe-intro";
-import port9 from "./features/features-luxe-split";
-import port10 from "./features/features-luxe-services";
-import port11 from "./gallery/gallery-luxe-work";
-import port12 from "./testimonials/testimonials-luxe";
-import port13 from "./logos/logos-luxe";
-import port14 from "./pricing/pricing-luxe";
-import port15 from "./footer/footer-lmsc";
-import port16 from "./footer/footer-luxe";
 import { createRegistry } from "@/core/blocks";
 
 import heroMedia from "./hero/hero-media";
@@ -62,24 +43,6 @@ import statsA from "./stats/stats-a";
 import logobannerA from "./logobanner/logobanner-a";
 
 export const registry = createRegistry([
- navLmsc, navLuxe,
-  port0,
-  port1,
-  port2,
-  port3,
-  port4,
-  port5,
-  port6,
-  port7,
-  port8,
-  port9,
-  port10,
-  port11,
-  port12,
-  port13,
-  port14,
-  port15,
-  port16,
   heroMedia,
   featuresCards,
   navA,

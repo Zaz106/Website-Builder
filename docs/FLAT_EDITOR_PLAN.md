@@ -66,7 +66,7 @@ the primitives standardise visuals, focus states, disabled states and density.
 
 ## Implementation sequence
 
-1. **Record the baseline.** Capture the starter, Construction and Studio pages at all four
+1. **Record the baseline.** Capture the starter and representative legacy pages at all four
    viewports plus page, section, element, hidden element, shared section and saving/error states.
    Record panel widths and the main workflows' click/keyboard paths.
 2. **Foundation.** Replace editor tokens and introduce primitives without moving regions or
@@ -109,6 +109,6 @@ land in order.
 Review all combinations that materially change the UI: empty and long pages; section and element
 selection; repeated-item selection; visible and hidden optional elements; shared and detached
 sections; Select and Interact modes; all viewports; 50%, Fit and 100% zoom; saving, saved and failed
-saves; keyboard-only use; and both homepage templates. Use screenshots for layout comparisons and
+saves; keyboard-only use; and representative stable/legacy blocks. Use screenshots for layout comparisons and
 browser assertions for behaviour. Add axe coverage during this phase rather than treating a visual
 pass as an accessibility result.

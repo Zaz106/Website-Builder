@@ -120,7 +120,7 @@ describe("buildExport", () => {
     expect(sections.some((s: { sharedId?: string }) => s.sharedId)).toBe(false);
     const nav = exported.pages[1].sections[0];
     expect(nav.type).toBe("nav");
-    expect(nav.props.brand).toBeTruthy();
+    expect(nav.props.logo).toBeTruthy();
     const exportedHero = exported.pages[0].sections.find((s: { id: string }) => s.id === hero.id);
     expect(exportedHero.props.primary.href).toBe("/about");
   });

@@ -1,4 +1,5 @@
 import { contrastText, isHexColor } from "./color";
+import { FONTS, fontStack } from "./fonts";
 import type { ElementRole, ElementStyle, SiteTheme } from "./types";
 
 /**
@@ -13,13 +14,26 @@ import type { ElementRole, ElementStyle, SiteTheme } from "./types";
 
 export type StyleOption = { value: string; label: string };
 export type EnumControl = { kind: "enum"; options: readonly StyleOption[] };
-export type NumberControl = { kind: "number"; min: number; max: number; step: number; unit: string };
+export type NumberControl = {
+  kind: "number";
+  min: number;
+  max: number;
+  step: number;
+  unit: string;
+};
 export type ColorControl = { kind: "color"; options: readonly StyleOption[] };
 /** One radius for every corner, or four (top-left, top-right, bottom-right, bottom-left) */
-export type CornersControl = { kind: "corners"; min: number; max: number; step: number; unit: string };
+export type CornersControl = {
+  kind: "corners";
+  min: number;
+  max: number;
+  step: number;
+  unit: string;
+};
 /** A focal point, 0–100 on each axis */
 export type PointControl = { kind: "point" };
-export type SlotControl = EnumControl | NumberControl | ColorControl | CornersControl | PointControl;
+export type SlotControl =
+  EnumControl | NumberControl | ColorControl | CornersControl | PointControl;
 export type SlotValue = string | number | number[];
 
 export type ButtonVariant = "filled" | "outlined" | "ghost" | "link";
@@ -80,13 +94,14 @@ const FILL_COLORS = opts(
   ["primary", "Headings"],
 );
 
-const BORDER_COLORS = opts(
-  ["border", "Subtle"],
-  ["primary", "Headings"],
-  ["accent", "Accent"],
-);
+const BORDER_COLORS = opts(["border", "Subtle"], ["primary", "Headings"], ["accent", "Accent"]);
 
-const CASE = opts(["none", "Aa"], ["uppercase", "AA"], ["lowercase", "aa"], ["capitalize", "Aa Aa"]);
+const CASE = opts(
+  ["none", "Aa"],
+  ["uppercase", "AA"],
+  ["lowercase", "aa"],
+  ["capitalize", "Aa Aa"],
+);
 
 /** A palette reference or hex as a CSS value. */
 export function colorValue(value: SlotValue): string {
@@ -140,7 +155,12 @@ export const ELEMENT_PROPS = {
     label: "Style",
     control: {
       kind: "enum",
-      options: opts(["filled", "Filled"], ["outlined", "Outline"], ["ghost", "Ghost"], ["link", "Link"]),
+      options: opts(
+        ["filled", "Filled"],
+        ["outlined", "Outline"],
+        ["ghost", "Ghost"],
+        ["link", "Link"],
+      ),
     },
   },
   color: {
@@ -158,8 +178,23 @@ export const ELEMENT_PROPS = {
   },
   font: {
     label: "Font",
-    control: { kind: "enum", options: opts(["heading", "Heading"], ["body", "Body"]) },
-    css: (v) => ({ self: { "font-family": v === "heading" ? "var(--font-heading)" : "var(--font-body)" } }),
+    control: {
+      kind: "enum",
+      options: [
+        ...opts(["heading", "Site heading"], ["body", "Site body"]),
+        ...FONTS.map((font) => ({ value: font.name, label: font.name })),
+      ],
+    },
+    css: (v) => ({
+      self: {
+        "font-family":
+          v === "heading"
+            ? "var(--font-heading)"
+            : v === "body"
+              ? "var(--font-body)"
+              : fontStack(String(v)),
+      },
+    }),
   },
   size: {
     label: "Size",
@@ -188,14 +223,20 @@ export const ELEMENT_PROPS = {
   },
   align: {
     label: "Alignment",
-    control: { kind: "enum", options: opts(["start", "Left"], ["center", "Centre"], ["end", "Right"]) },
+    control: {
+      kind: "enum",
+      options: opts(["start", "Left"], ["center", "Centre"], ["end", "Right"]),
+    },
     css: (v) => ({ self: { "text-align": String(v) } }),
   },
   underline: {
     label: "Underline",
     control: { kind: "enum", options: opts(["none", "None"], ["underline", "Always"]) },
     css: (v) => ({
-      self: { "text-decoration": v === "underline" ? "underline" : "none", "text-underline-offset": "0.2em" },
+      self: {
+        "text-decoration": v === "underline" ? "underline" : "none",
+        "text-underline-offset": "0.2em",
+      },
     }),
   },
   radius: {
@@ -246,13 +287,25 @@ export const ELEMENT_PROPS = {
     label: "Aspect ratio",
     control: {
       kind: "enum",
-      options: opts(["auto", "Original"], ["1/1", "1:1"], ["4/3", "4:3"], ["3/2", "3:2"], ["16/9", "16:9"], ["3/4", "3:4"], ["4/5", "4:5"]),
+      options: opts(
+        ["auto", "Original"],
+        ["1/1", "1:1"],
+        ["4/3", "4:3"],
+        ["3/2", "3:2"],
+        ["16/9", "16:9"],
+        ["3/4", "3:4"],
+        ["4/5", "4:5"],
+      ),
     },
     css: (v): ElementCss =>
       v === "auto"
         ? {}
         : {
-            self: { "aspect-ratio": String(v).replace("/", " / "), height: "auto", "object-fit": "cover" },
+            self: {
+              "aspect-ratio": String(v).replace("/", " / "),
+              height: "auto",
+              "object-fit": "cover",
+            },
             img: { width: "100%", height: "100%", "object-fit": "cover" },
           },
   },
@@ -274,12 +327,24 @@ export const ELEMENT_PROPS = {
     label: "Filter",
     control: {
       kind: "enum",
-      options: opts(["none", "None"], ["grayscale", "Mono"], ["sepia", "Warm"], ["muted", "Muted"], ["contrast", "Punchy"]),
+      options: opts(
+        ["none", "None"],
+        ["grayscale", "Mono"],
+        ["sepia", "Warm"],
+        ["muted", "Muted"],
+        ["contrast", "Punchy"],
+      ),
     },
     css: (v) => ({
       self: {
         filter: pick(
-          { none: "none", grayscale: "grayscale(1)", sepia: "sepia(0.45)", muted: "saturate(0.55) brightness(1.04)", contrast: "contrast(1.15) saturate(1.1)" },
+          {
+            none: "none",
+            grayscale: "grayscale(1)",
+            sepia: "sepia(0.45)",
+            muted: "saturate(0.55) brightness(1.04)",
+            contrast: "contrast(1.15) saturate(1.1)",
+          },
           v,
           "none",
         ),
@@ -306,7 +371,16 @@ type RoleDef = {
   fallback: Partial<Record<ElementProp, SlotValue>>;
 };
 
-const TEXT: readonly ElementProp[] = ["color", "font", "size", "weight", "lineHeight", "tracking", "case", "align"];
+const TEXT: readonly ElementProp[] = [
+  "color",
+  "font",
+  "size",
+  "weight",
+  "lineHeight",
+  "tracking",
+  "case",
+  "align",
+];
 
 export const ELEMENT_ROLES: Record<ElementRole, RoleDef> = {
   heading: {
@@ -314,55 +388,137 @@ export const ELEMENT_ROLES: Record<ElementRole, RoleDef> = {
     plural: "Headings",
     props: TEXT,
     bounds: { size: [20, 120] },
-    fallback: { color: "primary", font: "heading", size: 48, weight: 600, lineHeight: 1.1, tracking: -0.02, case: "none", align: "start" },
+    fallback: {
+      color: "primary",
+      font: "heading",
+      size: 48,
+      weight: 600,
+      lineHeight: 1.1,
+      tracking: -0.02,
+      case: "none",
+      align: "start",
+    },
   },
   subheading: {
     label: "Subheading",
     plural: "Subheadings",
     props: TEXT,
     bounds: { size: [13, 48] },
-    fallback: { color: "secondary", font: "heading", size: 20, weight: 600, lineHeight: 1.3, tracking: 0, case: "none", align: "start" },
+    fallback: {
+      color: "secondary",
+      font: "heading",
+      size: 20,
+      weight: 600,
+      lineHeight: 1.3,
+      tracking: 0,
+      case: "none",
+      align: "start",
+    },
   },
   body: {
     label: "Body text",
     plural: "Body text",
     props: TEXT,
     bounds: { size: [12, 28] },
-    fallback: { color: "paragraph", font: "body", size: 17, weight: 400, lineHeight: 1.6, tracking: 0, case: "none", align: "start" },
+    fallback: {
+      color: "paragraph",
+      font: "body",
+      size: 17,
+      weight: 400,
+      lineHeight: 1.6,
+      tracking: 0,
+      case: "none",
+      align: "start",
+    },
   },
   pill: {
     label: "Pill",
     plural: "Pills",
     props: ["color", "fill", "font", "size", "weight", "tracking", "case", "radius"],
     bounds: { size: [10, 20], radius: [0, 40] },
-    fallback: { color: "accent", fill: "none", font: "body", size: 13, weight: 500, tracking: 0.08, case: "uppercase", radius: 40 },
+    fallback: {
+      color: "accent",
+      fill: "none",
+      font: "body",
+      size: 13,
+      weight: 500,
+      tracking: 0.08,
+      case: "uppercase",
+      radius: 40,
+    },
   },
   link: {
     label: "Link",
     plural: "Links",
     props: ["color", "font", "size", "weight", "tracking", "case", "underline"],
     bounds: { size: [11, 24] },
-    fallback: { color: "paragraph", font: "body", size: 15, weight: 500, tracking: 0, case: "none", underline: "none" },
+    fallback: {
+      color: "paragraph",
+      font: "body",
+      size: 15,
+      weight: 500,
+      tracking: 0,
+      case: "none",
+      underline: "none",
+    },
   },
   button: {
     label: "Button",
     plural: "Buttons",
-    props: ["variant", "color", "textColor", "font", "size", "weight", "case", "radius", "padding", "height", "shadow"],
+    props: [
+      "variant",
+      "color",
+      "textColor",
+      "font",
+      "size",
+      "weight",
+      "case",
+      "radius",
+      "padding",
+      "height",
+      "shadow",
+    ],
     bounds: { size: [11, 24], radius: [0, 40], padding: [0, 64], height: [28, 72] },
-    fallback: { variant: "filled", color: "accent", textColor: "auto", font: "body", size: 15, weight: 500, case: "none", radius: 8, padding: 24, height: 46, shadow: 0 },
+    fallback: {
+      variant: "filled",
+      color: "accent",
+      textColor: "auto",
+      font: "body",
+      size: 15,
+      weight: 500,
+      case: "none",
+      radius: 8,
+      padding: 24,
+      height: 46,
+      shadow: 0,
+    },
   },
   card: {
     label: "Card",
     plural: "Cards",
     props: ["fill", "radius", "border", "borderColor", "shadow", "padding"],
     bounds: { radius: [0, 48] },
-    fallback: { fill: "surface", radius: 12, border: 1, borderColor: "border", shadow: 0, padding: 24 },
+    fallback: {
+      fill: "surface",
+      radius: 12,
+      border: 1,
+      borderColor: "border",
+      shadow: 0,
+      padding: 24,
+    },
   },
   image: {
     label: "Image",
     plural: "Images",
-    props: ["radius", "shadow", "aspect", "fit", "focal", "filter", "opacity"],
-    fallback: { radius: 12, shadow: 0, aspect: "auto", fit: "cover", focal: [50, 50], filter: "none", opacity: 100 },
+    props: ["radius", "shadow", "aspect", "fit", "focal", "opacity"],
+    fallback: {
+      radius: 12,
+      shadow: 0,
+      aspect: "auto",
+      fit: "cover",
+      focal: [50, 50],
+      opacity: 100,
+    },
   },
 };
 
@@ -486,14 +642,22 @@ export function sanitizeSlotStyles(
 }
 
 function buttonDeclarations(style: ElementStyle, def?: SlotDef): Declarations {
-  if (style.variant === undefined && style.color === undefined && style.textColor === undefined) return {};
+  if (style.variant === undefined && style.color === undefined && style.textColor === undefined)
+    return {};
   const variant = String(style.variant ?? def?.variant ?? "filled");
   const fill = style.color !== undefined ? colorValue(style.color) : "var(--color-accent)";
   const text =
-    style.textColor !== undefined && style.textColor !== "auto" ? colorValue(style.textColor) : undefined;
+    style.textColor !== undefined && style.textColor !== "auto"
+      ? colorValue(style.textColor)
+      : undefined;
   switch (variant) {
     case "outlined":
-      return { background: "transparent", color: text ?? fill, border: `1.5px solid ${fill}`, "text-decoration": "none" };
+      return {
+        background: "transparent",
+        color: text ?? fill,
+        border: `1.5px solid ${fill}`,
+        "text-decoration": "none",
+      };
     case "ghost":
       return {
         background: "transparent",
@@ -524,7 +688,8 @@ function buttonDeclarations(style: ElementStyle, def?: SlotDef): Declarations {
 function cardDeclarations(style: ElementStyle): Declarations {
   const decls: Declarations = {};
   if (style.fill !== undefined) decls.background = colorValue(style.fill);
-  const color = style.borderColor !== undefined ? colorValue(style.borderColor) : "var(--color-border)";
+  const color =
+    style.borderColor !== undefined ? colorValue(style.borderColor) : "var(--color-border)";
   if (style.border !== undefined) decls.border = `${style.border}px solid ${color}`;
   else if (style.borderColor !== undefined) decls["border-color"] = color;
   return decls;
@@ -542,7 +707,11 @@ function pillDeclarations(style: ElementStyle): Declarations {
 }
 
 /** Declarations for one element's style; pure and bounded by the registries above. */
-export function elementDeclarations(role: ElementRole, style: ElementStyle, def?: SlotDef): ElementCss {
+export function elementDeclarations(
+  role: ElementRole,
+  style: ElementStyle,
+  def?: SlotDef,
+): ElementCss {
   const self: Declarations = {};
   const img: Declarations = {};
   for (const [key, value] of Object.entries(style)) {

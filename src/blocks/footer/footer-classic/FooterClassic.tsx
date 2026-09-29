@@ -1,7 +1,8 @@
 import React from "react";
-import type { BlockComponentProps } from "@/core/blocks";
+import type { BlockComponentProps, ImageValue } from "@/core/blocks";
 import styles from "./FooterClassic.module.css";
 import layout from "@/blocks/_shared/layout.module.css";
+import { BrandLogo } from "@/blocks/_shared/BrandLogo";
 
 const SOCIAL_SVGS: { name: string; path: string }[] = [
   {
@@ -26,7 +27,20 @@ const SOCIAL_SVGS: { name: string; path: string }[] = [
   },
 ];
 
-const FooterClassic = ({ content: ct, theme: globalStyles }: BlockComponentProps) => {
+type Content = {
+  logo: string;
+  logoImage: ImageValue;
+  tagline: string;
+  col1Title: string;
+  col1Links: string;
+  col2Title: string;
+  col2Links: string;
+  col3Title: string;
+  col3Links: string;
+  copyright: string;
+};
+
+const FooterClassic = ({ content: ct, theme: globalStyles }: BlockComponentProps<Content>) => {
   const { colors, mode: theme, fonts } = globalStyles;
 
   const logo = ct.logo ?? "Brand";
@@ -81,7 +95,7 @@ const FooterClassic = ({ content: ct, theme: globalStyles }: BlockComponentProps
                 data-slot="logo"
                 style={{ fontFamily: fonts.heading, color: textStrong }}
               >
-                {logo}
+                <BrandLogo image={ct.logoImage} text={logo} />
               </span>
               <p
                 className={styles.tagline}
@@ -98,7 +112,10 @@ const FooterClassic = ({ content: ct, theme: globalStyles }: BlockComponentProps
                 { title: col3Title, links: col3Links },
               ].map((col) => (
                 <div key={col.title}>
-                  <h4 data-slot="columnTitle" style={{ fontFamily: fonts.heading, color: textStrong }}>
+                  <h4
+                    data-slot="columnTitle"
+                    style={{ fontFamily: fonts.heading, color: textStrong }}
+                  >
                     {col.title}
                   </h4>
                   {col.links.map((link) => (

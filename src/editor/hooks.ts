@@ -73,15 +73,15 @@ export function useShortcuts() {
         editor.requestFit();
         return;
       }
-      if (isTyping(e.target)) return;
-
       const selection = editor.selection;
       if (e.key === "Escape") {
         if (editor.blockPicker) editor.closePicker();
-        else if (selection?.kind === "section" && selection.slot) editor.select({ kind: "section", id: selection.id });
+        else if (selection?.kind === "section" && selection.slot)
+          editor.select({ kind: "section", id: selection.id });
         else editor.select(null);
         return;
       }
+      if (isTyping(e.target)) return;
       if (selection?.kind !== "section" || !project) return;
       // Section shortcuts must never delete or duplicate the parent while editing an element.
       if (selection.slot) return;
@@ -92,7 +92,9 @@ export function useShortcuts() {
       } else if (mod && e.key.toLowerCase() === "d") {
         e.preventDefault();
         const duplicate = createId("sec");
-        if (dispatch({ type: "section.duplicate", sectionId: selection.id, newSectionId: duplicate }))
+        if (
+          dispatch({ type: "section.duplicate", sectionId: selection.id, newSectionId: duplicate })
+        )
           editor.select({ kind: "section", id: duplicate }, { reveal: true });
       } else if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
         e.preventDefault();

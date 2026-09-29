@@ -1,9 +1,23 @@
 import React from "react";
-import type { BlockComponentProps } from "@/core/blocks";
+import type { BlockComponentProps, ImageValue } from "@/core/blocks";
 import styles from "./ImmersiveFooter.module.css";
 import layout from "@/blocks/_shared/layout.module.css";
+import { BrandLogo } from "@/blocks/_shared/BrandLogo";
 
-const ImmersiveFooter = ({ content: ct, theme: globalStyles }: BlockComponentProps) => {
+type Content = {
+  logo: string;
+  logoImage: ImageValue;
+  tagline: string;
+  brandName: string;
+  col1Title: string;
+  col1Links: string;
+  col2Title: string;
+  col2Links: string;
+  col3Title: string;
+  col3Links: string;
+};
+
+const ImmersiveFooter = ({ content: ct, theme: globalStyles }: BlockComponentProps<Content>) => {
   const { colors, fonts } = globalStyles;
 
   const logo = ct.logo ?? "Brand";
@@ -61,7 +75,7 @@ const ImmersiveFooter = ({ content: ct, theme: globalStyles }: BlockComponentPro
               data-slot="logo"
               style={{ fontFamily: fonts.heading, color: textBright }}
             >
-              {logo}
+              <BrandLogo image={ct.logoImage} text={logo} />
             </span>
             <span
               className={styles.topTagline}

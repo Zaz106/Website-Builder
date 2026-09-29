@@ -85,16 +85,16 @@ export function Canvas() {
     const origin = frame.getBoundingClientRect();
     const scale = origin.width / frame.offsetWidth || 1;
     const next: SectionRect[] = [];
-    frame.querySelectorAll<HTMLElement>(":scope > [data-site-root] > [data-section-id]").forEach(
-      (node) => {
+    frame
+      .querySelectorAll<HTMLElement>(":scope > [data-site-root] > [data-section-id]")
+      .forEach((node) => {
         const r = node.getBoundingClientRect();
         next.push({
           id: node.dataset.sectionId!,
           top: (r.top - origin.top) / scale,
           height: r.height / scale,
         });
-      },
-    );
+      });
     setRects(next);
 
     const { selection: current } = useEditorStore.getState();
@@ -134,7 +134,9 @@ export function Canvas() {
     mutations.observe(frame, { childList: true, subtree: true, characterData: true });
     frame.addEventListener("load", schedule, true);
     return () => {
-      observer.disconnect(); mutations.disconnect(); cancelAnimationFrame(pending);
+      observer.disconnect();
+      mutations.disconnect();
+      cancelAnimationFrame(pending);
       frame.removeEventListener("load", schedule, true);
     };
   }, [measure]);
@@ -150,7 +152,7 @@ export function Canvas() {
 
   /*
    * Clicking inside the page selects sections instead of following links or pressing buttons.
-   * Clicking again inside the selected section selects the named slot under the pointer. In
+   * Clicking a named element selects its section and element together. In
    * Interact mode clicks reach the blocks (menus, accordions) but links still don't navigate.
    */
   useEffect(() => {
@@ -171,11 +173,9 @@ export function Canvas() {
         editor.select(null);
         return;
       }
-      const current = editor.selection;
       const slot = target.closest<HTMLElement>("[data-slot]")?.dataset.slot;
-      const drillIn = current?.kind === "section" && current.id === id && slot;
       const itemKey = target.closest<HTMLElement>("[data-item-key]")?.dataset.itemKey;
-      editor.select(drillIn ? { kind: "section", id, slot, itemKey } : { kind: "section", id });
+      editor.select(slot ? { kind: "section", id, slot, itemKey } : { kind: "section", id });
     };
     const onSubmit = (e: Event) => e.preventDefault();
     frame.addEventListener("click", onClick, true);
@@ -244,8 +244,13 @@ export function Canvas() {
       if (element) {
         const bounds = element.getBoundingClientRect();
         const origin = container.getBoundingClientRect();
-        Object.assign(outline.style, { left: `${bounds.left - origin.left}px`, top: `${bounds.top - origin.top}px`, width: `${bounds.width}px`, height: `${bounds.height}px` });
-        outline.textContent = element.dataset.slot ?? "";
+        const gap = 3;
+        Object.assign(outline.style, {
+          left: `${bounds.left - origin.left - gap}px`,
+          top: `${bounds.top - origin.top - gap}px`,
+          width: `${bounds.width + gap * 2}px`,
+          height: `${bounds.height + gap * 2}px`,
+        });
       }
     }
   }, []);
@@ -296,10 +301,7 @@ export function Canvas() {
           {visible.length === 0 && (
             <div className={styles.empty} data-editor-overlay="" style={{ minHeight: height }}>
               <p>This page is empty.</p>
-              <Button
-                variant="primary"
-                onClick={() => useEditorStore.getState().openInsert(null)}
-              >
+              <Button variant="primary" onClick={() => useEditorStore.getState().openInsert(null)}>
                 <Plus size={14} /> Add a section
               </Button>
             </div>

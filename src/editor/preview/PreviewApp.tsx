@@ -2,7 +2,7 @@
 
 import { registry } from "@/blocks/registry";
 import { migrateProject, pagePath, type ProjectDocument } from "@/core/project";
-import { googleFontsHref } from "@/core/theme";
+import { collectFontNames, googleFontsHref } from "@/core/theme";
 import { PageRenderer } from "@/renderer";
 import { ArrowLeft, Maximize2, Smartphone, Tablet } from "lucide-react";
 import Link from "next/link";
@@ -85,7 +85,7 @@ export function PreviewApp() {
   if (error) return <div className={styles.message}>{error}</div>;
   if (!project || !page) return <div className={styles.message}>Loading preview…</div>;
 
-  const fonts = [project.theme.fonts.heading, project.theme.fonts.body];
+  const fonts = collectFontNames(project, [project.theme.fonts.heading, project.theme.fonts.body]);
   const href = googleFontsHref(fonts);
   const framed = device !== "full";
 
@@ -120,7 +120,11 @@ export function PreviewApp() {
           variant="ghost"
           aria-label="Page"
           value={pagePath(page)}
-          options={project.pages.map((p) => ({ value: pagePath(p), label: p.name, hint: pagePath(p) }))}
+          options={project.pages.map((p) => ({
+            value: pagePath(p),
+            label: p.name,
+            hint: pagePath(p),
+          }))}
           onChange={(value) => router.push(`/preview?page=${encodeURIComponent(value)}`)}
         />
         <span className={styles.divider} />

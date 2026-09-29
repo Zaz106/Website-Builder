@@ -1,7 +1,6 @@
 "use client";
 
 import { createId, pagePath } from "@/core/project";
-import { PAGE_TEMPLATES, type PageTemplate } from "@/core/project/templates";
 import { Copy, FilePlus, Home, Settings2, Trash2 } from "lucide-react";
 import { useActivePage } from "../hooks";
 import { useEditorStore } from "../store/editorStore";
@@ -30,14 +29,6 @@ export function PagesPanel() {
         <Button size="small" variant="ghost" onClick={addPage}>
           <FilePlus size={13} /> New page
         </Button>
-      </div>
-      <div className={styles.listHeader}>
-        {Object.entries(PAGE_TEMPLATES).map(([template, definition]) => <Button key={template} size="small" onClick={() => {
-          const pageId = createId("page");
-          if (dispatch({ type: "page.add", pageId, name: definition.label, template: template as PageTemplate })) {
-            setActivePage(pageId); select({ kind: "page", id: pageId });
-          }
-        }}>{definition.label}</Button>)}
       </div>
       {project.pages.map((page) => {
         const isHome = page.slug === "";

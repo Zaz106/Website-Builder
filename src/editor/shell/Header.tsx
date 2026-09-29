@@ -40,8 +40,10 @@ export function Header() {
   return (
     <header className={styles.header}>
       <div className={styles.headerLeft}>
-        <ProjectName name={project.name} />
-        <SaveIndicator />
+        <span className={styles.brandMark} aria-label="ChatGPT">
+          <Sparkles size={16} aria-hidden="true" />
+        </span>
+        <span className={styles.betaBadge}>Beta</span>
       </div>
 
       <div className={styles.headerCenter}>
@@ -89,7 +91,7 @@ export function Header() {
   );
 }
 
-function ProjectName({ name }: { name: string }) {
+export function ProjectName({ name }: { name: string }) {
   const [draft, setDraft] = useDraft(name);
 
   const commit = () => {
@@ -116,7 +118,7 @@ function ProjectName({ name }: { name: string }) {
 }
 
 /** Stays quiet unless something's happening: "Saving…", then a "Saved" that fades away. */
-function SaveIndicator() {
+export function SaveIndicator() {
   const status = useEditorStore((s) => s.saveStatus);
   const lastSavedAt = useEditorStore((s) => s.lastSavedAt);
 

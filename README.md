@@ -3,6 +3,8 @@
 A desktop visual website builder. Compose pages from pre-built blocks, edit content and design in
 the inspector, preview, and export a real **Next.js** or **React + Vite** project.
 
+![Website Builder editor](public/screenshots/default.png)
+
 ## Getting started
 
 ```bash
@@ -48,4 +50,5 @@ Projects save automatically to IndexedDB through a serial save queue.
 - [Blocks](docs/BLOCKS.md) — adding, porting and replacing section components.
 - [Roadmap](docs/ROADMAP.md) — what's next.
 - [Flat editor plan](docs/FLAT_EDITOR_PLAN.md) — the next staged redesign, intentionally not yet implemented.
+- [Open design decisions](docs/OPEN_DESIGN_DECISIONS.md) — responsive sizing, links and image controls to resolve deliberately.
 - `docs/legacy/` — docs and source archive of the original builder.

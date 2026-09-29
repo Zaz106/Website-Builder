@@ -27,22 +27,23 @@ export const DEFAULT_THEME: SiteTheme = themeFromKit(KITS[0]);
 
 /** Variants used for a brand-new project's home page. */
 export const STARTER_HOME = [
-  "nav-lmsc",
+  "nav-a",
   "hero-media",
   "features-cards",
-  "testimonials-lmsc",
-  "pricing-luxe",
-  "cta-lmsc",
-  "footer-lmsc",
+  "testimonials-a",
+  "pricing-a",
+  "faq-a",
+  "cta-centered",
+  "footer-classic",
 ];
 
 /** Variants used when a new page is added. */
 export const STARTER_PAGE = [
-  "nav-lmsc",
+  "nav-a",
   "hero-media",
   "features-cards",
-  "cta-lmsc",
-  "footer-lmsc",
+  "cta-centered",
+  "footer-classic",
 ];
 
 export function createSection(definition: AnyBlockDefinition): SectionInstance {

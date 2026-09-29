@@ -8,7 +8,7 @@ import {
   STORED_IMAGE_TYPES,
 } from "@/core/project/assets";
 import type { Asset, ProjectDocument } from "@/core/project/types";
-import { LOCAL_FONT_FILES, localFontFaceCss } from "@/core/theme";
+import { collectFontNames, LOCAL_FONT_FILES, localFontFaceCss } from "@/core/theme";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { nextFiles, viteFiles } from "./templates";
@@ -99,7 +99,10 @@ export async function buildExport(
         used.set(def.variant, { variant: def.variant, type: def.type });
         // Store fully resolved props so the export never depends on editor-side defaults;
         // uploaded images point at the files written above and page links are real paths.
-        const props = resolveContent(def, section.props, { asset: (id) => assetPaths.get(id), link });
+        const props = resolveContent(def, section.props, {
+          asset: (id) => assetPaths.get(id),
+          link,
+        });
         return [{ ...section, props }];
       }),
     };
@@ -117,19 +120,9 @@ export async function buildExport(
   files.set("src/blocks/registry.ts", registrySource(sortedUsed));
 
   const exported: ProjectDocument = { ...project, pages, assets, shared: {} };
-  // Only bundled images referenced by the resolved document are copied. Never resolve arbitrary
-  // document paths against the filesystem, and reject traversal before reading anything.
-  const bundled = new Set<string>();
-  const collectBundled = (value: unknown) => {
-    if (typeof value === "string" && /^\/block-assets\/(lmsc|luxe)\/[A-Za-z0-9 _-]+\.(webp|png|jpg)$/.test(value)) bundled.add(value);
-    else if (Array.isArray(value)) value.forEach(collectBundled);
-    else if (value && typeof value === "object") Object.values(value).forEach(collectBundled);
-  };
-  collectBundled(pages);
-  for (const image of bundled) files.set(`public${image}`, await fs.readFile(resolveIn(root, "public", image.slice(1))));
   files.set("src/project.json", `${JSON.stringify(exported, null, 2)}\n`);
 
-  const fonts = [...new Set([project.theme.fonts.heading, project.theme.fonts.body])];
+  const fonts = collectFontNames(exported, [project.theme.fonts.heading, project.theme.fonts.body]);
   files.set("src/fonts.css", `${localFontFaceCss(fonts, "/fonts/")}\n`);
   for (const font of fonts) {
     for (const { file } of LOCAL_FONT_FILES[font] ?? []) {
