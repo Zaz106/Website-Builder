@@ -1,0 +1,51 @@
+.site {
+  container: site / inline-size;
+  width: 100%;
+  min-height: 100%;
+  background: var(--color-bg);
+  color: var(--color-paragraph);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.site *,
+.site *::before,
+.site *::after {
+  box-sizing: border-box;
+}
+
+.section {
+  position: relative;
+  isolation: isolate;
+  scroll-margin-top: var(--scroll-offset, 0px);
+}
+
+.background {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.backgroundImage {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.backgroundOverlay {
+  position: absolute;
+  inset: 0;
+}
+
+.missing {
+  padding: 3rem var(--page-gutter);
+  text-align: center;
+  font:
+    500 0.875rem / 1.4 system-ui,
+    sans-serif;
+  color: #b45309;
+  background: repeating-linear-gradient(45deg, #fff7ed, #fff7ed 12px, #ffedd5 12px, #ffedd5 24px);
+}

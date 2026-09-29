@@ -1,0 +1,643 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--editor-border-strong);
+  border-radius: var(--editor-radius);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--editor-text-muted);
+  font: 500 13px / 1 var(--editor-font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    color 120ms ease,
+    border-color 120ms ease,
+    transform 120ms var(--editor-ease);
+}
+
+.button:hover:not(:disabled) {
+  background: var(--editor-hover);
+  color: var(--editor-text);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: var(--editor-primary-bg);
+  border-color: transparent;
+  color: var(--editor-primary-fg);
+}
+
+.primary:hover:not(:disabled) {
+  background: #e8e8e8;
+  color: #000;
+}
+
+.ghost {
+  background: transparent;
+  border-color: transparent;
+}
+
+.danger:hover:not(:disabled) {
+  color: var(--editor-danger);
+}
+
+.icon {
+  width: 32px;
+  padding: 0;
+}
+
+.small {
+  height: 26px;
+  font-size: 12px;
+  padding: 0 8px;
+}
+
+.small.icon {
+  width: 26px;
+  padding: 0;
+}
+
+.active {
+  background: var(--editor-active);
+  color: var(--editor-text);
+}
+
+/* Segmented control */
+.segmented {
+  position: relative;
+  display: flex;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--editor-radius);
+  background: var(--editor-input);
+}
+
+/* Segments share the width equally, so the indicator's position is pure arithmetic. */
+.segmentIndicator {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px - (var(--count) - 1) * 2px) / var(--count));
+  border-radius: var(--editor-radius-inner);
+  background: #333;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transform: translateX(calc(var(--index) * (100% + 2px)));
+  transition: transform 220ms var(--editor-ease);
+}
+
+.segment {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--editor-radius-inner);
+  background: transparent;
+  color: var(--editor-text-muted);
+  font: 500 12px / 1 var(--editor-font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.segment:hover {
+  color: var(--editor-text);
+}
+
+.segmentActive {
+  color: var(--editor-text);
+}
+
+/* Inputs */
+.input,
+.textarea {
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: var(--editor-radius);
+  background: var(--editor-input);
+  color: var(--editor-text);
+  font: 400 13px / 1.4 var(--editor-font);
+  outline: none;
+  transition: border-color 120ms ease;
+}
+
+.input {
+  height: 32px;
+  padding: 0 10px;
+}
+
+.textarea {
+  min-height: 64px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+.input:focus,
+.textarea:focus {
+  border-color: var(--editor-border-strong);
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--editor-text-faint);
+}
+
+/* Select (custom listbox) */
+.selectTrigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--editor-radius);
+  background: var(--editor-input);
+  color: var(--editor-text);
+  font: 400 13px / 1 var(--editor-font);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms ease;
+}
+
+.selectTrigger:hover,
+.selectTrigger[data-open] {
+  border-color: var(--editor-border-strong);
+}
+
+.selectGhost {
+  width: auto;
+  height: 30px;
+  background: transparent;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.selectGhost:hover,
+.selectGhost[data-open] {
+  border-color: transparent;
+  background: var(--editor-hover);
+}
+
+.selectValue {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.selectChevron {
+  flex-shrink: 0;
+  color: var(--editor-text-faint);
+  transition: transform 150ms ease;
+}
+
+.selectTrigger[data-open] .selectChevron {
+  transform: rotate(180deg);
+}
+
+.selectList {
+  position: fixed;
+  z-index: 2147483600;
+  box-sizing: border-box;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--editor-border-strong);
+  border-radius: var(--editor-radius-lg);
+  background: var(--editor-raised);
+  box-shadow: var(--editor-shadow);
+  color: var(--editor-text);
+  font: 400 13px / 1.3 var(--editor-font);
+  outline: none;
+  transform-origin: top center;
+  animation: pop-in 140ms var(--editor-ease);
+}
+
+.selectList[data-placement="top"] {
+  transform-origin: bottom center;
+  --pop-y: 4px;
+}
+
+/* Shared by every popover: a short fade and settle in, a quicker fade out. */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--pop-y, -4px)) scale(0.98);
+  }
+}
+
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    transform: translateY(var(--pop-y, -4px)) scale(0.98);
+  }
+}
+
+.selectList[data-closing],
+.menu[data-closing],
+.picker[data-closing] {
+  animation: pop-out 110ms ease-in forwards;
+  pointer-events: none;
+}
+
+.selectOption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 5px 8px;
+  border-radius: var(--editor-radius-inner);
+  cursor: pointer;
+  transition: background 90ms ease;
+}
+
+.selectOption[data-active] {
+  background: var(--editor-hover);
+}
+
+.selectOption[aria-selected="true"] {
+  color: var(--editor-text);
+}
+
+.selectOptionText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.selectHint {
+  color: var(--editor-text-faint);
+  font-size: 11px;
+}
+
+.selectCheck {
+  flex-shrink: 0;
+  color: var(--editor-select);
+}
+
+/* Field layout */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fieldLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--editor-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.fieldHelp {
+  color: var(--editor-text-faint);
+  font-size: 11px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-bottom: 1px solid var(--editor-border);
+}
+
+.groupHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.group[data-collapsed] {
+  gap: 0;
+  padding-block: 12px;
+}
+
+.groupToggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--editor-text-faint);
+  text-align: left;
+  cursor: pointer;
+}
+
+.groupToggle svg {
+  flex-shrink: 0;
+  transition: transform 150ms ease;
+}
+
+.groupToggle svg[data-open] {
+  transform: rotate(90deg);
+}
+
+.segment svg {
+  flex-shrink: 0;
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: 10px;
+}
+
+.slider input[type="range"] {
+  width: 100%;
+  height: 4px;
+  margin: 0;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--editor-select) var(--fill),
+    var(--editor-input) var(--fill)
+  );
+  appearance: none;
+  cursor: pointer;
+}
+
+.slider input[type="range"]::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--editor-text);
+  box-shadow: 0 0 0 3px var(--editor-panel);
+  appearance: none;
+}
+
+.slider input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--editor-text);
+}
+
+.slider input[type="range"]:focus-visible {
+  outline: 2px solid var(--editor-select);
+  outline-offset: 4px;
+}
+
+.sliderValue {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--editor-border-strong);
+  border-radius: var(--editor-radius);
+  background: var(--editor-input);
+  color: var(--editor-text-faint);
+  font-size: 11px;
+}
+
+.sliderValue:focus-within {
+  border-color: var(--editor-select);
+}
+
+.sliderValue input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--editor-text);
+  font: 500 12px / 1 var(--editor-font);
+  outline: none;
+}
+
+.groupTitle {
+  margin: 0;
+  color: var(--editor-text);
+  font-family: var(--editor-font-heading);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Toggle */
+.toggle {
+  position: relative;
+  flex-shrink: 0;
+  width: 32px;
+  height: 18px;
+  border: 0;
+  border-radius: 100px;
+  background: #3a3a3a;
+  cursor: pointer;
+  transition: background 180ms ease;
+}
+
+.toggle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition:
+    transform 220ms var(--editor-ease),
+    width 120ms ease;
+}
+
+/* The knob stretches slightly while pressed, like a physical switch. */
+.toggle:active::after {
+  width: 17px;
+}
+
+.toggleOn:active::after {
+  transform: translateX(11px);
+}
+
+.toggleOn {
+  background: var(--editor-select);
+}
+
+.toggleOn::after {
+  transform: translateX(14px);
+}
+
+/* Menu */
+.menuWrap {
+  position: relative;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 100;
+  min-width: 200px;
+  padding: 6px;
+  border: 1px solid var(--editor-border-strong);
+  border-radius: var(--editor-radius-lg);
+  background: var(--editor-raised);
+  box-shadow: var(--editor-shadow);
+  transform-origin: top right;
+  animation: pop-in 140ms var(--editor-ease);
+}
+
+.menu[data-placement="top"] {
+  top: auto;
+  bottom: calc(100% + 6px);
+  min-width: 140px;
+  transform-origin: bottom right;
+}
+
+.menuItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--editor-radius);
+  background: transparent;
+  color: var(--editor-text);
+  font: 500 13px / 1.3 var(--editor-font);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menuItem {
+  transition: background 90ms ease;
+}
+
+.menuItem:hover {
+  background: var(--editor-hover);
+}
+
+.menuItemHint {
+  color: var(--editor-text-faint);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* Colour swatch + picker */
+.swatchButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--editor-radius);
+  background: var(--editor-input);
+  color: var(--editor-text);
+  font:
+    400 12px / 1 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.swatchButton:hover {
+  border-color: var(--editor-border-strong);
+}
+
+.swatch {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+}
+
+.picker {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 232px;
+  padding: 12px;
+  border: 1px solid var(--editor-border-strong);
+  border-radius: var(--editor-radius-lg);
+  background: var(--editor-raised);
+  box-shadow: var(--editor-shadow);
+  transform-origin: top left;
+  animation: pop-in 140ms var(--editor-ease);
+}
+
+.pickerField {
+  position: relative;
+  height: 150px;
+  border-radius: var(--editor-radius);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.pickerHue {
+  position: relative;
+  height: 12px;
+  border-radius: 100px;
+  background: linear-gradient(90deg, red, #ff0, lime, cyan, blue, #f0f, red);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.pickerThumb {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.pickerHue .pickerThumb {
+  top: 50%;
+}
+
+.pickerRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}

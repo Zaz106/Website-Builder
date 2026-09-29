@@ -1,0 +1,28 @@
+/* =================================================================
+   Shared Section Layout — content max-width + responsive padding
+
+   Usage: import layout from "../_shared/layout.module.css"
+   Then:  <div className={layout.inner}> wraps section content
+
+   The section root keeps its full-width background color.
+   This inner wrapper constrains content width to the site's (or
+   section's) content-width token.
+   ================================================================= */
+
+.inner {
+  max-width: var(--content-max, 1200px);
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: var(--page-gutter, 3rem);
+}
+
+/* =================================================================
+   Footer Inner — follows the content width like every other section
+   ================================================================= */
+
+.footerInner {
+  max-width: var(--content-max, 1200px);
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: var(--page-gutter, 2rem);
+}

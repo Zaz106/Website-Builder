@@ -1,0 +1,247 @@
+"use client";
+
+import { registry } from "@/blocks/registry";
+import { createId, type PageDocument } from "@/core/project";
+import { ArrowDown, ArrowUp, Copy, EyeOff, Replace, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CANVAS_INSET_RIGHT } from "../shell/layout";
+import { useEditorStore, VIEWPORTS } from "../store/editorStore";
+import { dispatch } from "../store/projectStore";
+import styles from "./canvas.module.css";
+
+export type SectionRect = { id: string; top: number; height: number };
+/** A selected slot's element, in unscaled page coordinates. Repeating slots have several. */
+export type SlotRect = { top: number; left: number; width: number; height: number };
+
+type Props = {
+  rects: SectionRect[];
+  slotRects: SlotRect[];
+  page: PageDocument;
+  frameWidth: number;
+};
+
+const EDGE = 8;
+const LABEL_HEIGHT = 22;
+const TOOL_SIZE = 28;
+const TOOLBAR_PADDING = 4;
+
+/**
+ * Hover and selection chrome, drawn in screen space on top of the canvas so it keeps a constant
+ * size at every zoom level. Labels sit outside the page on the left and tools on the right; both
+ * stick to the visible part of a tall section and clamp to the screen edge when zoomed in.
+ */
+export function SelectionOverlay({ rects, slotRects, page, frameWidth }: Props) {
+  const { x, y, zoom } = useEditorStore((s) => s.camera);
+  const selection = useEditorStore((s) => s.selection);
+  const hovered = useEditorStore((s) => s.hoveredSectionId);
+  const dragging = useEditorStore((s) => s.draggingSectionId !== null);
+  const viewport = useEditorStore((s) => s.viewport);
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+
+  useEffect(() => {
+    const el = ref.current!;
+    const observer = new ResizeObserver(() =>
+      setSize({ width: el.clientWidth, height: el.clientHeight }),
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const selectedId = selection?.kind === "section" ? selection.id : null;
+  const left = x;
+  const width = frameWidth * zoom;
+  const visibleRight = size.width - CANVAS_INSET_RIGHT;
+
+  const project = (rect: SectionRect) => ({
+    top: y + rect.top * zoom,
+    height: rect.height * zoom,
+  });
+  /** Keeps an item of `itemHeight` inside both the section and the screen, top-aligned. */
+  const stick = (top: number, height: number, itemHeight: number) =>
+    Math.max(Math.min(Math.max(top, EDGE), top + height - itemHeight), top);
+
+  const labelFor = (id: string) => {
+    const section = page.sections.find((s) => s.id === id);
+    if (!section) return "";
+    const name = section.name ?? registry.get(section.variant)?.label ?? section.variant;
+    return section.sharedId ? `◆ ${name}` : name;
+  };
+
+  // While a section is being dragged the page itself shows what's happening.
+  const hoverRect =
+    hovered && hovered !== selectedId && !dragging ? rects.find((r) => r.id === hovered) : null;
+  const selectedRect = selectedId && !dragging ? rects.find((r) => r.id === selectedId) : null;
+  const selected = selectedId ? page.sections.find((s) => s.id === selectedId) : null;
+
+  const label = (rect: SectionRect, kind: "hover" | "selected") => {
+    const box = project(rect);
+    return (
+      <div
+        className={styles.labelLane}
+        style={{
+          top: stick(box.top, box.height, LABEL_HEIGHT),
+          width: Math.max(0, left - EDGE * 2),
+        }}
+      >
+        <span className={styles.label} data-kind={kind}>
+          {labelFor(rect.id)}
+        </span>
+      </div>
+    );
+  };
+
+  const frameTop = y;
+  const { label: viewportLabel } = VIEWPORTS[viewport];
+
+  return (
+    <div ref={ref} className={styles.overlay}>
+      <div
+        className={styles.frameLabel}
+        style={{ left: Math.max(EDGE, left), top: frameTop - LABEL_HEIGHT - 4 }}
+      >
+        {page.name}
+        <span>
+          {viewportLabel} · {frameWidth}px
+        </span>
+      </div>
+
+      {hoverRect && (
+        <>
+          <div
+            className={styles.outline}
+            style={{ left, width, ...project(hoverRect) }}
+          />
+          {label(hoverRect, "hover")}
+        </>
+      )}
+
+      {selectedRect && selected && (
+        <>
+          <div
+            className={`${styles.outline} ${styles.selected}`}
+            style={{ left, width, ...project(selectedRect) }}
+          />
+          {label(selectedRect, "selected")}
+          {slotRects.map((r, i) => (
+            <div
+              key={i}
+              className={`${styles.outline} ${styles.slotOutline}`}
+              style={{
+                left: x + r.left * zoom,
+                top: y + r.top * zoom,
+                width: r.width * zoom,
+                height: r.height * zoom,
+              }}
+            />
+          ))}
+          <SectionTools
+            page={page}
+            sectionId={selected.id}
+            place={(toolbarHeight) => {
+              const box = project(selectedRect);
+              const toolbarWidth = TOOL_SIZE + TOOLBAR_PADDING * 2 + 2;
+              return {
+                left: Math.max(EDGE, Math.min(left + width + EDGE, visibleRight - toolbarWidth - EDGE)),
+                top: stick(box.top, box.height, toolbarHeight),
+              };
+            }}
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
+function SectionTools({
+  page,
+  sectionId,
+  place,
+}: {
+  page: PageDocument;
+  sectionId: string;
+  place: (toolbarHeight: number) => { left: number; top: number };
+}) {
+  const index = page.sections.findIndex((s) => s.id === sectionId);
+  const section = page.sections[index];
+  const definition = registry.get(section.variant);
+  const pinned = !!definition?.placement;
+  const swappable = registry.variantsOf(section.type).length > 1;
+  const single = definition?.maxPerPage === 1;
+
+  const tools: { key: string; title: string; icon: ReactNode; disabled?: boolean; run: () => void }[] = [];
+  if (swappable)
+    tools.push({
+      key: "swap",
+      title: "Change block",
+      icon: <Replace size={14} />,
+      run: () => useEditorStore.getState().openReplace(),
+    });
+  if (!pinned) {
+    tools.push(
+      {
+        key: "up",
+        title: "Move up (Alt+↑)",
+        icon: <ArrowUp size={14} />,
+        disabled: index <= 0 || !!registry.get(page.sections[index - 1]?.variant)?.placement,
+        run: () => dispatch({ type: "section.move", sectionId, toIndex: index - 1 }),
+      },
+      {
+        key: "down",
+        title: "Move down (Alt+↓)",
+        icon: <ArrowDown size={14} />,
+        disabled:
+          index >= page.sections.length - 1 ||
+          !!registry.get(page.sections[index + 1]?.variant)?.placement,
+        run: () => dispatch({ type: "section.move", sectionId, toIndex: index + 1 }),
+      },
+    );
+  }
+  if (!single)
+    tools.push({
+      key: "duplicate",
+      title: "Duplicate (Ctrl+D)",
+      icon: <Copy size={14} />,
+      run: () => {
+        const newSectionId = createId("sec");
+        if (dispatch({ type: "section.duplicate", sectionId, newSectionId }))
+          useEditorStore.getState().select({ kind: "section", id: newSectionId }, { reveal: true });
+      },
+    });
+  tools.push(
+    {
+      key: "hide",
+      title: "Hide",
+      icon: <EyeOff size={14} />,
+      run: () => dispatch({ type: "section.update", sectionId, hidden: true }),
+    },
+    {
+      key: "delete",
+      title: "Delete (Del)",
+      icon: <Trash2 size={14} />,
+      run: () => {
+        if (dispatch({ type: "section.remove", sectionId })) useEditorStore.getState().select(null);
+      },
+    },
+  );
+
+  const height = tools.length * TOOL_SIZE + (tools.length - 1) * 2 + TOOLBAR_PADDING * 2 + 2;
+
+  return (
+    <div className={styles.toolbar} style={place(height)} role="toolbar" aria-label="Section">
+      {tools.map((tool) => (
+        <button
+          key={tool.key}
+          type="button"
+          title={tool.title}
+          aria-label={tool.title}
+          disabled={tool.disabled}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={tool.run}
+        >
+          {tool.icon}
+        </button>
+      ))}
+    </div>
+  );
+}

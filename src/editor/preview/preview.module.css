@@ -1,0 +1,85 @@
+.root {
+  min-height: 100vh;
+  background: #fff;
+}
+
+.root[data-framed] {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0 96px;
+  background: #1f1f1f;
+}
+
+.page {
+  width: 100%;
+  min-height: 100vh;
+}
+
+.root[data-framed] .page {
+  min-height: 844px;
+  flex-shrink: 0;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.message {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  background: #0a0a0a;
+  color: rgba(255, 255, 255, 0.6);
+  font:
+    400 14px / 1.4 var(--font-body),
+    system-ui,
+    sans-serif;
+}
+
+.bar {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: rgba(22, 22, 22, 0.92);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  transform: translateX(-50%);
+  font:
+    500 12px / 1 var(--font-body),
+    system-ui,
+    sans-serif;
+}
+
+.barButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.barButton:hover,
+.barButton[data-active] {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: rgba(255, 255, 255, 0.12);
+}

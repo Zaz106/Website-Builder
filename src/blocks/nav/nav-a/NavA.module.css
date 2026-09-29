@@ -1,0 +1,57 @@
+/* NavA — Horizontal navbar */
+
+.nav {
+  padding-block: 16px;
+}
+
+.inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.links {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.link {
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+}
+
+@container (max-width: 640px) {
+  .nav {
+    padding-block: 12px;
+  }
+
+  .inner {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .links {
+    gap: 16px;
+  }
+
+  .link {
+    font-size: 13px;
+  }
+}

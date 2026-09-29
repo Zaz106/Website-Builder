@@ -1,0 +1,284 @@
+"use client";
+
+import { registry } from "@/blocks/registry";
+import { PageRenderer } from "@/renderer";
+import { Plus } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
+import { useActivePage } from "../hooks";
+import { useEditorStore, VIEWPORTS } from "../store/editorStore";
+import { useProject } from "../store/projectStore";
+import { Button } from "../ui/controls";
+import { camera } from "./camera";
+import styles from "./canvas.module.css";
+import { SelectionOverlay, type SectionRect, type SlotRect } from "./SelectionOverlay";
+import { useSectionDrag } from "./useSectionDrag";
+import { World } from "./World";
+
+export function Canvas() {
+  const project = useProject();
+  const page = useActivePage();
+  const viewport = useEditorStore((s) => s.viewport);
+  const fitRequest = useEditorStore((s) => s.fitRequest);
+  const revealSectionId = useEditorStore((s) => s.revealSectionId);
+  const previewStates = useEditorStore((s) => s.previewStates);
+  const interact = useEditorStore((s) => s.interact);
+  const selection = useEditorStore((s) => s.selection);
+  const { width, height } = VIEWPORTS[viewport];
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [rects, setRects] = useState<SectionRect[]>([]);
+  const [slotRects, setSlotRects] = useState<SlotRect[]>([]);
+  const [panning, setPanning] = useState(false);
+  const spaceDown = useRef(false);
+  const hasFitted = useRef(false);
+
+  useLayoutEffect(() => {
+    const el = containerRef.current!;
+    camera.attach(el);
+    return () => camera.detach(el);
+  }, []);
+
+  // The first fit is instant; later ones (viewport or page switch, Ctrl+0) glide.
+  useLayoutEffect(() => {
+    camera.fit(width, hasFitted.current);
+    hasFitted.current = true;
+  }, [width, fitRequest]);
+
+  useEffect(() => {
+    const el = containerRef.current!;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      camera.wheel(e);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      const typing =
+        e.target instanceof Element &&
+        e.target.closest("input, textarea, select, [contenteditable]");
+      if (e.code === "Space" && !typing) {
+        spaceDown.current = e.type === "keydown";
+        if (e.type === "keydown") e.preventDefault();
+      }
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("keyup", onKey);
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKey);
+    };
+  }, []);
+
+  // Measure sections in unscaled page coordinates; the overlay projects them to the screen.
+  const measure = useCallback(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    const origin = frame.getBoundingClientRect();
+    const scale = origin.width / frame.offsetWidth || 1;
+    const next: SectionRect[] = [];
+    frame.querySelectorAll<HTMLElement>(":scope > [data-site-root] > [data-section-id]").forEach(
+      (node) => {
+        const r = node.getBoundingClientRect();
+        next.push({
+          id: node.dataset.sectionId!,
+          top: (r.top - origin.top) / scale,
+          height: r.height / scale,
+        });
+      },
+    );
+    setRects(next);
+
+    const { selection: current } = useEditorStore.getState();
+    const slots: SlotRect[] = [];
+    if (current?.kind === "section" && current.slot) {
+      frame
+        .querySelectorAll<HTMLElement>(
+          `[data-section-id="${CSS.escape(current.id)}"] [data-slot="${CSS.escape(current.slot)}"]`,
+        )
+        .forEach((node) => {
+          const r = node.getBoundingClientRect();
+          slots.push({
+            top: (r.top - origin.top) / scale,
+            left: (r.left - origin.left) / scale,
+            width: r.width / scale,
+            height: r.height / scale,
+          });
+        });
+    }
+    setSlotRects(slots);
+  }, []);
+
+  useLayoutEffect(measure, [measure, project, page.id, viewport, selection, previewStates]);
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [measure]);
+
+  useEffect(() => {
+    if (!revealSectionId) return;
+    const rect = rects.find((r) => r.id === revealSectionId);
+    if (rect) camera.reveal(rect.top, rect.height);
+    if (rect || !page.sections.some((s) => s.id === revealSectionId)) {
+      useEditorStore.getState().clearReveal();
+    }
+  }, [rects, revealSectionId, page.sections]);
+
+  /*
+   * Clicking inside the page selects sections instead of following links or pressing buttons.
+   * Clicking again inside the selected section selects the named slot under the pointer. In
+   * Interact mode clicks reach the blocks (menus, accordions) but links still don't navigate.
+   */
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    const onClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (target.closest("[data-editor-overlay]")) return;
+      const editor = useEditorStore.getState();
+      if (editor.interact) {
+        if (target.closest("a[href]")) e.preventDefault();
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      const id = target.closest<HTMLElement>("[data-section-id]")?.dataset.sectionId;
+      if (!id) {
+        editor.select(null);
+        return;
+      }
+      const current = editor.selection;
+      const slot = target.closest<HTMLElement>("[data-slot]")?.dataset.slot;
+      const drillIn = current?.kind === "section" && current.id === id && slot;
+      editor.select(drillIn ? { kind: "section", id, slot } : { kind: "section", id });
+    };
+    const onSubmit = (e: Event) => e.preventDefault();
+    frame.addEventListener("click", onClick, true);
+    frame.addEventListener("submit", onSubmit, true);
+    return () => {
+      frame.removeEventListener("click", onClick, true);
+      frame.removeEventListener("submit", onSubmit, true);
+    };
+  }, []);
+
+  const startSectionDrag = useSectionDrag(frameRef, containerRef, page, measure);
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    const onPage = frameRef.current?.contains(e.target as Node);
+    if (onPage && e.button === 0 && !spaceDown.current) {
+      if (!useEditorStore.getState().interact) startSectionDrag(e);
+      return;
+    }
+    if (e.button !== 1 && !spaceDown.current && e.button !== 0) return;
+    if (!onPage && e.button === 0 && !spaceDown.current) {
+      const { select, closePicker } = useEditorStore.getState();
+      select(null);
+      closePicker();
+    }
+    e.preventDefault();
+    let last = { x: e.clientX, y: e.clientY };
+    setPanning(true);
+    const move = (ev: PointerEvent) => {
+      camera.panBy(ev.clientX - last.x, ev.clientY - last.y);
+      last = { x: ev.clientX, y: ev.clientY };
+    };
+    const up = () => {
+      setPanning(false);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+
+  const hover = (id: string | null) => {
+    if (useEditorStore.getState().hoveredSectionId !== id)
+      useEditorStore.getState().hoverSection(id);
+  };
+
+  const pointer = useRef({ x: 0, y: 0, inside: false });
+  const hitTest = useCallback(() => {
+    const frame = frameRef.current;
+    const { draggingSectionId, interact: interacting } = useEditorStore.getState();
+    if (!frame || !pointer.current.inside || draggingSectionId || interacting) {
+      hover(null);
+      return;
+    }
+    const { x, y } = pointer.current;
+    const under = document.elementsFromPoint(x, y);
+    const node = under.find(
+      (el): el is HTMLElement => el instanceof HTMLElement && frame.contains(el),
+    );
+    hover(node?.closest<HTMLElement>("[data-section-id]")?.dataset.sectionId ?? null);
+  }, []);
+
+  useEffect(
+    () =>
+      useEditorStore.subscribe((state, prev) => {
+        if (state.camera !== prev.camera) hitTest();
+      }),
+    [hitTest],
+  );
+
+  const visible = page.sections.filter((s) => !s.hidden);
+
+  return (
+    <div
+      ref={containerRef}
+      className={styles.canvas}
+      data-panning={panning || undefined}
+      data-interact={interact || undefined}
+      onPointerDown={onPointerDown}
+      onPointerMove={(e) => {
+        pointer.current = { x: e.clientX, y: e.clientY, inside: true };
+        hitTest();
+      }}
+      onPointerLeave={() => {
+        pointer.current.inside = false;
+        hover(null);
+      }}
+    >
+      <World source="camera">
+        <div
+          ref={frameRef}
+          className={styles.frame}
+          data-canvas-frame=""
+          style={{ width, minHeight: height, "--preview-vh": `${height}px` } as CSSProperties}
+        >
+          <PageRenderer
+            page={page}
+            theme={project.theme}
+            registry={registry}
+            assets={project.assets}
+            shared={project.shared}
+            pages={project.pages}
+            states={previewStates}
+          />
+          {visible.length === 0 && (
+            <div className={styles.empty} data-editor-overlay="" style={{ minHeight: height }}>
+              <p>This page is empty.</p>
+              <Button
+                variant="primary"
+                onClick={() => useEditorStore.getState().openInsert(null)}
+              >
+                <Plus size={14} /> Add a section
+              </Button>
+            </div>
+          )}
+        </div>
+      </World>
+      <SelectionOverlay rects={rects} slotRects={slotRects} page={page} frameWidth={width} />
+    </div>
+  );
+}

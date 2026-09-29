@@ -1,0 +1,241 @@
+.canvas {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background-color: var(--editor-canvas);
+  background-image: radial-gradient(circle, rgba(68, 68, 68, 0.45) 1px, transparent 1px);
+  background-size: 20px 20px;
+  user-select: none;
+  touch-action: none;
+}
+
+.canvas[data-panning] {
+  cursor: var(--cursor-grabbing) !important;
+}
+
+.canvas[data-dragging] .frame,
+.canvas[data-dragging] .frame * {
+  user-select: none !important;
+}
+
+.world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+/* Only while moving: a composited layer is smooth, but would keep text blurry once zoomed. */
+.canvas[data-moving] .world {
+  will-change: transform;
+}
+
+.frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+  cursor: default;
+  user-select: text;
+}
+
+.frame > [data-site-root] {
+  flex: 1;
+}
+
+.empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #fafafa;
+  color: #666;
+  font: 400 16px / 1.4 var(--editor-font);
+}
+
+.empty p {
+  margin: 0;
+}
+
+/* Fills at the pointer while a section is held, before it lifts (timings set by useSectionDrag) */
+.holdRing {
+  position: absolute;
+  z-index: 6;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  opacity: 0;
+  pointer-events: none;
+  animation: hold-ring-in 120ms var(--editor-ease) var(--ring-delay) forwards;
+}
+
+.holdRing svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+
+.holdRing circle {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.holdRing circle:first-child {
+  fill: rgba(10, 10, 10, 0.55);
+  stroke: rgba(255, 255, 255, 0.22);
+}
+
+.holdRing circle:last-child {
+  stroke: var(--editor-select);
+  stroke-linecap: round;
+  stroke-dasharray: var(--ring-length);
+  stroke-dashoffset: var(--ring-length);
+  animation: hold-ring-fill var(--ring-fill) linear var(--ring-delay) forwards;
+}
+
+.holdRing[data-done] {
+  opacity: 1;
+  animation: hold-ring-out 180ms var(--editor-ease) forwards;
+}
+
+@keyframes hold-ring-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hold-ring-fill {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes hold-ring-out {
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+/* Screen-space overlay: constant size at every zoom level */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.frameLabel {
+  position: absolute;
+  color: var(--editor-text-muted);
+  font: 600 12px / 22px var(--editor-font);
+  white-space: nowrap;
+}
+
+.frameLabel span {
+  margin-left: 6px;
+  color: var(--editor-text-faint);
+  font-weight: 400;
+}
+
+.outline {
+  position: absolute;
+  border: 1.5px solid var(--editor-select);
+}
+
+.selected {
+  z-index: 1;
+  border-width: 2px;
+}
+
+.slotOutline {
+  z-index: 1;
+  border-style: dashed;
+  border-radius: 2px;
+  box-shadow: 0 0 0 9999px rgba(0, 153, 255, 0.04) inset;
+}
+
+.canvas[data-interact] .frame {
+  cursor: pointer;
+}
+
+/* Spans the gap left of the page; grows past it (over the page) only when there's no room. */
+.labelLane {
+  position: absolute;
+  left: 8px;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  min-width: max-content;
+}
+
+.label {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--editor-select);
+  color: #fff;
+  font: 600 11px / 22px var(--editor-font);
+  white-space: nowrap;
+}
+
+.label[data-kind="hover"] {
+  background: rgba(0, 153, 255, 0.85);
+}
+
+.toolbar {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--editor-border-strong);
+  border-radius: 8px;
+  background: var(--editor-raised);
+  box-shadow: var(--editor-shadow);
+  pointer-events: auto;
+}
+
+.toolbar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--editor-text-muted);
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    color 120ms ease,
+    transform 120ms var(--editor-ease);
+}
+
+.toolbar button:hover:not(:disabled) {
+  background: var(--editor-hover);
+  color: var(--editor-text);
+}
+
+.toolbar button:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.toolbar button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}

@@ -1,0 +1,279 @@
+.header {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 12px 0 16px;
+  background: var(--editor-panel);
+  border-bottom: 1px solid var(--editor-border);
+}
+
+.headerLeft,
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.headerCenter {
+  position: absolute;
+  left: 50%;
+  width: 180px;
+  transform: translateX(-50%);
+}
+
+.projectName {
+  width: 220px;
+  height: 30px;
+  margin-left: -8px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--editor-radius);
+  background: transparent;
+  color: var(--editor-text);
+  font: 500 14px / 1 var(--editor-font);
+  outline: none;
+}
+
+.projectName:hover,
+.projectName:focus {
+  border-color: var(--editor-border-strong);
+}
+
+.saveStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--editor-text-faint);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.saveStatus[data-tone="error"] {
+  color: var(--editor-danger);
+}
+
+/* Confirms a save, lingers briefly, then fades away. */
+.saveStatus[data-fade] {
+  animation: save-fade 2.6s ease forwards;
+}
+
+@keyframes save-fade {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.main {
+  position: relative;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  min-height: 0;
+}
+
+.leftPanel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--editor-panel);
+  border-right: 1px solid var(--editor-border);
+  user-select: none;
+}
+
+/* Floats over the canvas; keep in sync with RIGHT_PANEL_WIDTH / PANEL_GAP in layout.ts. */
+.rightPanel {
+  position: absolute;
+  top: var(--editor-gap);
+  right: var(--editor-gap);
+  bottom: var(--editor-gap);
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  overflow: hidden;
+  border: 1px solid var(--editor-border-strong);
+  border-radius: var(--editor-radius-panel);
+  background: var(--editor-panel);
+  box-shadow: var(--editor-shadow);
+  user-select: none;
+}
+
+.panelTabs {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--editor-border);
+}
+
+.panelBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.canvasArea {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Centred in the part of the canvas not covered by the inspector (320px + two gaps). */
+.toolbar {
+  position: absolute;
+  bottom: 16px;
+  left: calc((100% - 336px) / 2);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--editor-border-strong);
+  border-radius: 10px;
+  background: var(--editor-raised);
+  box-shadow: var(--editor-shadow);
+  transform: translateX(-50%);
+}
+
+.toolbar button {
+  border-radius: 6px;
+}
+
+.toolbarDivider {
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: var(--editor-border-strong);
+}
+
+.zoomValue {
+  min-width: 48px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--editor-text);
+  font: 500 12px / 1 var(--editor-font);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.zoomValue:hover {
+  background: var(--editor-hover);
+}
+
+.widthInput {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  margin-left: 4px;
+  padding: 0 8px;
+  border: 1px solid var(--editor-border-strong);
+  border-radius: 6px;
+  background: var(--editor-input);
+  color: var(--editor-text-faint);
+  font-size: 11px;
+}
+
+.widthInput:focus-within {
+  border-color: var(--editor-select);
+}
+
+.widthInput input {
+  width: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--editor-text);
+  font: 500 12px / 1 var(--editor-font);
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.toast {
+  position: fixed;
+  bottom: 72px;
+  left: 50%;
+  z-index: 1000;
+  max-width: 480px;
+  padding: 10px 16px;
+  border: 1px solid var(--editor-border-strong);
+  border-radius: 10px;
+  background: var(--editor-raised);
+  box-shadow: var(--editor-shadow);
+  color: var(--editor-text);
+  transform: translateX(-50%);
+  animation: toast-in 220ms var(--editor-ease);
+}
+
+.toast[data-closing] {
+  animation: toast-out 160ms ease-in forwards;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.98);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, 4px);
+  }
+}
+
+.toast[data-tone="error"] {
+  border-color: rgba(224, 85, 85, 0.5);
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  grid-row: 1 / -1;
+  color: var(--editor-text-faint);
+}
+
+.gate {
+  display: none;
+}
+
+/* The editor is desktop-only by design. */
+@media (max-width: 1023px) {
+  .gate {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 32px;
+    background: var(--editor-bg);
+    color: var(--editor-text);
+    text-align: center;
+  }
+
+  .gate h1 {
+    margin: 8px 0 0;
+    font-family: var(--editor-font-heading);
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  .gate p {
+    max-width: 340px;
+    margin: 0;
+    color: var(--editor-text-muted);
+    line-height: 1.5;
+  }
+}

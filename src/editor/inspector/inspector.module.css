@@ -1,0 +1,565 @@
+.inspector {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Stays put above the scrolling body so you always know what you're editing. */
+.header {
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--editor-border);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.inspectorHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px 12px;
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  font-family: var(--editor-font-heading);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.subtle {
+  color: var(--editor-text-faint);
+  font-size: 12px;
+}
+
+.layerName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -3px 0 0 -6px;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--editor-radius);
+  color: var(--editor-text-faint);
+  cursor: text;
+}
+
+.layerName:hover {
+  background: var(--editor-hover);
+}
+
+.layerName:focus-within {
+  border-color: var(--editor-border-strong);
+  background: var(--editor-input);
+}
+
+.layerName input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--editor-text);
+  font: 600 14px / 1.4 var(--editor-font-heading);
+  outline: none;
+}
+
+.layerName svg {
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.layerName:hover svg {
+  opacity: 1;
+}
+
+.layerName:focus-within svg {
+  opacity: 0;
+}
+
+.layoutCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.layoutPreview {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--editor-radius);
+  background: transparent;
+  cursor: pointer;
+}
+
+.layoutPreview > * {
+  outline: 1px solid var(--editor-border-strong);
+  outline-offset: 0;
+  transition: outline-color 120ms ease;
+}
+
+.layoutPreview:hover:not([aria-disabled]) > *,
+.layoutPreview:focus-visible > *,
+.layoutPreview[data-active] > * {
+  outline: 2px solid var(--editor-select);
+  outline-offset: 2px;
+}
+
+.layoutPreview:focus-visible {
+  outline: none;
+}
+
+.layoutPreview[aria-disabled] {
+  cursor: default;
+}
+
+.layoutMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.layoutMeta > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.layoutMeta strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.tabs {
+  padding: 0 16px 12px;
+}
+
+.note {
+  margin: 0;
+  color: var(--editor-text-faint);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inlineToggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--editor-text-muted);
+  font-size: 12px;
+}
+
+.toggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--editor-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.imagePreview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--editor-radius);
+  background: var(--editor-input);
+}
+
+/* The preview is the upload button; hover reveals what clicking does. */
+.imageDrop {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--editor-radius);
+  background: transparent;
+  cursor: pointer;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color 150ms ease;
+}
+
+.imageDrop:hover:not(:disabled) {
+  outline-color: rgba(0, 153, 255, 0.6);
+}
+
+.imageDrop[data-dragging] {
+  outline-color: var(--editor-select);
+}
+
+.imageDrop:disabled {
+  cursor: progress;
+}
+
+.imageOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--editor-radius);
+  background: rgba(10, 10, 10, 0.62);
+  color: var(--editor-text);
+  font: 500 12px / 1 var(--editor-font);
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.imageDrop:hover .imageOverlay,
+.imageDrop:focus-visible .imageOverlay,
+.imageDrop[data-dragging] .imageOverlay,
+.imageDrop[data-busy] .imageOverlay {
+  opacity: 1;
+}
+
+.imageOverlay > * {
+  transform: translateY(3px);
+  transition: transform 160ms var(--editor-ease);
+}
+
+.imageDrop:hover .imageOverlay > *,
+.imageDrop:focus-visible .imageOverlay > *,
+.imageDrop[data-dragging] .imageOverlay > *,
+.imageDrop[data-busy] .imageOverlay > * {
+  transform: none;
+}
+
+.imageEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px dashed var(--editor-border-strong);
+  border-radius: var(--editor-radius);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--editor-text-faint);
+  font: 500 12px / 1 var(--editor-font);
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    color 150ms ease,
+    background 150ms ease;
+}
+
+.imageEmpty:hover:not(:disabled),
+.imageEmpty[data-dragging] {
+  border-color: var(--editor-select);
+  background: rgba(0, 153, 255, 0.06);
+  color: var(--editor-text);
+}
+
+/* Sized by the picture so pointer coordinates map straight onto it. */
+.focal {
+  position: relative;
+  align-self: flex-start;
+  max-width: 100%;
+  border-radius: var(--editor-radius);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.focal img {
+  display: block;
+  max-width: 100%;
+  max-height: 140px;
+  border-radius: var(--editor-radius);
+}
+
+.focal[data-empty] {
+  align-self: stretch;
+  aspect-ratio: 16 / 9;
+  background:
+    linear-gradient(var(--editor-border) 1px, transparent 1px) 0 0 / 33.33% 33.33%,
+    linear-gradient(90deg, var(--editor-border) 1px, transparent 1px) 0 0 / 33.33% 33.33%,
+    var(--editor-input);
+}
+
+.focal:focus-visible {
+  outline: 2px solid var(--editor-select);
+  outline-offset: 2px;
+}
+
+.focalDot {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--editor-select);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.35);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.reset {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--editor-accent);
+  font: 500 11px / 1 var(--editor-font);
+  cursor: pointer;
+}
+
+.count {
+  color: var(--editor-text-faint);
+  font-size: 11px;
+}
+
+.repeater {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.repeaterItem {
+  border-radius: var(--editor-radius);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--editor-border);
+}
+
+.repeaterHeader {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 4px 3px 0;
+}
+
+.repeaterToggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 26px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--editor-text);
+  font: 500 12px / 1 var(--editor-font);
+  text-align: left;
+  cursor: pointer;
+}
+
+.repeaterToggle span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--editor-text-faint);
+  transition: transform 150ms ease;
+}
+
+.chevron[data-open] {
+  transform: rotate(90deg);
+}
+
+.repeaterBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 10px 12px;
+  border-top: 1px solid var(--editor-border);
+}
+
+.presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.preset {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--editor-border);
+  border-radius: var(--editor-radius);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--editor-text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.preset:hover {
+  border-color: var(--editor-border-strong);
+}
+
+.preset[data-active] {
+  border-color: var(--editor-select);
+  background: rgba(0, 153, 255, 0.08);
+}
+
+.presetSwatches {
+  display: flex;
+}
+
+.presetSwatches span {
+  width: 14px;
+  height: 14px;
+  margin-right: -4px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--editor-panel);
+}
+
+.inherited {
+  color: var(--editor-text-faint);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.cornerGrid {
+  display: grid;
+  gap: 6px;
+}
+
+.kitDescription {
+  color: var(--editor-text-faint);
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.banner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--editor-accent-soft);
+  border-radius: var(--editor-radius);
+  background: var(--editor-accent-soft);
+  color: var(--editor-text);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.bannerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.buttonRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.slotList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.slotItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--editor-radius);
+  background: transparent;
+  color: var(--editor-text-muted);
+  font: 500 12px / 1 var(--editor-font);
+  text-align: left;
+  cursor: pointer;
+}
+
+.slotItem:hover {
+  background: var(--editor-hover);
+  color: var(--editor-text);
+}
+
+.slotItem[data-active] {
+  border-color: var(--editor-select);
+  background: rgba(0, 153, 255, 0.08);
+  color: var(--editor-text);
+}
+
+.slotDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--editor-select);
+}
+
+.assetGrid {
+  display: grid;
+  flex-basis: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.assetTile {
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--editor-border-strong);
+  border-radius: var(--editor-radius-inner);
+  background: var(--editor-input);
+  cursor: pointer;
+}
+
+.assetTile:hover,
+.assetTile:focus-visible {
+  outline: 2px solid var(--editor-select);
+  outline-offset: 1px;
+}
+
+.assetTile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.richToolbar {
+  display: flex;
+  gap: 2px;
+}
+
+.slug {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--editor-text-faint);
+}

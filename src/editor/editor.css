@@ -1,0 +1,153 @@
+/*
+ * Editor chrome tokens. These style the builder itself, never the website being built
+ * (site styling comes from the project's theme). A light editor theme only needs another
+ * [data-editor-theme="light"] block with the same variables.
+ */
+[data-editor-theme="dark"] {
+  --editor-bg: #0a0a0a;
+  --editor-panel: #161616;
+  --editor-raised: #1c1c1c;
+  --editor-input: #222222;
+  --editor-canvas: #1f1f1f;
+  --editor-canvas-dot: #444444;
+  --editor-border: rgba(255, 255, 255, 0.05);
+  --editor-border-strong: rgba(255, 255, 255, 0.08);
+  --editor-text: #ededed;
+  --editor-text-muted: rgba(255, 255, 255, 0.55);
+  --editor-text-faint: rgba(255, 255, 255, 0.32);
+  --editor-hover: rgba(255, 255, 255, 0.06);
+  --editor-active: rgba(255, 255, 255, 0.1);
+  --editor-accent: #0099ff;
+  --editor-accent-soft: rgba(0, 153, 255, 0.16);
+  --editor-select: #0099ff;
+  --editor-danger: #e05555;
+  --editor-primary-bg: #ffffff;
+  --editor-primary-fg: #111111;
+  --editor-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  /* Controls in the header and side panels */
+  --editor-radius: 6px;
+  --editor-radius-inner: 3px;
+  /* Popovers (dropdowns, pickers, menus) */
+  --editor-radius-lg: 6px;
+  /* Floating surfaces: bottom toolbar, inspector, flyout */
+  --editor-radius-panel: 10px;  
+  --editor-gap: 8px;
+  /* One easing curve for the whole UI: quick to respond, soft to settle. */
+  --editor-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --editor-font: var(--font-body), system-ui, sans-serif;
+  --editor-font-heading: var(--font-heading), system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+.editor-root {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 56px minmax(0, 1fr);
+  background: var(--editor-bg);
+  color: var(--editor-text);
+  font: 400 13px / 1.4 var(--editor-font);
+  overflow: hidden;
+}
+
+.editor-root *,
+.editor-root *::before,
+.editor-root *::after {
+  box-sizing: border-box;
+}
+
+/*
+ * One thin scrollbar for every editor surface, including lists portalled to <body> (they carry
+ * data-editor-theme). The thumb is 4px; the transparent border widens the grab area.
+ * Setting scrollbar-width/scrollbar-color would make Chrome ignore these rules.
+ */
+[data-editor-theme]::-webkit-scrollbar,
+[data-editor-theme] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+[data-editor-theme]::-webkit-scrollbar-track,
+[data-editor-theme] ::-webkit-scrollbar-track,
+[data-editor-theme]::-webkit-scrollbar-corner,
+[data-editor-theme] ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+[data-editor-theme]::-webkit-scrollbar-thumb,
+[data-editor-theme] ::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.12) padding-box;
+}
+
+[data-editor-theme]::-webkit-scrollbar-thumb:hover,
+[data-editor-theme] ::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+[data-editor-theme]::-webkit-scrollbar-button,
+[data-editor-theme] ::-webkit-scrollbar-button {
+  display: none;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  [data-editor-theme],
+  [data-editor-theme] * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  }
+}
+
+.editor-root :focus-visible {
+  outline: 2px solid var(--editor-select);
+  outline-offset: 1px;
+}
+
+/*
+ * The classic open/closed hand (the same bitmap Chrome uses for grab/grabbing on Windows), as
+ * crisp-edged SVG. Electron and some Windows builds render the keyword cursors as the four-way
+ * "move" arrows instead, so the keywords are only the fallback.
+ */
+:root {
+  --cursor-grab: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' shape-rendering='crispEdges'><path fill='white' d='M7 1h2v1h-2zM3 2h2v1h-2zM7 2h2v1h-2zM10 2h2v1h-2zM3 3h2v1h-2zM7 3h2v1h-2zM10 3h2v1h-2zM4 4h2v1h-2zM7 4h2v1h-2zM10 4h2v1h-2zM14 4h1v1h-1zM4 5h2v1h-2zM7 5h2v1h-2zM10 5h2v1h-2zM13 5h2v1h-2zM5 6h7v1h-7zM13 6h2v1h-2zM1 7h2v1h-2zM5 7h10v1h-10zM1 8h3v1h-3zM5 8h9v1h-9zM2 9h12v1h-12zM3 10h11v1h-11zM3 11h10v1h-10zM4 12h9v1h-9zM5 13h7v1h-7zM6 14h6v1h-6z'/><path fill='black' d='M7 0h2v1h-2zM3 1h2v1h-2zM6 1h1v1h-1zM9 1h3v1h-3zM2 2h1v1h-1zM5 2h2v1h-2zM9 2h1v1h-1zM12 2h1v1h-1zM2 3h1v1h-1zM5 3h2v1h-2zM9 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM3 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM12 4h2v1h-2zM15 4h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM15 5h1v1h-1zM1 6h2v1h-2zM4 6h1v1h-1zM12 6h1v1h-1zM15 6h1v1h-1zM0 7h1v1h-1zM3 7h2v1h-2zM15 7h1v1h-1zM0 8h1v1h-1zM4 8h1v1h-1zM14 8h1v1h-1zM1 9h1v1h-1zM14 9h1v1h-1zM2 10h1v1h-1zM14 10h1v1h-1zM2 11h1v1h-1zM13 11h1v1h-1zM3 12h1v1h-1zM13 12h1v1h-1zM4 13h1v1h-1zM12 13h1v1h-1zM5 14h1v1h-1zM12 14h1v1h-1z'/></svg>")
+      8 8,
+    grab;
+  --cursor-grabbing: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' shape-rendering='crispEdges'><path fill='white' d='M4 4h2v1h-2zM7 4h2v1h-2zM10 4h2v1h-2zM4 5h8v1h-8zM13 5h1v1h-1zM5 6h9v1h-9zM5 7h9v1h-9zM3 8h11v1h-11zM3 9h10v1h-10zM4 10h9v1h-9zM5 11h7v1h-7zM6 12h6v1h-6zM6 13h6v1h-6z'/><path fill='black' d='M4 3h2v1h-2zM7 3h2v1h-2zM10 3h2v1h-2zM3 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM12 4h2v1h-2zM3 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM4 6h1v1h-1zM14 6h1v1h-1zM3 7h2v1h-2zM14 7h1v1h-1zM2 8h1v1h-1zM14 8h1v1h-1zM2 9h1v1h-1zM13 9h1v1h-1zM3 10h1v1h-1zM13 10h1v1h-1zM4 11h1v1h-1zM12 11h1v1h-1zM5 12h1v1h-1zM12 12h1v1h-1zM5 13h1v1h-1zM12 13h1v1h-1z'/></svg>")
+      8 8,
+    grabbing;
+}
+
+html[data-grabbing],
+html[data-grabbing] * {
+  cursor: var(--cursor-grabbing) !important;
+  user-select: none !important;
+}
+
+/* Panels use user-select: none so dragging layers doesn't highlight text; inputs must opt back in
+   or Chrome won't let you type in them (the layer-name field is the obvious victim). */
+.editor-root input,
+.editor-root textarea,
+.editor-root [contenteditable="true"] {
+  user-select: text;
+}
+
+@keyframes editor-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.editor-spin {
+  animation: editor-spin 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-editor-theme] *:not(.editor-spin),
+  [data-editor-theme] *::before,
+  [data-editor-theme] *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

@@ -1,0 +1,243 @@
+/* Pans and zooms like the page canvas (it shares the canvas surface styles). */
+.flow {
+  cursor: var(--cursor-grab, grab);
+}
+
+.summary {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--editor-text-faint);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.flow .card {
+  cursor: default;
+}
+
+.warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--editor-danger);
+}
+
+.content {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 96px;
+  width: max-content;
+}
+
+.edges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: var(--editor-text-faint);
+  pointer-events: none;
+}
+
+.edge {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  opacity: 0.55;
+  transition: opacity 120ms ease;
+}
+
+.edge[data-dim] {
+  opacity: 0.12;
+}
+
+.edge[data-active] {
+  color: var(--editor-select);
+  stroke: var(--editor-select);
+  stroke-width: 1.75;
+  opacity: 1;
+}
+
+.column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 260px;
+}
+
+.columnTitle {
+  margin: 0;
+  color: var(--editor-text-faint);
+  font-family: var(--editor-font-heading);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.card {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  border: 1px solid var(--editor-border-strong);
+  border-radius: var(--editor-radius-panel);
+  background: var(--editor-panel);
+  box-shadow: var(--editor-shadow);
+}
+
+.card[data-shared] {
+  border-style: dashed;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--editor-border);
+  background: var(--editor-raised);
+  color: var(--editor-text);
+  font: 500 13px / 1 var(--editor-font);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cardHeader:hover:not(:disabled) {
+  background: var(--editor-hover);
+}
+
+.cardHeader:disabled {
+  cursor: default;
+}
+
+.cardTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardPath {
+  color: var(--editor-text-faint);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.sections {
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+}
+
+.section {
+  padding: 2px 0;
+}
+
+.section[data-hidden] {
+  opacity: 0.55;
+}
+
+.sectionName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--editor-text-muted);
+  font: 400 12px / 1.3 var(--editor-font);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sectionName:hover {
+  color: var(--editor-text);
+  background: var(--editor-hover);
+}
+
+.sharedBody {
+  padding: 6px 0;
+}
+
+.links,
+.behaviours {
+  margin: 0;
+  padding: 0 0 2px;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 12px 4px 24px;
+  border: 0;
+  background: transparent;
+  color: var(--editor-text);
+  font: 400 12px / 1.3 var(--editor-font);
+  text-align: left;
+  cursor: pointer;
+}
+
+.link:hover {
+  background: var(--editor-hover);
+}
+
+.linkLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.linkTarget {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  max-width: 55%;
+  overflow: hidden;
+  color: var(--editor-text-faint);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.link[data-broken] .linkTarget {
+  color: var(--editor-danger);
+}
+
+.behaviour {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 4px 12px 4px 24px;
+  color: var(--editor-text-faint);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.behaviour svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.empty {
+  margin: 0;
+  padding: 6px 12px;
+  color: var(--editor-text-faint);
+  font-size: 12px;
+}

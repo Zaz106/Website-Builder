@@ -1,0 +1,67 @@
+.section {
+  padding-block: 80px;
+}
+
+.card {
+  padding: 72px 80px;
+  text-align: center;
+}
+
+.heading {
+  font-size: clamp(28px, 3cqi, 38px);
+  margin: 0 0 16px;
+}
+
+.description {
+  font-size: 15px;
+  max-width: 480px;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+.buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+@container (max-width: 1024px) {
+  .section {
+    padding-block: 64px;
+  }
+  .card {
+    padding: 56px 48px;
+  }
+}
+
+@container (max-width: 724px) {
+  .section {
+    padding-block: 48px;
+  }
+  .card {
+    padding: 44px 28px;
+  }
+  .heading {
+    font-size: 26px;
+  }
+  .description {
+    font-size: 14px;
+  }
+}
+
+@container (max-width: 430px) {
+  .section {
+    padding-block: 36px;
+  }
+  .card {
+    padding: 36px 20px;
+  }
+  .heading {
+    font-size: 22px;
+  }
+  .description {
+    font-size: 13px;
+  }
+}
