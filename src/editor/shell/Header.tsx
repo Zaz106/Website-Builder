@@ -41,8 +41,9 @@ export function Header() {
   return (
     <header className={styles.header}>
       <div className={styles.headerLeft}>
-        <span className={styles.brandMark} aria-label="ChatGPT">
-          <OpenAI.Combine size={28} aria-hidden="true" />
+        <span className={styles.brandMark} role="img" aria-label="OpenAI">
+          <OpenAI size={22} aria-hidden="true" />
+          <OpenAI.Text size={19} aria-hidden="true" className={styles.brandText} />
         </span>
         <span className={styles.betaBadge}>Beta</span>
       </div>

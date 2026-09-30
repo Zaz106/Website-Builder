@@ -19,6 +19,10 @@
   min-width: 0;
 }
 
+.headerLeft {
+  gap: 12px;
+}
+
 .headerCenter {
   position: absolute;
   left: 50%;
@@ -40,18 +44,24 @@
 }
 
 .brandMark {
-  display: grid;
-  width: auto;
-  height: 28px;
-  place-items: center;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 7px;
+  color: var(--editor-text);
+}
+
+/* The wordmark's box leaves room below for the "p" descender; nudge it level with the mark. */
+.brandText {
+  transform: translateY(1px);
 }
 
 .betaBadge {
   padding: 5px 10px;
-  border: 1px solid var(--editor-select);
+  border: 1px solid var(--editor-accent);
   border-radius: 999px;
-  background: var(--editor-select);
-  color: #fff;
+  background: var(--editor-accent-soft);
+  color: var(--editor-accent);
   font: 600 10px / 1 var(--editor-font);
   letter-spacing: 0.04em;
   text-transform: uppercase;
