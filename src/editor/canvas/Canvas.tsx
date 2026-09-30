@@ -258,9 +258,14 @@ export function Canvas() {
   useEffect(
     () =>
       useEditorStore.subscribe((state, prev) => {
-        if (state.camera !== prev.camera) hitTest();
+        if (state.camera !== prev.camera) {
+          // Camera movement invalidates a screen-space hover. Wait for deliberate pointer
+          // movement before hit-testing again so the outline cannot trail while scrolling.
+          useEditorStore.getState().hoverSection(null);
+          if (hoverRef.current) hoverRef.current.hidden = true;
+        }
       }),
-    [hitTest],
+    [],
   );
 
   const visible = page.sections.filter((s) => !s.hidden);
