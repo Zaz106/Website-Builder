@@ -16,7 +16,7 @@ import {
 import { ColorInput } from "../ui/ColorInput";
 import { Field, Segmented, Slider } from "../ui/controls";
 import { Select } from "../ui/Select";
-import { Link2, Unlink2 } from "lucide-react";
+import { AlignCenter, AlignLeft, AlignRight, Link2, Unlink2 } from "lucide-react";
 import { useState } from "react";
 import { FocalPoint } from "./FocalPoint";
 import styles from "./inspector.module.css";
@@ -34,11 +34,11 @@ export function InheritAside({
   onReset: () => void;
 }) {
   return isSet ? (
-    <button type="button" className={styles.reset} onClick={onReset}>
+    <button type="button" className={`${styles.reset} ${styles.fieldAside}`} onClick={onReset}>
       Reset
     </button>
   ) : (
-    <span className={styles.inherited} title={title}>
+    <span className={`${styles.inherited} ${styles.fieldAside}`} title={title}>
       {from}
     </span>
   );
@@ -89,7 +89,30 @@ export function ControlInput({
               )
           : control.options;
       return options.length <= SEGMENT_LIMIT && options.every((o) => o.label.length <= 8) ? (
-        <Segmented label={label} value={String(value)} options={options} onChange={onChange} />
+        <Segmented
+          label={label}
+          value={String(value)}
+          options={
+            property === "align"
+              ? options.map((option) => ({
+                  ...option,
+                  label: (
+                    <>
+                      {option.value === "center" ? (
+                        <AlignCenter size={14} aria-hidden="true" />
+                      ) : option.value === "end" ? (
+                        <AlignRight size={14} aria-hidden="true" />
+                      ) : (
+                        <AlignLeft size={14} aria-hidden="true" />
+                      )}
+                      {option.label}
+                    </>
+                  ),
+                }))
+              : options
+          }
+          onChange={onChange}
+        />
       ) : (
         <Select aria-label={label} value={String(value)} options={options} onChange={onChange} />
       );

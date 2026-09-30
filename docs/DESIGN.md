@@ -59,7 +59,7 @@ menu. Image filters are not offered; old stored filter keys are discarded by san
 ### Site settings
 
 Kit, colours per light/dark mode (background, headings, subheadings, body text, accent), fonts,
-eyebrow toggle, layout (width, spacing), then one collapsible group per role. No surfaces, no
+layout (width, spacing), then one collapsible group per role, with eyebrow visibility at the bottom. No surfaces, no
 tokens, no per-section colour mode: a section changes its colours through its background and
 its elements.
 
@@ -77,7 +77,7 @@ override key needs a schema change and a migration.
 
 ## Current editor details
 
-- One click selects a block and its element together. Element scope shows relevant content and appearance; the parent breadcrumb returns to block scope.
+- One click selects a block and its element together. Element scope separates relevant content and appearance between Content and Design tabs; Escape returns to block scope. Component and element names share one heading row; Visibility groups sit last on Design.
 - Font menus show actual active site font names; colours open the direct colour picker.
 - Optional elements have eye controls and a restoration path.
 - Nav/footer logo images use the logo size control. Image removal is the compact Remove action beside the field label, matching backgrounds.
@@ -85,4 +85,4 @@ override key needs a schema change and a migration.
 - Image tint is bounded to 0–90% in 1% increments with a colour picker. The pseudo-element tint requires an image wrapper; verify the slot markup before relying on it in new blocks.
 - Block outlines use one 2px outside border. Camera movement clears hover until a fresh pointer hit test.
 
-Earlier proposals are preserved in [archive/DESIGN_HISTORY.md](archive/DESIGN_HISTORY.md). Editor redesign belongs in [FLAT_EDITOR_PLAN.md](FLAT_EDITOR_PLAN.md).
+Earlier proposals are preserved in [archive/DESIGN_HISTORY.md](archive/DESIGN_HISTORY.md). The implemented editor appearance contract is [EDITOR_DESIGN.md](EDITOR_DESIGN.md); website styling remains governed by this document.

@@ -1,7 +1,10 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Instrument_Sans, Inter } from "next/font/google";
 import "./globals.css";
+import "@/editor/editor.css";
+import { editorThemeScript } from "@/editor/theme/preference";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -20,8 +23,19 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${instrumentSans.variable}`}>
-      <body>{children}</body>
+    <html
+      lang="en"
+      data-editor-theme="light"
+      suppressHydrationWarning
+      className={`${inter.variable} ${instrumentSans.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: editorThemeScript }} />
+      </head>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }

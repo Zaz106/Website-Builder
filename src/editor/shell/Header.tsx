@@ -2,7 +2,7 @@
 
 import { pagePath } from "@/core/project";
 import { OpenAI } from "@lobehub/icons";
-import { Check, CloudOff, Download, Eye, Loader2, Sparkles } from "lucide-react";
+import { Check, CloudOff, Download, Eye, Loader2, Moon, Sun, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { downloadExport, type ExportTarget } from "../export/downloadExport";
 import { useActivePage } from "../hooks";
@@ -11,9 +11,11 @@ import { useEditorStore } from "../store/editorStore";
 import { dispatch, useProject } from "../store/projectStore";
 import { Button, Menu, Segmented } from "../ui/controls";
 import { useDraft } from "../ui/useDraft";
+import { useEditorTheme } from "../theme/useEditorTheme";
 import styles from "./shell.module.css";
 
 export function Header() {
+  const { theme, toggle: toggleTheme } = useEditorTheme();
   const project = useProject();
   const page = useActivePage();
   const aiBusy = useEditorStore((s) => s.aiBusy);
@@ -61,6 +63,19 @@ export function Header() {
       </div>
 
       <div className={styles.headerRight}>
+        <Button
+          icon
+          variant="ghost"
+          onClick={toggleTheme}
+          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+          title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+        >
+          {theme === "dark" ? (
+            <Sun size={16} aria-hidden="true" />
+          ) : (
+            <Moon size={16} aria-hidden="true" />
+          )}
+        </Button>
         <Button disabled={aiBusy} onClick={() => useEditorStore.getState().setAiDialogOpen(true)}>
           {aiBusy ? <Loader2 size={14} className="editor-spin" /> : <Sparkles size={14} />}
           AI

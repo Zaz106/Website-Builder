@@ -11,6 +11,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import "../editor.css";
 import { repository } from "../persistence/repository";
 import { Select } from "../ui/Select";
+import { useEditorTheme } from "../theme/useEditorTheme";
 import styles from "./preview.module.css";
 
 type Device = "full" | "tablet" | "mobile";
@@ -31,6 +32,7 @@ async function readSavedProject(): Promise<LoadState> {
 
 /** Full-page preview of the saved project, updating live as the editor saves. */
 export function PreviewApp() {
+  useEditorTheme();
   const params = useSearchParams();
   const router = useRouter();
   const path = params.get("page") ?? "/";
@@ -111,7 +113,7 @@ export function PreviewApp() {
         />
       </div>
 
-      <nav className={styles.bar} aria-label="Preview controls" data-editor-theme="dark">
+      <nav className={styles.bar} aria-label="Preview controls" data-editor-chrome="">
         <Link href="/" className={styles.barButton}>
           <ArrowLeft size={14} /> Editor
         </Link>

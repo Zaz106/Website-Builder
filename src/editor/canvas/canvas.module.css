@@ -3,7 +3,7 @@
   min-width: 0;
   overflow: hidden;
   background-color: var(--editor-canvas);
-  background-image: radial-gradient(circle, rgba(68, 68, 68, 0.45) 1px, transparent 1px);
+  background-image: radial-gradient(circle, var(--editor-canvas-dot) 1px, transparent 1px);
   background-size: 16px 16px;
   user-select: none;
   touch-action: none;
@@ -35,7 +35,7 @@
   display: flex;
   flex-direction: column;
   background: #fff;
-  box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--editor-shadow);
   cursor: default;
   user-select: text;
 }
@@ -52,9 +52,9 @@
   align-items: center;
   justify-content: center;
   gap: 16px;
-  background: #fafafa;
-  color: #666;
-  font: 400 16px / 1.4 var(--editor-font);
+  background: var(--editor-panel);
+  color: var(--editor-text-muted);
+  font: 400 var(--editor-heading-size) / 1.4 var(--editor-font);
 }
 
 .empty p {
@@ -87,8 +87,8 @@
 }
 
 .holdRing circle:first-child {
-  fill: rgba(10, 10, 10, 0.55);
-  stroke: rgba(255, 255, 255, 0.22);
+  fill: var(--editor-panel);
+  stroke: var(--editor-border-strong);
 }
 
 .holdRing circle:last-child {
@@ -140,7 +140,7 @@
 .frameLabel {
   position: absolute;
   color: var(--editor-text-muted);
-  font: 600 12px / 22px var(--editor-font);
+  font: 500 var(--editor-text-size) / 22px var(--editor-font);
   white-space: nowrap;
 }
 
@@ -171,7 +171,7 @@
   border-width: 1.5px;
   border-color: var(--editor-select);
   border-radius: 2px;
-  box-shadow: 0 0 0 9999px rgba(0, 153, 255, 0.04) inset;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.04) inset;
 }
 
 .canvas[data-interact] .frame {
@@ -192,14 +192,14 @@
   height: 22px;
   padding: 0 8px;
   border-radius: 4px;
-  background: var(--editor-select);
-  color: #fff;
-  font: 600 11px / 22px var(--editor-font);
+  background: var(--editor-primary-bg);
+  color: var(--editor-primary-fg);
+  font: 500 var(--editor-detail-size) / 22px var(--editor-font);
   white-space: nowrap;
 }
 
 .label[data-kind="hover"] {
-  background: rgba(0, 153, 255, 0.85);
+  background: var(--editor-primary-bg);
 }
 
 .toolbar {

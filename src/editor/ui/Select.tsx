@@ -39,8 +39,6 @@ const LIST_MAX_HEIGHT = 320;
 const GAP = 4;
 
 type Position = {
-  /** Editor theme of the trigger; the list is portalled to <body> and needs the same tokens */
-  theme: string;
   style: { left: number; width: number; top?: number; bottom?: number; maxHeight: number };
 };
 
@@ -77,7 +75,6 @@ export function Select<T extends string>({
     const width = Math.max(r.width, 160);
     const left = Math.min(r.left, window.innerWidth - width - 8);
     setPosition({
-      theme: trigger.closest("[data-editor-theme]")?.getAttribute("data-editor-theme") ?? "dark",
       style:
         below >= Math.min(LIST_MAX_HEIGHT, 200) || below >= above
           ? { left, width, top: r.bottom + GAP, maxHeight: Math.min(LIST_MAX_HEIGHT, below) }
@@ -188,7 +185,8 @@ export function Select<T extends string>({
         close(false);
         break;
       default:
-        if (e.key.length === 1 && !e.metaKey && !e.ctrlKey) jumpTo(e.key.toLowerCase(), e.timeStamp);
+        if (e.key.length === 1 && !e.metaKey && !e.ctrlKey)
+          jumpTo(e.key.toLowerCase(), e.timeStamp);
     }
   };
 
@@ -223,7 +221,7 @@ export function Select<T extends string>({
             tabIndex={-1}
             aria-label={ariaLabel}
             aria-activedescendant={`${listId}-${active}`}
-            data-editor-theme={position.theme}
+            data-editor-portal=""
             data-placement={position.style.top === undefined ? "top" : "bottom"}
             data-closing={presence.closing || undefined}
             className={styles.selectList}

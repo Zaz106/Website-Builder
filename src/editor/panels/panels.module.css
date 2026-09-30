@@ -11,8 +11,8 @@
   justify-content: space-between;
   padding: 4px 4px 8px 8px;
   color: var(--editor-text-muted);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--editor-text-size);
+  font-weight: 500;
 }
 
 .item {
@@ -20,7 +20,7 @@
   display: flex;
   align-items: center;
   gap: 2px;
-  min-height: 34px;
+  min-height: var(--editor-control-height);
   padding-right: 4px;
   border-radius: var(--editor-radius);
   color: var(--editor-text-muted);
@@ -41,7 +41,7 @@
 }
 
 .item[data-selected] {
-  background: rgba(0, 153, 255, 0.16);
+  background: var(--editor-accent-soft);
   color: var(--editor-text);
 }
 
@@ -75,12 +75,12 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  height: 34px;
-  padding: 0 8px;
+  min-height: var(--editor-control-height);
+  padding: 4px 8px;
   border: 0;
   background: transparent;
   color: inherit;
-  font: inherit;
+  font: 500 var(--editor-text-size) / 1 var(--editor-font);
   text-align: left;
   cursor: pointer;
 }
@@ -99,10 +99,13 @@
 }
 
 .itemMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   flex-shrink: 0;
   margin-left: auto;
   color: var(--editor-text-faint);
-  font-size: 11px;
+  font-size: var(--editor-detail-size);
 }
 
 .itemActions {
@@ -113,6 +116,7 @@
 }
 
 .item:hover .itemActions,
+.item:focus-within .itemActions,
 .item[data-selected] .itemActions,
 .itemActions[data-visible] {
   opacity: 1;
@@ -151,7 +155,7 @@
 .emptyNote {
   margin: 8px;
   color: var(--editor-text-faint);
-  font-size: 12px;
+  font-size: var(--editor-detail-size);
 }
 
 /* Library (left panel "Add" tab) */
@@ -165,7 +169,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 32px;
+  min-height: var(--editor-control-height);
   margin-bottom: 8px;
   padding: 0 10px;
   border: 1px solid transparent;
@@ -199,24 +203,22 @@
 }
 
 .listLabel {
-  padding: 4px 8px;
-  color: var(--editor-text-faint);
-  font: 600 11px / 1.4 var(--editor-font);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  padding: 4px 8px 8px;
+  color: var(--editor-text-muted);
+  font: 500 var(--editor-text-size) / 1.4 var(--editor-font);
 }
 
 .categoryRow {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 34px;
+  min-height: var(--editor-control-height);
   padding: 0 8px;
   border: 0;
   border-radius: var(--editor-radius);
   background: transparent;
   color: var(--editor-text-muted);
-  font: 500 13px / 1 var(--editor-font);
+  font: 500 var(--editor-text-size) / 1 var(--editor-font);
   text-align: left;
   cursor: pointer;
   transition:
@@ -267,8 +269,8 @@
 /* Block flyout: the secondary sidebar that floats beside the structure panel */
 .flyout {
   position: absolute;
-  top: var(--editor-gap);
-  bottom: var(--editor-gap);
+  top: var(--editor-panel-inset);
+  bottom: var(--editor-panel-inset);
   left: var(--editor-gap);
   z-index: 14;
   display: flex;
@@ -314,14 +316,14 @@
   margin: 0;
   color: var(--editor-text);
   font-family: var(--editor-font-heading);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--editor-heading-size);
+  font-weight: 500;
 }
 
 .flyoutHeader p {
   margin: 2px 0 0;
   color: var(--editor-text-faint);
-  font-size: 12px;
+  font-size: var(--editor-detail-size);
 }
 
 .flyoutBody {
@@ -350,8 +352,8 @@
   margin: 0;
   color: var(--editor-text-muted);
   font-family: var(--editor-font-heading);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--editor-text-size);
+  font-weight: 500;
 }
 
 .card {
@@ -362,7 +364,7 @@
   border: 0;
   background: transparent;
   color: var(--editor-text-muted);
-  font: 500 12px / 1.2 var(--editor-font);
+  font: 500 var(--editor-text-size) / 1.2 var(--editor-font);
   text-align: left;
   cursor: pointer;
 }
@@ -374,7 +376,7 @@
 
 .card:hover .thumb,
 .card:focus-visible .thumb {
-  outline-color: rgba(0, 153, 255, 0.6);
+  outline-color: var(--editor-select);
 }
 
 .card:focus-visible {
@@ -398,16 +400,16 @@
 .cardHint {
   margin-left: auto;
   color: var(--editor-text-faint);
-  font-size: 11px;
+  font-size: var(--editor-detail-size);
   font-weight: 400;
 }
 
 .badge {
   padding: 1px 5px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--editor-hover);
   color: var(--editor-text-faint);
-  font-size: 10px;
+  font-size: var(--editor-detail-size);
   font-weight: 500;
 }
 
@@ -432,7 +434,7 @@
 .reuseNote {
   margin: 0 8px 8px;
   color: var(--editor-text-faint);
-  font-size: 12px;
+  font-size: var(--editor-detail-size);
   line-height: 1.45;
 }
 
@@ -468,7 +470,7 @@
   gap: 2px;
   padding: 2px 2px 2px 8px;
   color: var(--editor-text-faint);
-  font-size: 11px;
+  font-size: var(--editor-detail-size);
 }
 
 .assetCard figcaption span {

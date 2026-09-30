@@ -10,10 +10,12 @@ test("one click focuses an element, visibility restores, and edits survive reloa
   await heading.click();
   const inspector = page.getByRole("complementary", { name: "Inspector" });
   await expect(inspector.getByRole("button", { name: "Back to block" })).toHaveCount(0);
+  await inspector.getByRole("radio", { name: "Content", exact: true }).click();
   await inspector.getByRole("textbox", { name: "Heading", exact: true }).fill("A better homepage");
   await expect(heading).toHaveText("A better homepage");
 
   await page.keyboard.press("Escape");
+  await inspector.getByRole("radio", { name: "Design", exact: true }).click();
   await inspector.getByRole("button", { name: "Hide Secondary button" }).click();
   await expect(hero.locator("[data-slot='secondary']")).toHaveCount(0);
   await inspector.getByRole("button", { name: "Show Secondary button" }).click();
@@ -33,6 +35,7 @@ test("repeated content edits one item and element shortcuts do not delete its bl
   const title = frame.locator("[data-slot='cardTitle']").first();
   await title.click();
   const inspector = page.getByRole("complementary", { name: "Inspector" });
+  await inspector.getByRole("radio", { name: "Content", exact: true }).click();
   await inspector
     .getByRole("textbox", { name: "Title", exact: true })
     .fill("Only this card changes");
@@ -43,6 +46,7 @@ test("repeated content edits one item and element shortcuts do not delete its bl
   await page.keyboard.press("Delete");
   await expect(title).toHaveText("Only this card changes");
   await page.keyboard.press("Escape");
+  await inspector.getByRole("radio", { name: "Design", exact: true }).click();
   await expect(inspector.getByText("Elements", { exact: true })).toBeVisible();
 });
 

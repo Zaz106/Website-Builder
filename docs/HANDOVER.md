@@ -6,28 +6,28 @@ Updated 30 September 2026. Read this first when continuing in a new chat, then i
 
 Paste this message into a new chat attached to this project:
 
-> Continue the Website Builder project at `C:\Business Projects\builder component`. Read `AGENTS.md`, `docs/HANDOVER.md` and `docs/README.md`, then inspect Git status and the files relevant to my request. Preserve existing work and follow the documented architecture. Current source and my latest instructions override archived proposals. The full flat editor redesign has not started. Do not invent ports of supplied websites or reintroduce removed features. My next request is: [describe the work here].
+> Continue the Website Builder project at `C:\Business Projects\builder component`. Read `AGENTS.md`, `docs/HANDOVER.md` and `docs/README.md`, then inspect Git status and the files relevant to my request. Preserve existing work and follow the documented architecture. Current source and my latest instructions override archived proposals. The editor visual refresh is implemented; read docs/EDITOR_DESIGN.md. Do not invent ports of supplied websites or reintroduce removed features. My next request is: [describe the work here].
 
 ## Project and baseline
 
 - Workspace: `C:\Business Projects\builder component`.
-- GitHub: https://github.com/Zaz106/Website-Builder.git; current work has been committed and pushed to `main`.
+- GitHub: https://github.com/Zaz106/Website-Builder.git; the starting application baseline was `f6e5746` on `main`. The visual refresh is local working-tree changes; inspect Git status before continuing.
 - Latest application commit before documentation cleanup: `3ba5508` (Fast Refresh dependency correction). Earlier fixes: `6064986` hover clearing, `7f5f84e` chrome alignment, `bd9df08` element controls, `1ca15e6` restored legacy blocks.
 - Stack: Next.js 16.3.6, React 19, TypeScript, Zustand editor stores, Immer command history, Zod validation. Check package.json for exact installed versions.
 - Project schema is v4 (`src/core/project/types.ts`). IndexedDB stores projects locally; there are no accounts or server project persistence.
 - The builder composes pure React blocks and exports actual Next.js or React + Vite projects. Canvas, preview and export share the renderer.
-- Full flat editor redesign is still a plan. Recent polish and interaction repairs do not constitute completion of it.
+- The editor visual refresh is implemented: light/charcoal themes, a remembered toggle beside AI, blue Export, shared sizing/tokens and readable Reset/Remove actions. Lucide is confirmed by the owner; the temporary Phosphor comparison has been removed. Surfaces use pure neutrals, with Export blue (#006fce) shared by all accents and subtle blue hovers. Buttons stay flat with quiet borders. Canvas backgrounds are muted white / lighter charcoal. Layers adopts Add typography; headings use the same Instrument Sans style. Content and Design are separated; Visibility groups are last on Design.
 
 ## Owner's product direction and settled decisions
 
-Priorities are block quality, easy direct element editing, clean scalable architecture, and a flat editor inspired by Shopify/Apple. The built website's design and the editor's appearance are separate concerns.
+Priorities are block quality, easy direct element editing, clean scalable architecture, and a polished, readable editor with restrained depth. The built website's design and the editor's appearance are separate concerns.
 
 - Clicking a declared element selects its block and element in one click. Element scope shows its own content/design controls; block controls must not crowd it.
 - Keep a compact parent breadcrumb. Do not restore chunky “Back to block” buttons or “Done” links.
 - Hidden optional elements must be easy to restore with the Elements eye controls. Required elements do not automatically get a universal hide switch.
 - Use direct colour pickers and the existing full font menu. Show actual site font names rather than “Site heading” in the font dropdown.
 - Nav/footer logos support uploaded images, the existing logo size slider and a compact Remove action identical to background image removal.
-- The header is 52px and the root grid row must match it so side panels do not overlap. OpenAI.Combine from @lobehub/icons is size 28; Beta is blue with increased padding. The installed Combine API has no `type="color"` prop.
+- Header/grid share one height token (60px normally, growing together with enlarged text). Preserve the current separate OpenAI mark/Text source from f6e5746 and blue Beta badge. Do not restore the older Combine proposal.
 - Project name/save state belong in the left panel heading. Header contains branding, Canvas/Flow, AI, Preview and Export.
 - Prebuilt page/template buttons were removed. Do not reintroduce them as part of redesign.
 - Block outlines use a clean 2px outside border, no offset gap/shadow underlay. Hover takes priority over block selection; element selection has its own outline. No white hover text labels.
@@ -63,7 +63,7 @@ Raster uploads are size/type/dimension checked and re-encoded. SVG has a separat
 
 ## Validation and honest limits
 
-Latest required check passed lint, typecheck and 310 tests across 16 files at `3ba5508`. Browser suite passed 3/3 for the preceding interaction corrections; production build passed at `7f5f84e`. Both generated Next/Vite exports built at `bd9df08`. These are recorded runs, not claims that every later commit reran every gate.
+Visual-refresh validation on 1 October 2026: `npm run check` passed lint, typecheck and 310 tests across 16 files. Browser checks passed the existing 3 interaction tests plus 10 theme/layout/image/alignment/tab scenarios (13 total). Production and both generated Next/Vite export builds passed. Theme tests cover pre-hydration preference, unavailable storage, open portals, cross-tab preview, unchanged site/history, desktop widths, 200% text and stable collapsed/Auto–Reset geometry. The follow-up polish uses a 60px header, 24px project-heading top padding, 16px floating-panel clearance, accent slider thumbs and balanced switch endpoints.
 
 Run `npm run check` before finishing any task (AGENTS.md requirement). Use `npm run build`, `npm run test:browser` and `npm run test:exports` where the change warrants them. On PowerShell, `npm.cmd`/`npx.cmd` may be needed. Preserve user changes, inspect remote updates before pushing, and never force-push over collaborators.
 
@@ -72,8 +72,8 @@ The old alignment review's counts and gap list are historical. There is no compl
 ## Next work
 
 1. Address any concrete regressions the owner reports first.
-2. Review and refine `FLAT_EDITOR_PLAN.md` against the settled decisions above before implementation. Capture browser baselines and validate shell/inspector hierarchy, keyboard paths and responsive desktop windows.
-3. Implement the approved flat editor plan in small stages: tokens/primitives, shell/navigation, inspector, selection chrome, accessibility/polish and regression review.
+2. Use `EDITOR_DESIGN.md` for new editor features. The bottom toolbar keeps its density; at narrow desktop widths it wraps to avoid the inspector. Site styling remains separate from editor preferences.
+3. Keep Lucide (owner confirmed). Review neutral surfaces, flat controls and 16px floating-panel clearances against `EDITOR_DESIGN.md`.
 4. Improve blocks deliberately once the owner chooses sections/designs; validate content editing, optional visibility, responsiveness and exports.
 
 Responsive sizing, link simplification and image sizing remain in `OPEN_DESIGN_DECISIONS.md`. Publishing metadata/preflight, crawlable Vite routes, accessibility/performance budgets and other future capabilities are parked in `ROADMAP.md`. No new feature work is implicitly authorized by this handover.

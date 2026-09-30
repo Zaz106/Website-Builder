@@ -70,21 +70,35 @@ export function SectionInspector({ section, content, shared, slot, definition }:
   }
 
   const fields = Object.entries(definition.fields as FieldMap);
-  const designFields = fields.filter(([, f]) => f.tab === "design");
-  const contentFields = fields.filter(([, f]) => f.tab !== "design");
+  const visibilityKeys = new Set(
+    Object.values(definition.design?.slots ?? {})
+      .map((slot) => slot.visibility)
+      .filter(Boolean),
+  );
+  const designFields = fields.filter(([key, f]) => f.tab === "design" && !visibilityKeys.has(key));
+  const contentFields = fields.filter(([key, f]) => f.tab !== "design" && !visibilityKeys.has(key));
   const element = slot ? definition.design?.slots?.[slot] : undefined;
 
   return (
     <div className={styles.inspector}>
       <div className={styles.header}>
         <div className={styles.inspectorHeader}>
-          <LayerName section={section} fallback={definition.label} />
-          {element && (
-            <strong>
-              {element.label}
-              {element.repeats ? " · style applies to all items" : ""}
-            </strong>
-          )}
+          <div className={styles.scopeTitle}>
+            <LayerName section={section} fallback={definition.label} compact={!!element} />
+            {element && (
+              <>
+                <span className={styles.scopeDivider} aria-hidden="true">
+                  |
+                </span>
+                <span
+                  className={styles.elementTitle}
+                  title={element.repeats ? "Style applies to all items" : undefined}
+                >
+                  {element.label}
+                </span>
+              </>
+            )}
+          </div>
           <span className={styles.subtle}>
             {shared
               ? `Shared · ${shared.name} · edits affect ${project.pages.filter((page) => page.sections.some((item) => item.sharedId === shared.id)).length} pages`
@@ -106,21 +120,8 @@ export function SectionInspector({ section, content, shared, slot, definition }:
       <div className={styles.body}>
         {element ? (
           <>
-            <ElementContent section={content} definition={definition} slot={element} />
-            {element.visibility && (
-              <Group title="Visibility">
-                <Toggle
-                  label={`Show ${element.label}`}
-                  checked={resolveContent(definition, content.props)[element.visibility] !== false}
-                  onChange={(visible) =>
-                    dispatch({
-                      type: "section.updateProps",
-                      sectionId: section.id,
-                      props: { [element.visibility!]: visible },
-                    })
-                  }
-                />
-              </Group>
+            {tab === "content" && (
+              <ElementContent section={content} definition={definition} slot={element} />
             )}
             {tab === "design" && (
               <ElementPanel
@@ -145,6 +146,21 @@ export function SectionInspector({ section, content, shared, slot, definition }:
                   )
                 }
               />
+            )}
+            {tab === "design" && element.visibility && (
+              <Group title="Visibility">
+                <Toggle
+                  label={`Show ${element.label}`}
+                  checked={resolveContent(definition, content.props)[element.visibility] !== false}
+                  onChange={(visible) =>
+                    dispatch({
+                      type: "section.updateProps",
+                      sectionId: section.id,
+                      props: { [element.visibility!]: visible },
+                    })
+                  }
+                />
+              </Group>
             )}
           </>
         ) : tab === "design" ? (
@@ -180,7 +196,15 @@ function removeSection(sectionId: string) {
 }
 
 /** Rename a section's layer. Live-updates (coalesced) so typing isn't lost on blur races. */
-function LayerName({ section, fallback }: { section: SectionInstance; fallback: string }) {
+function LayerName({
+  section,
+  fallback,
+  compact,
+}: {
+  section: SectionInstance;
+  fallback: string;
+  compact?: boolean;
+}) {
   const current = section.name ?? fallback;
   const [draft, setDraft] = useDraft(current);
 
@@ -196,7 +220,11 @@ function LayerName({ section, fallback }: { section: SectionInstance; fallback: 
   };
 
   return (
-    <label className={styles.layerName} title="Rename layer">
+    <label
+      className={`${styles.layerName} ${compact ? styles.layerNameCompact : ""}`}
+      title="Rename layer"
+      data-editor-field
+    >
       <input
         value={draft}
         aria-label="Layer name"
@@ -425,6 +453,12 @@ function DesignTab({
           </Button>
         </Group>
       )}
+
+      <Group>
+        <Button variant="danger" onClick={() => removeSection(section.id)}>
+          <Trash2 size={14} /> Delete {section.name ?? definition.label}
+        </Button>
+      </Group>
       <Group title="Visibility">
         <div className={styles.toggleRow}>
           <span>Show on page</span>
@@ -436,11 +470,6 @@ function DesignTab({
             }
           />
         </div>
-      </Group>
-      <Group>
-        <Button variant="danger" onClick={() => removeSection(section.id)}>
-          <Trash2 size={14} /> Delete {section.name ?? definition.label}
-        </Button>
       </Group>
     </>
   );

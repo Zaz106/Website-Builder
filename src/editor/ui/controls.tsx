@@ -231,7 +231,7 @@ export function Slider({
         style={{ "--fill": `${((value - min) / (max - min || 1)) * 100}%` } as CSSProperties}
         onChange={(e) => onChange(clamp(Number(e.target.value)))}
       />
-      <label className={styles.sliderValue}>
+      <label className={styles.sliderValue} data-editor-field>
         <input
           aria-label={`${label} value`}
           inputMode="decimal"

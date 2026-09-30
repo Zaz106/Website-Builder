@@ -24,7 +24,7 @@ export function LibraryPanel() {
 
   return (
     <div className={styles.library}>
-      <label className={styles.search}>
+      <label className={styles.search} data-editor-field>
         <Search size={14} />
         <input
           value={insert?.query ?? ""}

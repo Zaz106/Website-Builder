@@ -1,52 +1,115 @@
-/*
- * Editor chrome tokens. These style the builder itself, never the website being built
- * (site styling comes from the project's theme). A light editor theme only needs another
- * [data-editor-theme="light"] block with the same variables.
- */
-[data-editor-theme="dark"] {
-  --editor-bg: #0a0a0a;
-  --editor-panel: #161616;
-  --editor-raised: #1c1c1c;
-  --editor-input: #222222;
-  --editor-canvas: #1f1f1f;
-  --editor-canvas-dot: #444444;
-  --editor-border: rgba(255, 255, 255, 0.05);
-  --editor-border-strong: rgba(255, 255, 255, 0.08);
-  --editor-text: #ededed;
-  --editor-text-muted: rgba(255, 255, 255, 0.55);
-  --editor-text-faint: rgba(255, 255, 255, 0.32);
-  --editor-hover: rgba(255, 255, 255, 0.06);
-  --editor-active: rgba(255, 255, 255, 0.1);
-  --editor-accent: #0099ff;
-  --editor-accent-soft: rgba(0, 153, 255, 0.1);
-  --editor-select: #0099ff;
-  --editor-danger: #e05555;
-  --editor-primary-bg: #ffffff;
-  --editor-primary-fg: #111111;
-  --editor-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
-  /* Controls in the header and side panels */
-  --editor-radius: 6px;
-  --editor-radius-inner: 3px;
-  /* Popovers (dropdowns, pickers, menus) */
-  --editor-radius-lg: 6px;
-  /* Floating surfaces: bottom toolbar, inspector, flyout */
-  --editor-radius-panel: 10px;
+/* Builder chrome only. Site variables and exported styling are independent. */
+:root {
+  --editor-font: var(--font-instrument-sans), system-ui, sans-serif;
+  --editor-font-heading: var(--editor-font);
+  --editor-text-size: 0.875rem;
+  --editor-detail-size: 0.75rem;
+  --editor-heading-size: 1rem;
+  --editor-control-height: 36px;
+  --editor-control-compact: 32px;
+  --editor-space-1: 4px;
+  --editor-space-2: 8px;
+  --editor-space-3: 12px;
+  --editor-space-4: 16px;
+  --editor-space-6: 24px;
+  --editor-radius: 8px;
+  --editor-radius-inner: 4px;
+  --editor-radius-lg: 8px;
+  --editor-radius-panel: 12px;
   --editor-gap: 8px;
-  /* One easing curve for the whole UI: quick to respond, soft to settle. */
+  --editor-panel-inset: 16px;
+  --editor-header-height: max(60px, calc(1.25rem + 40px));
   --editor-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --editor-font: var(--font-body), system-ui, sans-serif;
-  --editor-font-heading: var(--font-heading), system-ui, sans-serif;
+  --editor-primary-bg: #006fce;
+  --editor-primary-hover: #005eb3;
+  --editor-primary-fg: #ffffff;
+  --editor-on-image: #ffffff;
+  --editor-image-overlay: rgba(0, 0, 0, 0.64);
+}
+
+:root,
+:root[data-editor-theme="light"] {
+  --editor-bg: #ffffff;
+  --editor-panel: #ffffff;
+  --editor-raised: #ffffff;
+  --editor-input: #f4f4f4;
+  --editor-canvas: rgba(0, 0, 0, 0.05);
+  --editor-canvas-dot: #d8d8d8;
+  --editor-border: #ebebeb;
+  --editor-border-strong: #dbdbdb;
+  --editor-text: #202020;
+  --editor-text-muted: #555555;
+  --editor-text-faint: #666666;
+  --editor-hover: rgba(0, 111, 206, 0.1);
+  --editor-active: rgba(0, 111, 206, 0.15);
+  --editor-accent: var(--editor-primary-bg);
+  --editor-accent-soft: rgba(0, 111, 206, 0.08);
+  --editor-select: var(--editor-primary-bg);
+  --editor-danger: #b42332;
+  --editor-button: #f5f5f5;
+  --editor-segment: #ffffff;
+  --editor-switch: #808080;
+  --editor-scrollbar: #b8b8b8;
+  --editor-scrollbar-hover: #909090;
+  --editor-shadow: 0 8px 24px rgba(0, 0, 0, 0.09), 0 1px 3px rgba(0, 0, 0, 0.05);
+  --editor-shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.18);
+  --editor-scrim: rgba(0, 0, 0, 0.28);
+  --editor-color-scheme: light;
+}
+
+:root[data-editor-theme="dark"] {
+  --editor-bg: #141414;
+  --editor-panel: #1d1d1d;
+  --editor-raised: #1c1c1c;
+  --editor-input: #161616;
+  --editor-canvas: #202020;
+  --editor-canvas-dot: #313131;
+  --editor-border: #272727;
+  --editor-border-strong: #2b2b2b;
+  --editor-text: #f4f4f4;
+  --editor-text-muted: #d0d0d0;
+  --editor-text-faint: #a0a0a0;
+  --editor-hover: rgba(0, 111, 206, 0.1);
+  --editor-active: rgba(0, 111, 206, 0.15);
+  --editor-accent: var(--editor-primary-bg);
+  --editor-accent-soft: rgba(0, 111, 206, 0.1);
+  --editor-select: var(--editor-primary-bg);
+  --editor-danger: #b42332;
+  --editor-button: #242424;
+  --editor-segment: #303030;
+  --editor-switch: #505050;
+  --editor-scrollbar: #505050;
+  --editor-scrollbar-hover: #737373;
+  --editor-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  --editor-shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.4);
+  --editor-scrim: rgba(0, 0, 0, 0.5);
+  --editor-color-scheme: dark;
+}
+
+/* Color-scheme is scoped to chrome; site-native controls retain the previous scheme. */
+.editor-root,
+[data-editor-portal],
+[data-editor-chrome] {
+  color-scheme: var(--editor-color-scheme);
+}
+.editor-root [data-site-root] {
   color-scheme: dark;
+}
+html {
+  background: var(--editor-bg);
+}
+body {
+  background: var(--editor-bg);
 }
 
 .editor-root {
   position: fixed;
   inset: 0;
   display: grid;
-  grid-template-rows: 52px minmax(0, 1fr);
+  grid-template-rows: var(--editor-header-height) minmax(0, 1fr);
   background: var(--editor-bg);
   color: var(--editor-text);
-  font: 400 13px / 1.4 var(--editor-font);
+  font: 400 var(--editor-text-size) / 1.4 var(--editor-font);
   overflow: hidden;
 }
 
@@ -61,45 +124,46 @@
  * data-editor-theme). The thumb is 4px; the transparent border widens the grab area.
  * Setting scrollbar-width/scrollbar-color would make Chrome ignore these rules.
  */
-[data-editor-theme]::-webkit-scrollbar,
-[data-editor-theme] ::-webkit-scrollbar {
+:is(.editor-root, [data-editor-portal], [data-editor-chrome])::-webkit-scrollbar,
+:is(.editor-root, [data-editor-portal], [data-editor-chrome]) ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
-[data-editor-theme]::-webkit-scrollbar-track,
-[data-editor-theme] ::-webkit-scrollbar-track,
-[data-editor-theme]::-webkit-scrollbar-corner,
-[data-editor-theme] ::-webkit-scrollbar-corner {
+:is(.editor-root, [data-editor-portal], [data-editor-chrome])::-webkit-scrollbar-track,
+:is(.editor-root, [data-editor-portal], [data-editor-chrome]) ::-webkit-scrollbar-track,
+:is(.editor-root, [data-editor-portal], [data-editor-chrome])::-webkit-scrollbar-corner,
+:is(.editor-root, [data-editor-portal], [data-editor-chrome]) ::-webkit-scrollbar-corner {
   background: transparent;
 }
 
-[data-editor-theme]::-webkit-scrollbar-thumb,
-[data-editor-theme] ::-webkit-scrollbar-thumb {
+:is(.editor-root, [data-editor-portal], [data-editor-chrome])::-webkit-scrollbar-thumb,
+:is(.editor-root, [data-editor-portal], [data-editor-chrome]) ::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 100px;
-  background: rgba(255, 255, 255, 0.12) padding-box;
+  background: var(--editor-scrollbar) padding-box;
 }
 
-[data-editor-theme]::-webkit-scrollbar-thumb:hover,
-[data-editor-theme] ::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(255, 255, 255, 0.24);
+:is(.editor-root, [data-editor-portal], [data-editor-chrome])::-webkit-scrollbar-thumb:hover,
+:is(.editor-root, [data-editor-portal], [data-editor-chrome]) ::-webkit-scrollbar-thumb:hover {
+  background-color: var(--editor-scrollbar-hover);
 }
 
-[data-editor-theme]::-webkit-scrollbar-button,
-[data-editor-theme] ::-webkit-scrollbar-button {
+:is(.editor-root, [data-editor-portal], [data-editor-chrome])::-webkit-scrollbar-button,
+:is(.editor-root, [data-editor-portal], [data-editor-chrome]) ::-webkit-scrollbar-button {
   display: none;
 }
 
 @supports not selector(::-webkit-scrollbar) {
-  [data-editor-theme],
-  [data-editor-theme] * {
+  :is(.editor-root, [data-editor-portal], [data-editor-chrome]),
+  :is(.editor-root, [data-editor-portal], [data-editor-chrome]) * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+    scrollbar-color: var(--editor-scrollbar) transparent;
   }
 }
 
-.editor-root :focus-visible {
+:is(.editor-root, [data-editor-portal], [data-editor-chrome]) :focus-visible,
+[data-editor-portal]:focus-visible {
   outline: 2px solid var(--editor-select);
   outline-offset: 1px;
 }
@@ -145,11 +209,22 @@ html[data-grabbing] * {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-editor-theme] *:not(.editor-spin),
-  [data-editor-theme] *::before,
-  [data-editor-theme] *::after {
+  :is(.editor-root, [data-editor-portal], [data-editor-chrome]) *:not(.editor-spin),
+  :is(.editor-root, [data-editor-portal], [data-editor-chrome]) *::before,
+  :is(.editor-root, [data-editor-portal], [data-editor-chrome]) *::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
+}
+
+/* Composite fields focus as one control, including their units and icons. */
+:is(.editor-root, [data-editor-portal], [data-editor-chrome]) [data-editor-field]:focus-within {
+  outline: 2px solid var(--editor-select);
+  outline-offset: 1px;
+}
+:is(.editor-root, [data-editor-portal], [data-editor-chrome])
+  [data-editor-field]
+  input:focus-visible {
+  outline: none;
 }

@@ -7,7 +7,7 @@
   display: flex;
   justify-content: center;
   padding: 32px 0 96px;
-  background: #1f1f1f;
+  background: var(--editor-canvas);
 }
 
 .page {
@@ -18,7 +18,7 @@
 .root[data-framed] .page {
   min-height: 844px;
   flex-shrink: 0;
-  box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--editor-shadow);
   overflow: hidden;
   border-radius: 12px;
 }
@@ -27,10 +27,10 @@
   display: grid;
   place-items: center;
   min-height: 100vh;
-  background: #0a0a0a;
-  color: rgba(255, 255, 255, 0.6);
+  background: var(--editor-bg);
+  color: var(--editor-text-muted);
   font:
-    400 14px / 1.4 var(--font-body),
+    400 var(--editor-text-size) / 1.4 var(--font-body),
     system-ui,
     sans-serif;
 }
@@ -44,14 +44,14 @@
   align-items: center;
   gap: 2px;
   padding: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--editor-border-strong);
   border-radius: 10px;
-  background: rgba(22, 22, 22, 0.92);
+  background: var(--editor-raised);
   backdrop-filter: blur(12px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--editor-shadow);
   transform: translateX(-50%);
   font:
-    500 12px / 1 var(--font-body),
+    500 var(--editor-text-size) / 1 var(--font-body),
     system-ui,
     sans-serif;
 }
@@ -65,7 +65,7 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--editor-text-muted);
   font: inherit;
   text-decoration: none;
   cursor: pointer;
@@ -73,13 +73,18 @@
 
 .barButton:hover,
 .barButton[data-active] {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background: var(--editor-hover);
+  color: var(--editor-text);
 }
 
 .divider {
   width: 1px;
   height: 18px;
   margin: 0 4px;
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--editor-border-strong);
+}
+.bar {
+  color-scheme: var(--editor-color-scheme);
+  max-width: calc(100vw - 32px);
+  flex-wrap: wrap;
 }

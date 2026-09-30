@@ -18,11 +18,13 @@ import { RightPanel } from "./shell/RightPanel";
 import styles from "./shell/shell.module.css";
 import { Toast } from "./shell/Toast";
 import { useEditorStore } from "./store/editorStore";
+import { useEditorTheme } from "./theme/useEditorTheme";
 import { useProjectStore } from "./store/projectStore";
 
 const ALL_FONTS_HREF = googleFontsHref(FONTS.map((f) => f.name));
 
 export function EditorApp() {
+  useEditorTheme();
   const loaded = useProjectStore((s) => s.project !== null);
   const view = useEditorStore((s) => s.view);
   const [error, setError] = useState<string | null>(null);
@@ -49,7 +51,7 @@ export function EditorApp() {
   useShortcuts();
 
   return (
-    <div className="editor-root" data-editor-theme="dark">
+    <div className="editor-root">
       {ALL_FONTS_HREF && <link rel="stylesheet" href={ALL_FONTS_HREF} precedence="default" />}
       <DesktopGate />
       {loaded ? (

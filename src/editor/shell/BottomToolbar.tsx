@@ -85,7 +85,11 @@ export function BottomToolbar() {
             variant="ghost"
             active={interact}
             aria-pressed={interact}
-            title={interact ? "Back to editing (select sections)" : "Interact: click menus, accordions and tabs"}
+            title={
+              interact
+                ? "Back to editing (select sections)"
+                : "Interact: click menus, accordions and tabs"
+            }
             aria-label="Interact mode"
             onClick={() => setInteract(!interact)}
           >
@@ -94,7 +98,13 @@ export function BottomToolbar() {
         </>
       )}
       <span className={styles.toolbarDivider} />
-      <Button icon variant="ghost" title="Zoom out (Ctrl -)" aria-label="Zoom out" onClick={() => activeCamera().zoomOut()}>
+      <Button
+        icon
+        variant="ghost"
+        title="Zoom out (Ctrl -)"
+        aria-label="Zoom out"
+        onClick={() => activeCamera().zoomOut()}
+      >
         <Minus size={16} />
       </Button>
       <Menu
@@ -112,7 +122,13 @@ export function BottomToolbar() {
           { label: "Fit to screen", hint: "Ctrl 0", onSelect: requestFit },
         ]}
       />
-      <Button icon variant="ghost" title="Zoom in (Ctrl +)" aria-label="Zoom in" onClick={() => activeCamera().zoomIn()}>
+      <Button
+        icon
+        variant="ghost"
+        title="Zoom in (Ctrl +)"
+        aria-label="Zoom in"
+        onClick={() => activeCamera().zoomIn()}
+      >
         <Plus size={16} />
       </Button>
       <Button

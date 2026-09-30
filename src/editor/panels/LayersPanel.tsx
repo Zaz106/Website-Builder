@@ -144,11 +144,11 @@ export function LayersPanel() {
               className={styles.itemMain}
               onClick={() => select({ kind: "section", id: section.id }, { reveal: true })}
             >
-              {section.sharedId && <Component size={12} aria-label="Shared component" />}
               <span className={styles.itemName}>
                 {section.name ?? def?.label ?? section.variant}
               </span>
               <span className={styles.itemMeta}>
+                {section.sharedId && <Component size={12} aria-label="Shared component" />}
                 {section.sharedId ? "Shared" : (def?.category ?? "Missing")}
               </span>
             </button>

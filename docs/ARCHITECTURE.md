@@ -105,7 +105,11 @@ Both routes share the origin check, rate limiter and Gemini call in `src/app/api
 
 UI-only state (active page, section/slot/item selection, viewport, zoom, Canvas/Flow view,
 Interact mode, previewed block states, open panels) lives separately in `editorStore.ts` and is
-never saved.
+never saved as part of the project.
+
+### Editor appearance preference
+
+The editor has a separate `system | light | dark` preference under `builder:editor-theme` in localStorage. A head script resolves it before paint; `src/editor/theme/useEditorTheme.ts` subscribes to system and cross-tab changes. CSS tokens on the document root reach shell and portalled controls. This preference never enters project commands, history, IndexedDB documents or export payloads. See [EDITOR_DESIGN.md](EDITOR_DESIGN.md).
 
 ## Assets
 

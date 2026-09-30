@@ -12,7 +12,7 @@
   align-items: center;
   gap: 16px;
   color: var(--editor-text-faint);
-  font-size: 12px;
+  font-size: var(--editor-detail-size);
   pointer-events: none;
 }
 
@@ -76,9 +76,9 @@
   margin: 0;
   color: var(--editor-text-faint);
   font-family: var(--editor-font-heading);
-  font-size: 11px;
+  font-size: var(--editor-detail-size);
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: normal;
   text-transform: uppercase;
 }
 
@@ -107,7 +107,7 @@
   border-bottom: 1px solid var(--editor-border);
   background: var(--editor-raised);
   color: var(--editor-text);
-  font: 500 13px / 1 var(--editor-font);
+  font: 500 var(--editor-text-size) / 1 var(--editor-font);
   text-align: left;
   cursor: pointer;
 }
@@ -130,7 +130,7 @@
 
 .cardPath {
   color: var(--editor-text-faint);
-  font-size: 11px;
+  font-size: var(--editor-detail-size);
   font-weight: 400;
 }
 
@@ -157,7 +157,7 @@
   border: 0;
   background: transparent;
   color: var(--editor-text-muted);
-  font: 400 12px / 1.3 var(--editor-font);
+  font: 400 var(--editor-text-size) / 1.3 var(--editor-font);
   text-align: left;
   cursor: pointer;
 }
@@ -188,7 +188,7 @@
   border: 0;
   background: transparent;
   color: var(--editor-text);
-  font: 400 12px / 1.3 var(--editor-font);
+  font: 400 var(--editor-text-size) / 1.3 var(--editor-font);
   text-align: left;
   cursor: pointer;
 }
@@ -212,7 +212,7 @@
   max-width: 55%;
   overflow: hidden;
   color: var(--editor-text-faint);
-  font-size: 11px;
+  font-size: var(--editor-detail-size);
   white-space: nowrap;
 }
 
@@ -226,7 +226,7 @@
   gap: 6px;
   padding: 4px 12px 4px 24px;
   color: var(--editor-text-faint);
-  font-size: 11px;
+  font-size: var(--editor-detail-size);
   line-height: 1.35;
 }
 
@@ -239,5 +239,5 @@
   margin: 0;
   padding: 6px 12px;
   color: var(--editor-text-faint);
-  font-size: 12px;
+  font-size: var(--editor-detail-size);
 }

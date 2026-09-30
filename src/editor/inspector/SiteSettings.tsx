@@ -14,10 +14,11 @@ import {
   type SlotValue,
 } from "@/core/theme";
 import { useEffect, useRef, useState } from "react";
+import { Moon, RotateCcw, Sun } from "lucide-react";
 import { useEditorStore } from "../store/editorStore";
 import { dispatch, useProject, useProjectStore } from "../store/projectStore";
 import { ColorInput } from "../ui/ColorInput";
-import { Field, Group, Segmented, Slider, Toggle } from "../ui/controls";
+import { Button, Field, Group, Segmented, Slider, Toggle } from "../ui/controls";
 import { Select, type SelectOption } from "../ui/Select";
 import styles from "./inspector.module.css";
 import { ElementFields, InheritAside } from "./StyleControls";
@@ -63,14 +64,17 @@ function RestartButton() {
   };
 
   return (
-    <button
-      type="button"
-      className={styles.reset}
+    <Button
+      size="small"
+      variant="ghost"
+      icon={!confirming}
+      aria-label={confirming ? "Confirm restart" : "Restart site"}
       title="Start the whole site over from the starter template"
       onClick={onClick}
     >
-      {confirming ? "Confirm restart" : "Restart"}
-    </button>
+      <RotateCcw size={16} aria-hidden="true" />
+      {confirming && "Confirm restart"}
+    </Button>
   );
 }
 
@@ -130,8 +134,22 @@ export function SiteSettings() {
             value={theme.mode}
             onChange={(mode) => dispatch({ type: "theme.setMode", mode })}
             options={[
-              { value: "light", label: "Light" },
-              { value: "dark", label: "Dark" },
+              {
+                value: "light",
+                label: (
+                  <>
+                    <Sun size={14} aria-hidden="true" /> Light
+                  </>
+                ),
+              },
+              {
+                value: "dark",
+                label: (
+                  <>
+                    <Moon size={14} aria-hidden="true" /> Dark
+                  </>
+                ),
+              },
             ]}
           />
           {(Object.keys(COLOR_LABELS) as (keyof PaletteColors)[]).map((key) => (
@@ -169,14 +187,6 @@ export function SiteSettings() {
               onChange={(body) => dispatch({ type: "theme.update", patch: { fonts: { body } } })}
             />
           </Field>
-          <div className={styles.toggleRow}>
-            <span>Eyebrow labels</span>
-            <Toggle
-              label="Eyebrow labels"
-              checked={theme.showBadge}
-              onChange={(showBadge) => dispatch({ type: "theme.update", patch: { showBadge } })}
-            />
-          </div>
         </Group>
 
         <Group title="Layout">
@@ -267,6 +277,16 @@ export function SiteSettings() {
             </Group>
           );
         })}
+        <Group title="Visibility">
+          <div className={styles.toggleRow}>
+            <span>Eyebrow labels</span>
+            <Toggle
+              label="Eyebrow labels"
+              checked={theme.showBadge}
+              onChange={(showBadge) => dispatch({ type: "theme.update", patch: { showBadge } })}
+            />
+          </div>
+        </Group>
       </div>
     </div>
   );
