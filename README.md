@@ -33,12 +33,12 @@ GEMINI_API_KEY=your-key
 ## Using the editor
 
 - **Left panel** — Pages, Layers (drag to reorder, hide, rename) and Add (block library).
-- **Canvas** — click a section, then one of its declared elements, to edit only that target. Scroll
+- **Canvas** — click a section or one of its declared elements directly, to edit only that target. Scroll
   to pan, Ctrl + scroll to zoom, Space + drag to pan. The bottom toolbar switches among mobile,
   tablet, laptop and desktop widths.
 - **Right panel** — focused Content and Design for the selected section or element, page settings
   for a page, or site-wide theme when nothing is selected.
-- **Header** — rename, undo/redo, AI Fill, Preview and Export.
+- **Header** — Canvas/Flow, AI, Preview and Export. Rename the project in the left panel heading.
 - Shortcuts: Ctrl+Z / Ctrl+Shift+Z undo/redo, Ctrl+D duplicate, Delete remove, Alt+↑/↓ move,
   Ctrl +/−/0 zoom, Esc deselect.
 
@@ -46,9 +46,13 @@ Projects save automatically to IndexedDB through a serial save queue.
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md) — how the pieces fit together.
-- [Blocks](docs/BLOCKS.md) — adding, porting and replacing section components.
-- [Roadmap](docs/ROADMAP.md) — what's next.
-- [Flat editor plan](docs/FLAT_EDITOR_PLAN.md) — the next staged redesign, intentionally not yet implemented.
-- [Open design decisions](docs/OPEN_DESIGN_DECISIONS.md) — responsive sizing, links and image controls to resolve deliberately.
-- `docs/legacy/` — docs and source archive of the original builder.
+Start with [the handover](docs/HANDOVER.md) when opening a new chat. The [documentation guide](docs/README.md) identifies current references and archived history.
+
+- [Architecture](docs/ARCHITECTURE.md) — document, commands, boundaries, rendering and export.
+- [Blocks](docs/BLOCKS.md) — authoring and compatibility rules.
+- [Design contract](docs/DESIGN.md) — current styling and inspector behavior.
+- [Roadmap](docs/ROADMAP.md) — next work and parked directions.
+- [Flat editor plan](docs/FLAT_EDITOR_PLAN.md) — staged redesign, not yet implemented.
+- [Open decisions](docs/OPEN_DESIGN_DECISIONS.md) — unresolved responsive/link/image sizing.
+
+Historical proposals live in `docs/archive/`; original builder materials remain in `docs/legacy/`.

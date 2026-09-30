@@ -10,6 +10,9 @@ This pass changes editor presentation and interaction composition only. It does 
 features, alter project schema, restyle exported sites, replace the renderer or remove legacy
 runtime compatibility. Site themes and `--editor-*` variables remain separate systems.
 
+The full redesign has not started. Recent chrome corrections are its baseline. Owner decisions in
+HANDOVER.md supersede earlier proposals.
+
 ## Product principles
 
 - Use flat neutral surfaces, one selection accent, thin separators and restrained radius/shadow.
@@ -26,15 +29,14 @@ runtime compatibility. Site themes and `--editor-*` variables remain separate sy
 
 ### Top bar
 
-Keep the project name and save state together. Group undo/redo nearby; place preview and export at
-the opposite end as primary workflow actions. Remove ornamental containers and show state with text
+Keep the compact OpenAI mark and blue Beta pill at the left, Canvas/Flow centred, and AI, preview
+and export at the right. Project name and save state belong in the left panel heading. Remove ornamental containers and show state with text
 plus icons where an icon alone could be ambiguous.
 
 ### Left panel
 
 Use one flat navigation level for Pages, Structure and Add. Rows share a common height, indentation,
-selection treatment and overflow menu. Template creation remains in Pages but becomes a secondary
-entry point rather than competing with the page list. Search/filter belongs in Add only when the
+selection treatment and overflow menu. Prebuilt page/template creation buttons were removed at the owner's request; do not reintroduce them in this pass. Search/filter belongs in Add only when the
 catalog warrants it; this redesign does not add search.
 
 ### Canvas

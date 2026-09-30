@@ -1,12 +1,10 @@
 # Architecture
 
-Luxe is a desktop-only visual website builder. Users compose pages from pre-built **blocks**, edit
+Website Builder is a desktop-only visual website builder. Users compose pages from pre-built **blocks**, edit
 their content and design through a generated inspector, preview the result, and export a real
 Next.js or React + Vite project.
 
-For the current source-based gap assessment and next priorities, see
-[PROJECT_REVIEW.md](PROJECT_REVIEW.md). Current styling is schema v4's element-role system;
-the older token/surface design remains historical context in DESIGN.md.
+Start with [HANDOVER.md](HANDOVER.md) for status and priorities. Current styling is schema v4's element-role system, documented in [DESIGN.md](DESIGN.md).
 
 The core rule: **the project document is the product.** The editor, preview, AI and exporter all
 read and write one framework-neutral JSON document through a small set of validated commands.
@@ -116,12 +114,13 @@ Uploaded images live in `project.assets` (`id`, `name`, `type`, `src` as a data 
 projects and AI/imported commands are untrusted:
 
 1. **Upload** (`src/editor/assets/importImage.ts`): the pipeline runs these checks in order.
-   - Type allowlist (PNG, JPEG, WebP, GIF), a 10 MB limit, and magic bytes that must match the
+   - Type allowlist (PNG, JPEG, WebP, GIF, SVG), a 10 MB limit, and magic bytes that must match the
      declared type.
    - Header dimensions within limits.
    - The browser decodes the image and redraws it on a canvas, then re-encodes it as WebP
-     (JPEG fallback) at ≤ 2000 px. Only the re-encoded pixels are kept. SVG, metadata and
-     any appended payloads are dropped.
+     (JPEG fallback) at ≤ 2000 px. Only re-encoded raster pixels are kept; metadata and appended payloads are dropped.
+   - SVG follows a separate sanitisation path: reject executable/embedded content, strip event/style
+     attributes and external references, check dimensions, and validate the stored payload.
    - A total storage budget (25 MB, kept in line with the `/api/export` body limit).
 2. **Commands**: `asset.add` validates with `isValidAsset` (`src/core/project/assets.ts`), which
    checks the data URL format, the magic bytes, the size and the dimensions. `asset.remove` is
