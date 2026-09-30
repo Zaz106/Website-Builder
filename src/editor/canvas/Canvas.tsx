@@ -265,7 +265,7 @@ export function Canvas() {
           if (hoverRef.current) hoverRef.current.hidden = true;
         }
       }),
-    [],
+    [hitTest],
   );
 
   const visible = page.sections.filter((s) => !s.hidden);
