@@ -4,7 +4,7 @@ import type { Asset, ProjectDocument } from "./types";
 /**
  * Uploaded images. Files are never stored as given: the editor decodes them and re-encodes the
  * pixels (dropping metadata and anything smuggled inside), and every layer below re-checks the
- * result. Only raster formats a browser can't execute are accepted; SVG is refused outright.
+ * result. Raster formats are re-encoded; SVG is accepted only after strict sanitisation.
  */
 
 /** Formats accepted from the user's computer, by MIME type. */
@@ -13,6 +13,7 @@ export const UPLOAD_IMAGE_TYPES = {
   "image/jpeg": "jpg",
   "image/webp": "webp",
   "image/gif": "gif",
+  "image/svg+xml": "svg",
 } as const;
 
 export type UploadImageType = keyof typeof UPLOAD_IMAGE_TYPES;
@@ -22,6 +23,7 @@ export const STORED_IMAGE_TYPES = {
   "image/webp": "webp",
   "image/jpeg": "jpg",
   "image/png": "png",
+  "image/svg+xml": "svg",
 } as const;
 
 export type StoredImageType = keyof typeof STORED_IMAGE_TYPES;
@@ -43,13 +45,19 @@ export function sniffImageType(bytes: Uint8Array): UploadImageType | null {
   if (startsWith(bytes, [0xff, 0xd8, 0xff])) return "image/jpeg";
   if (startsWith(bytes, ascii("GIF87a")) || startsWith(bytes, ascii("GIF89a"))) return "image/gif";
   if (startsWith(bytes, ascii("RIFF")) && startsWith(bytes, ascii("WEBP"), 8)) return "image/webp";
+  const text = new TextDecoder()
+    .decode(bytes.slice(0, 1024))
+    .replace(/^\uFEFF/, "")
+    .trimStart();
+  if (/^(?:<\?xml[^>]*>\s*)?<svg(?:\s|>)/i.test(text)) return "image/svg+xml";
   return null;
 }
 
 const u16be = (b: Uint8Array, i: number) => (b[i] << 8) | b[i + 1];
 const u16le = (b: Uint8Array, i: number) => b[i] | (b[i + 1] << 8);
 const u24le = (b: Uint8Array, i: number) => b[i] | (b[i + 1] << 8) | (b[i + 2] << 16);
-const u32be = (b: Uint8Array, i: number) => ((b[i] << 24) >>> 0) + ((b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]);
+const u32be = (b: Uint8Array, i: number) =>
+  ((b[i] << 24) >>> 0) + ((b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]);
 
 /**
  * Pixel dimensions read from the header, without decoding. Lets the editor refuse
@@ -60,6 +68,8 @@ export function readImageSize(
   type: UploadImageType,
 ): { width: number; height: number } | null {
   switch (type) {
+    case "image/svg+xml":
+      return null;
     case "image/png":
       if (bytes.length < 24 || !startsWith(bytes, ascii("IHDR"), 12)) return null;
       return { width: u32be(bytes, 16), height: u32be(bytes, 20) };
@@ -98,7 +108,19 @@ export function readImageSize(
   }
 }
 
-const DATA_URL = /^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/]+={0,2})$/;
+const DATA_URL = /^data:(image\/(?:webp|jpeg|png|svg\+xml));base64,([A-Za-z0-9+/]+={0,2})$/;
+
+function isSafeSvg(base64: string): boolean {
+  try {
+    const text = new TextDecoder().decode(Uint8Array.from(atob(base64), (c) => c.charCodeAt(0)));
+    if (!/^(?:\s*<\?xml[^>]*>\s*)?<svg(?:\s|>)/i.test(text)) return false;
+    return !/(?:<\s*(?:script|foreignObject|iframe|object|embed|style|link)\b|\son[a-z]+\s*=|javascript:|url\s*\(|(?:href|xlink:href|src)\s*=\s*["'](?!#))/i.test(
+      text,
+    );
+  } catch {
+    return false;
+  }
+}
 
 function decodeBase64Prefix(base64: string, bytes: number): Uint8Array {
   const chunk = base64.slice(0, Math.ceil(bytes / 3) * 4);
@@ -107,13 +129,17 @@ function decodeBase64Prefix(base64: string, bytes: number): Uint8Array {
 }
 
 /** The MIME type and payload of a stored asset's data URL, if it's one we'd accept. */
-export function parseAssetDataUrl(src: string): { mimeType: StoredImageType; base64: string } | null {
+export function parseAssetDataUrl(
+  src: string,
+): { mimeType: StoredImageType; base64: string } | null {
   if (src.length > MAX_ASSET_DATA_URL) return null;
   const match = DATA_URL.exec(src);
   if (!match || match[2].length % 4 !== 0) return null;
   const mimeType = match[1] as StoredImageType;
   try {
-    if (sniffImageType(decodeBase64Prefix(match[2], 16)) !== mimeType) return null;
+    if (mimeType === "image/svg+xml") {
+      if (!isSafeSvg(match[2])) return null;
+    } else if (sniffImageType(decodeBase64Prefix(match[2], 16)) !== mimeType) return null;
   } catch {
     return null;
   }

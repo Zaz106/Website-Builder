@@ -48,9 +48,9 @@ describe("image sniffing", () => {
     });
   });
 
-  it("rejects SVG, HTML and other non-raster content", () => {
+  it("identifies SVG while rejecting HTML and other content", () => {
     const text = (s: string) => new TextEncoder().encode(s);
-    expect(sniffImageType(text('<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>'))).toBe(null);
+    expect(sniffImageType(text('<svg xmlns="http://www.w3.org/2000/svg"/>'))).toBe("image/svg+xml");
     expect(sniffImageType(text("<html><script>alert(1)</script>"))).toBe(null);
     expect(sniffImageType(new Uint8Array([0x25, 0x50, 0x44, 0x46]))).toBe(null);
   });
@@ -61,9 +61,34 @@ describe("asset validation", () => {
     expect(isValidAsset(asset())).toBe(true);
   });
 
+  it("accepts sanitised SVG and rejects executable SVG", () => {
+    const data = (svg: string) => `data:image/svg+xml;base64,${btoa(svg)}`;
+    expect(
+      isValidAsset(
+        asset({
+          filename: "logo.svg",
+          mimeType: "image/svg+xml",
+          src: data('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0h1v1z"/></svg>'),
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      isValidAsset(
+        asset({
+          filename: "logo.svg",
+          mimeType: "image/svg+xml",
+          src: data('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'),
+        }),
+      ),
+    ).toBe(false);
+  });
+
   it.each([
     ["an SVG data URL", { src: "data:image/svg+xml;base64,PHN2Zy8+", mimeType: "image/svg+xml" }],
-    ["a MIME type that doesn't match the bytes", { src: `data:image/webp;base64,${PNG_1PX}`, mimeType: "image/webp" }],
+    [
+      "a MIME type that doesn't match the bytes",
+      { src: `data:image/webp;base64,${PNG_1PX}`, mimeType: "image/webp" },
+    ],
     ["a remote URL", { src: "https://example.com/a.png" }],
     ["a script URL", { src: "javascript:alert(1)" }],
     ["a path in the filename", { filename: "../../etc/passwd.png" }],

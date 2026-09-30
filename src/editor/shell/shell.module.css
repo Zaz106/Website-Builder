@@ -5,6 +5,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  min-height: 64px;
   padding: 0 12px 0 16px;
   background: var(--editor-panel);
   border-bottom: 1px solid var(--editor-border);
@@ -40,17 +41,9 @@
 
 .brandMark {
   display: grid;
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  background: var(--editor-text);
-  color: var(--editor-panel);
+  width: auto;
+  height: 56px;
   place-items: center;
-}
-
-.brandMark img {
-  width: 17px;
-  height: 17px;
 }
 
 .betaBadge {

@@ -259,6 +259,7 @@ export function SiteSettings() {
                 role={role}
                 stored={stored}
                 palette={palette}
+                fonts={theme.fonts}
                 omit={SITE_OMIT}
                 onSet={(key, value) => setStyle(role, key, value)}
                 onReset={(key) => setStyle(role, key, null)}

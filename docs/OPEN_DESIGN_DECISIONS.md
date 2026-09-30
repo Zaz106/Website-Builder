@@ -34,9 +34,3 @@ Aspect ratio and focal point are useful. A generic width slider can fight the se
 grid allocation and responsive stacking. Prototype named sizes (`content`, `wide`, `full`) or a
 bounded max-width control on image slots, then validate it across split and full-bleed layouts.
 Do not add absolute width and height controls that distort images or overflow mobile canvases.
-
-## Image overlay
-
-Per-image filters have been removed from normal controls. A tint overlay may be useful, using the
-same direct colour picker and 1% opacity control as background images. It needs a wrapper-safe
-renderer contract and contrast/stacking tests before it becomes a general image-slot capability.

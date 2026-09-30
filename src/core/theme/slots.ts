@@ -60,7 +60,7 @@ export type SlotDef = {
 
 type Declarations = Record<string, string>;
 /** `self` targets the element, `img` an image directly inside it */
-type ElementCss = { self?: Declarations; img?: Declarations };
+type ElementCss = { self?: Declarations; img?: Declarations; after?: Declarations };
 
 type PropDef = {
   label: string;
@@ -356,6 +356,27 @@ export const ELEMENT_PROPS = {
     control: { kind: "number", min: 10, max: 100, step: 5, unit: "%" },
     css: (v) => ({ self: { opacity: String(Number(v) / 100) } }),
   },
+  tint: {
+    label: "Tint",
+    control: { kind: "number", min: 0, max: 90, step: 1, unit: "%" },
+    css: (v) => ({
+      self: { position: "relative", isolation: "isolate", overflow: "hidden" },
+      after: {
+        content: '""',
+        position: "absolute",
+        inset: "0",
+        background: "#000000",
+        "pointer-events": "none",
+        opacity: String(Number(v) / 100),
+        "z-index": "1",
+      },
+    }),
+  },
+  tintColor: {
+    label: "Tint colour",
+    control: { kind: "color", options: FILL_COLORS },
+    css: (v) => ({ after: { background: colorValue(v) } }),
+  },
 } satisfies Record<string, PropDef>;
 
 export type ElementProp = keyof typeof ELEMENT_PROPS;
@@ -510,7 +531,7 @@ export const ELEMENT_ROLES: Record<ElementRole, RoleDef> = {
   image: {
     label: "Image",
     plural: "Images",
-    props: ["radius", "shadow", "aspect", "fit", "focal", "opacity"],
+    props: ["radius", "shadow", "aspect", "fit", "focal", "opacity", "tint", "tintColor"],
     fallback: {
       radius: 12,
       shadow: 0,
@@ -518,6 +539,8 @@ export const ELEMENT_ROLES: Record<ElementRole, RoleDef> = {
       fit: "cover",
       focal: [50, 50],
       opacity: 100,
+      tint: 0,
+      tintColor: "#000000",
     },
   },
 };
@@ -714,17 +737,19 @@ export function elementDeclarations(
 ): ElementCss {
   const self: Declarations = {};
   const img: Declarations = {};
+  const after: Declarations = {};
   for (const [key, value] of Object.entries(style)) {
     if (!isElementProp(key)) continue;
     const prop: PropDef = ELEMENT_PROPS[key];
     const css = prop.css?.(value, role);
     Object.assign(self, css?.self);
     Object.assign(img, css?.img);
+    Object.assign(after, css?.after);
   }
   if (role === "button") Object.assign(self, buttonDeclarations(style, def));
   if (role === "card") Object.assign(self, cardDeclarations(style));
   if (role === "pill") Object.assign(self, pillDeclarations(style));
-  return { self, img };
+  return { self, img, after };
 }
 
 const SLOT_NAME = /^[A-Za-z][A-Za-z0-9_-]{0,40}$/;
@@ -763,8 +788,12 @@ export function elementStylesCss(
     };
     if (!Object.keys(style).length) continue;
     const selector = `[data-section-id="${sectionId}"] [data-slot="${name}"]`;
-    const { self, img } = elementDeclarations(def.role, style, def);
-    rules.push(cssRule(selector, self ?? {}), cssRule(`${selector} > img`, img ?? {}));
+    const { self, img, after } = elementDeclarations(def.role, style, def);
+    rules.push(
+      cssRule(selector, self ?? {}),
+      cssRule(`${selector} > img`, img ?? {}),
+      cssRule(`${selector}::after`, after ?? {}),
+    );
   }
   return rules.filter(Boolean).join("\n");
 }

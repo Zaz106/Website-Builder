@@ -34,7 +34,7 @@ export class UploadError extends Error {}
  */
 export async function importImage(file: File, project: ProjectDocument): Promise<Asset> {
   if (!(file.type in UPLOAD_IMAGE_TYPES))
-    throw new UploadError("Only PNG, JPEG, WebP or GIF images can be uploaded.");
+    throw new UploadError("Only PNG, JPEG, WebP, GIF or SVG images can be uploaded.");
   if (file.size === 0) throw new UploadError("That file is empty.");
   if (file.size > MAX_FILE_BYTES) throw new UploadError("Images must be 10 MB or smaller.");
 
@@ -42,6 +42,8 @@ export async function importImage(file: File, project: ProjectDocument): Promise
   const type = sniffImageType(bytes);
   if (!type) throw new UploadError("That file isn't a valid image.");
   if (type !== file.type) throw new UploadError("That file's contents don't match its type.");
+
+  if (type === "image/svg+xml") return importSvg(bytes, file, project);
 
   const size = readImageSize(bytes, type);
   if (!size || size.width < 1 || size.height < 1)
@@ -77,6 +79,52 @@ export async function importImage(file: File, project: ProjectDocument): Promise
   }
 }
 
+async function importSvg(bytes: Uint8Array, file: File, project: ProjectDocument): Promise<Asset> {
+  const document = new DOMParser().parseFromString(
+    new TextDecoder().decode(bytes),
+    "image/svg+xml",
+  );
+  const root = document.documentElement;
+  if (root.localName !== "svg" || document.querySelector("parsererror"))
+    throw new UploadError("That SVG couldn't be read.");
+  if (document.querySelector("script, foreignObject, iframe, object, embed, style, link"))
+    throw new UploadError("That SVG contains unsupported content.");
+  for (const element of [root, ...Array.from(root.querySelectorAll("*"))]) {
+    for (const attribute of Array.from(element.attributes)) {
+      const name = attribute.name.toLowerCase();
+      const value = attribute.value.trim();
+      if (name.startsWith("on") || name === "style" || /(?:javascript:|url\s*\()/i.test(value))
+        element.removeAttribute(attribute.name);
+      if ((name === "href" || name === "xlink:href" || name === "src") && !value.startsWith("#"))
+        element.removeAttribute(attribute.name);
+    }
+  }
+  const viewBox = root.getAttribute("viewBox")?.trim().split(/[ ,]+/).map(Number);
+  const numeric = (name: string) => Number.parseFloat(root.getAttribute(name) ?? "");
+  const width = Math.round(numeric("width") || (viewBox?.length === 4 ? viewBox[2] : 512));
+  const height = Math.round(numeric("height") || (viewBox?.length === 4 ? viewBox[3] : 512));
+  if (width < 1 || height < 1 || width > 4096 || height > 4096)
+    throw new UploadError("That SVG's dimensions are too large.");
+  const blob = new Blob([new XMLSerializer().serializeToString(root)], { type: "image/svg+xml" });
+  const src = await toDataUrl(blob);
+  const asset: Asset = {
+    id: createId("img"),
+    type: "image",
+    filename: sanitizeFilename(file.name, "svg"),
+    mimeType: "image/svg+xml",
+    width,
+    height,
+    alt: "",
+    src,
+  };
+  if (!isValidAsset(asset)) throw new UploadError("That SVG couldn't be processed.");
+  if (assetStorageSize(project) + src.length > ASSET_BUDGET)
+    throw new UploadError(
+      "Image storage is full. Delete unused images in the Library tab or use an image URL instead.",
+    );
+  return asset;
+}
+
 async function decode(bytes: Uint8Array, type: UploadImageType): Promise<ImageBitmap> {
   try {
     return await createImageBitmap(new Blob([bytes as BlobPart], { type }));
@@ -97,7 +145,8 @@ async function reencode(bitmap: ImageBitmap): Promise<Encoded> {
     const height = Math.max(1, Math.round(bitmap.height * scale));
 
     let blob = await draw(bitmap, width, height, "image/webp", quality);
-    if (blob?.type !== "image/webp") blob = await draw(bitmap, width, height, "image/jpeg", quality);
+    if (blob?.type !== "image/webp")
+      blob = await draw(bitmap, width, height, "image/jpeg", quality);
     if (!blob || !(blob.type in STORED_IMAGE_TYPES))
       throw new UploadError("Your browser couldn't process that image.");
 

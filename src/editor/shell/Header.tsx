@@ -1,6 +1,7 @@
 "use client";
 
 import { pagePath } from "@/core/project";
+import { OpenAI } from "@lobehub/icons";
 import { Check, CloudOff, Download, Eye, Loader2, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { downloadExport, type ExportTarget } from "../export/downloadExport";
@@ -41,7 +42,7 @@ export function Header() {
     <header className={styles.header}>
       <div className={styles.headerLeft}>
         <span className={styles.brandMark} aria-label="ChatGPT">
-          <img src="/openai.svg" alt="" aria-hidden="true" />
+          <OpenAI.Combine size={56} aria-hidden="true" />
         </span>
         <span className={styles.betaBadge}>Beta</span>
       </div>

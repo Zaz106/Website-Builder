@@ -130,6 +130,7 @@ export function SectionInspector({ section, content, shared, slot, definition }:
                 style={content.overrides?.slots?.[slot!] ?? {}}
                 site={siteStyleFor(element, project.theme.styles)}
                 palette={project.theme.palettes[project.theme.mode]}
+                fonts={project.theme.fonts}
                 onChange={(style, coalesceKey) =>
                   dispatch(
                     {
@@ -353,6 +354,7 @@ function DesignTab({
           style={overrides.slots?.[slot] ?? {}}
           site={siteStyleFor(declared[slot], theme.styles)}
           palette={theme.palettes[theme.mode]}
+          fonts={theme.fonts}
           onChange={(style, coalesceKey) => setElement(slot, style, coalesceKey)}
         />
       )}
@@ -515,6 +517,7 @@ function ElementPanel({
   style,
   site,
   palette,
+  fonts,
   onChange,
 }: {
   sectionId: string;
@@ -523,6 +526,7 @@ function ElementPanel({
   style: ElementStyle;
   site: ElementStyle | undefined;
   palette: SiteTheme["palettes"][SiteTheme["mode"]];
+  fonts: SiteTheme["fonts"];
   onChange: (style: ElementStyle, coalesceKey?: string) => void;
 }) {
   return (
@@ -533,6 +537,7 @@ function ElementPanel({
         stored={style}
         inherited={site}
         palette={palette}
+        fonts={fonts}
         onSet={(key, value) =>
           onChange({ ...style, [key]: value }, `${sectionId}:slot:${name}:${key}`)
         }

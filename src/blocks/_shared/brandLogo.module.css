@@ -1,8 +1,7 @@
 .image {
   display: block;
-  width: auto;
-  max-width: min(180px, 100%);
+  width: 3em;
+  max-width: 100%;
   height: auto;
-  max-height: 52px;
   object-fit: contain;
 }

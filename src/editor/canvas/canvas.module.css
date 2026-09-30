@@ -152,7 +152,8 @@
 
 .outline {
   position: absolute;
-  border: 1.5px solid var(--editor-select);
+  border: 0;
+  pointer-events: none;
 }
 
 .selected {
@@ -163,6 +164,8 @@
 .slotOutline {
   z-index: 1;
   border-style: dashed;
+  border-width: 1.5px;
+  border-color: var(--editor-select);
   border-radius: 2px;
   box-shadow: 0 0 0 9999px rgba(0, 153, 255, 0.04) inset;
 }

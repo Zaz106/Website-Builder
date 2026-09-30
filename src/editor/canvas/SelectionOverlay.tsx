@@ -18,6 +18,7 @@ type Props = {
   slotRects: SlotRect[];
   page: PageDocument;
   frameWidth: number;
+  pageColor: string;
 };
 
 const EDGE = 8;
@@ -30,7 +31,7 @@ const TOOLBAR_PADDING = 4;
  * size at every zoom level. Labels sit outside the page on the left and tools on the right; both
  * stick to the visible part of a tall section and clamp to the screen edge when zoomed in.
  */
-export function SelectionOverlay({ rects, slotRects, page, frameWidth }: Props) {
+export function SelectionOverlay({ rects, slotRects, page, frameWidth, pageColor }: Props) {
   const { x, y, zoom } = useEditorStore((s) => s.camera);
   const selection = useEditorStore((s) => s.selection);
   const hovered = useEditorStore((s) => s.hoveredSectionId);
@@ -71,7 +72,11 @@ export function SelectionOverlay({ rects, slotRects, page, frameWidth }: Props) 
   // While a section is being dragged the page itself shows what's happening.
   const hoverRect =
     hovered && hovered !== selectedId && !dragging ? rects.find((r) => r.id === hovered) : null;
-  const selectedRect = selectedId && !dragging ? rects.find((r) => r.id === selectedId) : null;
+  const editingElement = selection?.kind === "section" && !!selection.slot;
+  const selectedRect =
+    selectedId && !dragging && !editingElement && !hoverRect
+      ? rects.find((r) => r.id === selectedId)
+      : null;
   const selected = selectedId ? page.sections.find((s) => s.id === selectedId) : null;
 
   const label = (rect: SectionRect, kind: "hover" | "selected") => {
@@ -113,8 +118,9 @@ export function SelectionOverlay({ rects, slotRects, page, frameWidth }: Props) 
             style={{
               left: left - 3,
               width: width + 6,
-              top: project(hoverRect).top - 3,
-              height: project(hoverRect).height + 6,
+              top: project(hoverRect).top,
+              height: project(hoverRect).height,
+              boxShadow: `0 0 0 3px ${pageColor}, 0 0 0 5px var(--editor-select)`,
             }}
           />
         </>
@@ -129,6 +135,7 @@ export function SelectionOverlay({ rects, slotRects, page, frameWidth }: Props) 
               width: width + 6,
               top: project(selectedRect).top - 3,
               height: project(selectedRect).height + 6,
+              boxShadow: `0 0 0 3px ${pageColor}, 0 0 0 5px var(--editor-select)`,
             }}
           />
           {label(selectedRect, "selected")}
@@ -163,6 +170,20 @@ export function SelectionOverlay({ rects, slotRects, page, frameWidth }: Props) 
           )}
         </>
       )}
+
+      {editingElement &&
+        slotRects.map((r, i) => (
+          <div
+            key={i}
+            className={`${styles.outline} ${styles.slotOutline}`}
+            style={{
+              left: x + r.left * zoom - 3,
+              top: y + r.top * zoom - 3,
+              width: r.width * zoom + 6,
+              height: r.height * zoom + 6,
+            }}
+          />
+        ))}
     </div>
   );
 }

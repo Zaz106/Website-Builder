@@ -8,6 +8,7 @@ import {
   type ElementRole,
   type PaletteColors,
   type ElementStyle,
+  type FontPair,
   type SlotControl,
   type SlotDef,
   type SlotValue,
@@ -15,6 +16,7 @@ import {
 import { ColorInput } from "../ui/ColorInput";
 import { Field, Segmented, Slider } from "../ui/controls";
 import { Select } from "../ui/Select";
+import { Link2, Unlink2 } from "lucide-react";
 import { FocalPoint } from "./FocalPoint";
 import styles from "./inspector.module.css";
 
@@ -51,6 +53,7 @@ export function ControlInput({
   onChange,
   palette,
   property,
+  fonts,
 }: {
   control: SlotControl;
   value: SlotValue;
@@ -58,24 +61,31 @@ export function ControlInput({
   onChange: (value: SlotValue) => void;
   palette?: PaletteColors;
   property?: ElementProp;
+  fonts?: FontPair;
 }) {
   switch (control.kind) {
     case "enum":
-      return control.options.length <= SEGMENT_LIMIT &&
-        control.options.every((o) => o.label.length <= 8) ? (
-        <Segmented
-          label={label}
-          value={String(value)}
-          options={control.options}
-          onChange={onChange}
-        />
+      const options =
+        property === "font" && fonts
+          ? control.options
+              .map((option) =>
+                option.value === "heading"
+                  ? { ...option, label: fonts.heading }
+                  : option.value === "body"
+                    ? { ...option, label: fonts.body }
+                    : option,
+              )
+              .filter(
+                (option) =>
+                  option.value === "heading" ||
+                  option.value === "body" ||
+                  (option.label !== fonts.heading && option.label !== fonts.body),
+              )
+          : control.options;
+      return options.length <= SEGMENT_LIMIT && options.every((o) => o.label.length <= 8) ? (
+        <Segmented label={label} value={String(value)} options={options} onChange={onChange} />
       ) : (
-        <Select
-          aria-label={label}
-          value={String(value)}
-          options={control.options}
-          onChange={onChange}
-        />
+        <Select aria-label={label} value={String(value)} options={options} onChange={onChange} />
       );
     case "number":
       return (
@@ -152,10 +162,13 @@ export function ControlInput({
           )}
           <button
             type="button"
-            className={styles.reset}
+            className={styles.cornerMode}
+            aria-label={corners ? "Link corner radii" : "Edit corner radii separately"}
+            title={corners ? "Use one value for all corners" : "Edit each corner"}
             onClick={() => onChange(corners ? corners[0] : [single, single, single, single])}
           >
-            {corners ? "Same for all corners" : "Set each corner"}
+            {corners ? <Unlink2 size={14} /> : <Link2 size={14} />}
+            <span>{corners ? "Independent" : "Linked"}</span>
           </button>
         </div>
       );
@@ -179,6 +192,7 @@ export function ElementFields({
   inheritedLabel = "Site",
   omit,
   palette,
+  fonts,
   onSet,
   onReset,
 }: {
@@ -189,6 +203,7 @@ export function ElementFields({
   inheritedLabel?: string;
   omit?: readonly ElementProp[];
   palette?: PaletteColors;
+  fonts?: FontPair;
   onSet: (key: ElementProp, value: SlotValue) => void;
   onReset: (key: ElementProp) => void;
 }) {
@@ -217,6 +232,7 @@ export function ElementFields({
               label={label}
               palette={palette}
               property={key}
+              fonts={fonts}
               onChange={(v) => onSet(key, v)}
             />
           </Field>

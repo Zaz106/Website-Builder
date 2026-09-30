@@ -97,7 +97,7 @@ The next implementation is the editor-only visual and interaction redesign in
 does not change rendered websites, project data or block capabilities. Do not fold new features
 into that pass.
 
-Responsive sizing, link editing, image sizing and image overlays are tracked in
+Responsive sizing, link editing and image sizing are tracked in
 [OPEN_DESIGN_DECISIONS.md](OPEN_DESIGN_DECISIONS.md).
 
 Interaction bindings, editable Flow wiring, more gradients and custom rich-text colours remain

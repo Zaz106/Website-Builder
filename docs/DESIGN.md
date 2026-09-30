@@ -529,7 +529,7 @@ continuous, never arbitrary CSS.
 | Layout, alignment, image fit | enum                              |
 | Button variant               | enum (filled/outlined/ghost/link) |
 | Columns                      | bounded integer                   |
-| Opacity, overlay strength    | bounded number                    |
+| Opacity, overlay strength    | bounded number in 1% increments   |
 | Logo width                   | bounded number                    |
 | Custom radius                | bounded number                    |
 | Per-corner radius            | four bounded numbers              |
