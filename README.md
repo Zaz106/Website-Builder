@@ -1,4 +1,4 @@
-# Luxe Web Builder
+# Website Builder
 
 A desktop visual website builder. Compose pages from pre-built blocks, edit content and design in
 the inspector, preview, and export a real **Next.js** or **React + Vite** project.
