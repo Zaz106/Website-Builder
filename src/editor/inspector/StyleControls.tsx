@@ -17,6 +17,7 @@ import { ColorInput } from "../ui/ColorInput";
 import { Field, Segmented, Slider } from "../ui/controls";
 import { Select } from "../ui/Select";
 import { Link2, Unlink2 } from "lucide-react";
+import { useState } from "react";
 import { FocalPoint } from "./FocalPoint";
 import styles from "./inspector.module.css";
 
@@ -63,6 +64,11 @@ export function ControlInput({
   property?: ElementProp;
   fonts?: FontPair;
 }) {
+  const unequalCorners =
+    Array.isArray(value) && value.length === 4 && value.some((corner) => corner !== value[0]);
+  const [cornersIndependent, setCornersIndependent] = useState(unequalCorners);
+  const showIndependentCorners = cornersIndependent || unequalCorners;
+
   switch (control.kind) {
     case "enum":
       const options =
@@ -130,7 +136,11 @@ export function ControlInput({
       );
     }
     case "corners": {
-      const corners = Array.isArray(value) ? value : null;
+      const corners = showIndependentCorners
+        ? Array.isArray(value)
+          ? value
+          : [Number(value), Number(value), Number(value), Number(value)]
+        : null;
       const single = corners ? corners[0] : Number(value);
       return (
         <div className={styles.stack}>
@@ -165,7 +175,10 @@ export function ControlInput({
             className={styles.cornerMode}
             aria-label={corners ? "Link corner radii" : "Edit corner radii separately"}
             title={corners ? "Use one value for all corners" : "Edit each corner"}
-            onClick={() => onChange(corners ? corners[0] : [single, single, single, single])}
+            onClick={() => {
+              setCornersIndependent(!corners);
+              onChange(corners ? corners[0] : [single, single, single, single]);
+            }}
           >
             {corners ? <Unlink2 size={14} /> : <Link2 size={14} />}
             <span>{corners ? "Independent" : "Linked"}</span>

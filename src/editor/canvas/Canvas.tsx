@@ -308,13 +308,7 @@ export function Canvas() {
           )}
         </div>
       </World>
-      <SelectionOverlay
-        rects={rects}
-        slotRects={slotRects}
-        page={page}
-        frameWidth={width}
-        pageColor={project.theme.palettes[project.theme.mode].background}
-      />
+      <SelectionOverlay rects={rects} slotRects={slotRects} page={page} frameWidth={width} />
       <div ref={hoverRef} hidden className={styles.elementHover} aria-hidden="true" />
     </div>
   );

@@ -18,7 +18,6 @@ type Props = {
   slotRects: SlotRect[];
   page: PageDocument;
   frameWidth: number;
-  pageColor: string;
 };
 
 const EDGE = 8;
@@ -31,7 +30,7 @@ const TOOLBAR_PADDING = 4;
  * size at every zoom level. Labels sit outside the page on the left and tools on the right; both
  * stick to the visible part of a tall section and clamp to the screen edge when zoomed in.
  */
-export function SelectionOverlay({ rects, slotRects, page, frameWidth, pageColor }: Props) {
+export function SelectionOverlay({ rects, slotRects, page, frameWidth }: Props) {
   const { x, y, zoom } = useEditorStore((s) => s.camera);
   const selection = useEditorStore((s) => s.selection);
   const hovered = useEditorStore((s) => s.hoveredSectionId);
@@ -114,13 +113,12 @@ export function SelectionOverlay({ rects, slotRects, page, frameWidth, pageColor
       {hoverRect && (
         <>
           <div
-            className={styles.outline}
+            className={`${styles.outline} ${styles.sectionOutline}`}
             style={{
-              left: left - 3,
-              width: width + 6,
-              top: project(hoverRect).top,
-              height: project(hoverRect).height,
-              boxShadow: `0 0 0 3px ${pageColor}, 0 0 0 5px var(--editor-select)`,
+              left: left - 2,
+              width: width + 4,
+              top: project(hoverRect).top - 2,
+              height: project(hoverRect).height + 4,
             }}
           />
         </>
@@ -129,13 +127,12 @@ export function SelectionOverlay({ rects, slotRects, page, frameWidth, pageColor
       {selectedRect && selected && (
         <>
           <div
-            className={`${styles.outline} ${styles.selected}`}
+            className={`${styles.outline} ${styles.sectionOutline} ${styles.selected}`}
             style={{
-              left: left - 3,
-              width: width + 6,
-              top: project(selectedRect).top - 3,
-              height: project(selectedRect).height + 6,
-              boxShadow: `0 0 0 3px ${pageColor}, 0 0 0 5px var(--editor-select)`,
+              left: left - 2,
+              width: width + 4,
+              top: project(selectedRect).top - 2,
+              height: project(selectedRect).height + 4,
             }}
           />
           {label(selectedRect, "selected")}

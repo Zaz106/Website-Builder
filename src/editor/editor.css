@@ -30,7 +30,7 @@
   /* Popovers (dropdowns, pickers, menus) */
   --editor-radius-lg: 6px;
   /* Floating surfaces: bottom toolbar, inspector, flyout */
-  --editor-radius-panel: 10px;  
+  --editor-radius-panel: 10px;
   --editor-gap: 8px;
   /* One easing curve for the whole UI: quick to respond, soft to settle. */
   --editor-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -43,7 +43,7 @@
   position: fixed;
   inset: 0;
   display: grid;
-  grid-template-rows: 56px minmax(0, 1fr);
+  grid-template-rows: 52px minmax(0, 1fr);
   background: var(--editor-bg);
   color: var(--editor-text);
   font: 400 13px / 1.4 var(--editor-font);
@@ -110,10 +110,12 @@
  * "move" arrows instead, so the keywords are only the fallback.
  */
 :root {
-  --cursor-grab: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' shape-rendering='crispEdges'><path fill='white' d='M7 1h2v1h-2zM3 2h2v1h-2zM7 2h2v1h-2zM10 2h2v1h-2zM3 3h2v1h-2zM7 3h2v1h-2zM10 3h2v1h-2zM4 4h2v1h-2zM7 4h2v1h-2zM10 4h2v1h-2zM14 4h1v1h-1zM4 5h2v1h-2zM7 5h2v1h-2zM10 5h2v1h-2zM13 5h2v1h-2zM5 6h7v1h-7zM13 6h2v1h-2zM1 7h2v1h-2zM5 7h10v1h-10zM1 8h3v1h-3zM5 8h9v1h-9zM2 9h12v1h-12zM3 10h11v1h-11zM3 11h10v1h-10zM4 12h9v1h-9zM5 13h7v1h-7zM6 14h6v1h-6z'/><path fill='black' d='M7 0h2v1h-2zM3 1h2v1h-2zM6 1h1v1h-1zM9 1h3v1h-3zM2 2h1v1h-1zM5 2h2v1h-2zM9 2h1v1h-1zM12 2h1v1h-1zM2 3h1v1h-1zM5 3h2v1h-2zM9 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM3 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM12 4h2v1h-2zM15 4h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM15 5h1v1h-1zM1 6h2v1h-2zM4 6h1v1h-1zM12 6h1v1h-1zM15 6h1v1h-1zM0 7h1v1h-1zM3 7h2v1h-2zM15 7h1v1h-1zM0 8h1v1h-1zM4 8h1v1h-1zM14 8h1v1h-1zM1 9h1v1h-1zM14 9h1v1h-1zM2 10h1v1h-1zM14 10h1v1h-1zM2 11h1v1h-1zM13 11h1v1h-1zM3 12h1v1h-1zM13 12h1v1h-1zM4 13h1v1h-1zM12 13h1v1h-1zM5 14h1v1h-1zM12 14h1v1h-1z'/></svg>")
+  --cursor-grab:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' shape-rendering='crispEdges'><path fill='white' d='M7 1h2v1h-2zM3 2h2v1h-2zM7 2h2v1h-2zM10 2h2v1h-2zM3 3h2v1h-2zM7 3h2v1h-2zM10 3h2v1h-2zM4 4h2v1h-2zM7 4h2v1h-2zM10 4h2v1h-2zM14 4h1v1h-1zM4 5h2v1h-2zM7 5h2v1h-2zM10 5h2v1h-2zM13 5h2v1h-2zM5 6h7v1h-7zM13 6h2v1h-2zM1 7h2v1h-2zM5 7h10v1h-10zM1 8h3v1h-3zM5 8h9v1h-9zM2 9h12v1h-12zM3 10h11v1h-11zM3 11h10v1h-10zM4 12h9v1h-9zM5 13h7v1h-7zM6 14h6v1h-6z'/><path fill='black' d='M7 0h2v1h-2zM3 1h2v1h-2zM6 1h1v1h-1zM9 1h3v1h-3zM2 2h1v1h-1zM5 2h2v1h-2zM9 2h1v1h-1zM12 2h1v1h-1zM2 3h1v1h-1zM5 3h2v1h-2zM9 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM3 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM12 4h2v1h-2zM15 4h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM15 5h1v1h-1zM1 6h2v1h-2zM4 6h1v1h-1zM12 6h1v1h-1zM15 6h1v1h-1zM0 7h1v1h-1zM3 7h2v1h-2zM15 7h1v1h-1zM0 8h1v1h-1zM4 8h1v1h-1zM14 8h1v1h-1zM1 9h1v1h-1zM14 9h1v1h-1zM2 10h1v1h-1zM14 10h1v1h-1zM2 11h1v1h-1zM13 11h1v1h-1zM3 12h1v1h-1zM13 12h1v1h-1zM4 13h1v1h-1zM12 13h1v1h-1zM5 14h1v1h-1zM12 14h1v1h-1z'/></svg>")
       8 8,
     grab;
-  --cursor-grabbing: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' shape-rendering='crispEdges'><path fill='white' d='M4 4h2v1h-2zM7 4h2v1h-2zM10 4h2v1h-2zM4 5h8v1h-8zM13 5h1v1h-1zM5 6h9v1h-9zM5 7h9v1h-9zM3 8h11v1h-11zM3 9h10v1h-10zM4 10h9v1h-9zM5 11h7v1h-7zM6 12h6v1h-6zM6 13h6v1h-6z'/><path fill='black' d='M4 3h2v1h-2zM7 3h2v1h-2zM10 3h2v1h-2zM3 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM12 4h2v1h-2zM3 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM4 6h1v1h-1zM14 6h1v1h-1zM3 7h2v1h-2zM14 7h1v1h-1zM2 8h1v1h-1zM14 8h1v1h-1zM2 9h1v1h-1zM13 9h1v1h-1zM3 10h1v1h-1zM13 10h1v1h-1zM4 11h1v1h-1zM12 11h1v1h-1zM5 12h1v1h-1zM12 12h1v1h-1zM5 13h1v1h-1zM12 13h1v1h-1z'/></svg>")
+  --cursor-grabbing:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' shape-rendering='crispEdges'><path fill='white' d='M4 4h2v1h-2zM7 4h2v1h-2zM10 4h2v1h-2zM4 5h8v1h-8zM13 5h1v1h-1zM5 6h9v1h-9zM5 7h9v1h-9zM3 8h11v1h-11zM3 9h10v1h-10zM4 10h9v1h-9zM5 11h7v1h-7zM6 12h6v1h-6zM6 13h6v1h-6z'/><path fill='black' d='M4 3h2v1h-2zM7 3h2v1h-2zM10 3h2v1h-2zM3 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM12 4h2v1h-2zM3 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM4 6h1v1h-1zM14 6h1v1h-1zM3 7h2v1h-2zM14 7h1v1h-1zM2 8h1v1h-1zM14 8h1v1h-1zM2 9h1v1h-1zM13 9h1v1h-1zM3 10h1v1h-1zM13 10h1v1h-1zM4 11h1v1h-1zM12 11h1v1h-1zM5 12h1v1h-1zM12 12h1v1h-1zM5 13h1v1h-1zM12 13h1v1h-1z'/></svg>")
       8 8,
     grabbing;
 }

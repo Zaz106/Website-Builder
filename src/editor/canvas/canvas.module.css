@@ -156,6 +156,10 @@
   pointer-events: none;
 }
 
+.sectionOutline {
+  border: 2px solid var(--editor-select);
+}
+
 .selected {
   z-index: 1;
   border-width: 2px;

@@ -42,7 +42,7 @@ export function Header() {
     <header className={styles.header}>
       <div className={styles.headerLeft}>
         <span className={styles.brandMark} aria-label="ChatGPT">
-          <OpenAI.Combine size={56} aria-hidden="true" />
+          <OpenAI.Combine size={28} aria-hidden="true" />
         </span>
         <span className={styles.betaBadge}>Beta</span>
       </div>
