@@ -197,6 +197,10 @@ test("collapsing groups and changing Auto to Reset preserve control alignment", 
   expect(await relativeTop()).toBe(closedTop);
 
   await page.locator("[data-canvas-frame] [data-slot=media]").first().click();
+  // A wider fallback font reproduces the CI-only intrinsic Reset width.
+  await page.locator(".editor-root").evaluate((el) => {
+    (el as HTMLElement).style.setProperty("--editor-font", "monospace");
+  });
   const opacity = inspector.getByRole("textbox", { name: "Opacity value", exact: true });
   const field = opacity.locator("xpath=ancestor::div[./div/label][1]");
   await expect(field.locator("span[title]")).toHaveCSS("font-size", "14px");
