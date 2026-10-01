@@ -17,7 +17,7 @@ import { usePresence } from "./usePresence";
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "default" | "primary" | "ghost" | "danger";
+  variant?: "default" | "primary" | "ghost" | "danger" | "warning";
   size?: "default" | "small";
   icon?: boolean;
   active?: boolean;
@@ -40,6 +40,7 @@ export function Button({
         variant === "primary" && styles.primary,
         variant === "ghost" && styles.ghost,
         variant === "danger" && cx(styles.ghost, styles.danger),
+        variant === "warning" && cx(styles.ghost, styles.warning),
         size === "small" && styles.small,
         icon && styles.icon,
         active && styles.active,
@@ -48,6 +49,10 @@ export function Button({
       {...rest}
     />
   );
+}
+
+export function ResetButton(props: Omit<ButtonProps, "variant">) {
+  return <Button size="small" {...props} variant="warning" />;
 }
 
 export function Segmented<T extends string>({

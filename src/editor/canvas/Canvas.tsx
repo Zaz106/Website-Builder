@@ -274,6 +274,7 @@ export function Canvas() {
     <div
       ref={containerRef}
       className={styles.canvas}
+      data-editor-canvas
       data-panning={panning || undefined}
       data-interact={interact || undefined}
       onPointerDown={onPointerDown}

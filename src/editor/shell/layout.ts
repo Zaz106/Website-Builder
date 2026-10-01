@@ -1,6 +1,18 @@
-/** Shell dimensions shared by CSS-in-JS consumers (canvas fit, overlay clamping). Mirror shell.module.css. */
-export const PANEL_GAP = 8;
-export const RIGHT_PANEL_WIDTH = 320;
+/** Read rendered shell geometry; CSS owns responsive panel widths. */
+export function inspectorFor(container: HTMLElement) {
+  return (
+    container.closest(".editor-root")?.querySelector<HTMLElement>('[aria-label="Inspector"]') ??
+    null
+  );
+}
 
-/** Canvas area hidden behind the floating inspector */
-export const CANVAS_INSET_RIGHT = RIGHT_PANEL_WIDTH + PANEL_GAP * 2;
+export function canvasInsetRight(container: HTMLElement | null): number {
+  if (!container) return 336;
+  const inspector = inspectorFor(container);
+  if (!inspector) return 0;
+  const gap = Number.parseFloat(getComputedStyle(inspector).right) || 8;
+  return Math.max(
+    0,
+    container.getBoundingClientRect().right - inspector.getBoundingClientRect().left + gap,
+  );
+}

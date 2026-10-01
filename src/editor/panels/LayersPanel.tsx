@@ -142,6 +142,7 @@ export function LayersPanel() {
             <button
               type="button"
               className={styles.itemMain}
+              title={section.name ?? def?.label ?? section.variant}
               onClick={() => select({ kind: "section", id: section.id }, { reveal: true })}
             >
               <span className={styles.itemName}>

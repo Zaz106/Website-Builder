@@ -45,52 +45,6 @@
   font-size: var(--editor-detail-size);
 }
 
-.layerName {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: -3px 0 0 -6px;
-  padding: 2px 6px;
-  border: 1px solid transparent;
-  border-radius: var(--editor-radius);
-  color: var(--editor-text-faint);
-  cursor: text;
-}
-
-.layerName:hover {
-  background: var(--editor-hover);
-}
-
-.layerName:focus-within {
-  border-color: var(--editor-border-strong);
-  background: var(--editor-input);
-}
-
-.layerName input {
-  flex: 1;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--editor-text);
-  font: 500 var(--editor-heading-size) / 1.4 var(--editor-font-heading);
-  outline: none;
-}
-
-.layerName svg {
-  flex-shrink: 0;
-  opacity: 0;
-  transition: opacity 120ms ease;
-}
-
-.layerName:hover svg {
-  opacity: 1;
-}
-
-.layerName:focus-within svg {
-  opacity: 0;
-}
-
 .layoutCard {
   display: flex;
   flex-direction: column;
@@ -325,19 +279,6 @@
   pointer-events: none;
 }
 
-.reset {
-  padding: 4px 8px;
-  border: 0;
-  background: transparent;
-  color: var(--editor-accent);
-  font: 500 var(--editor-text-size) / 1.4 var(--editor-font);
-  cursor: pointer;
-  min-height: var(--editor-control-compact);
-  flex-shrink: 0;
-  border-radius: var(--editor-radius-inner);
-  white-space: nowrap;
-}
-
 .count {
   color: var(--editor-text-faint);
   font-size: var(--editor-detail-size);
@@ -447,7 +388,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: max(56px, 3.5rem);
+  min-width: max(56px, calc(var(--editor-text-size) * 4));
   min-height: var(--editor-control-compact);
   padding: 4px 8px;
   flex-shrink: 0;
@@ -467,23 +408,9 @@
 }
 
 .cornerMode {
-  display: inline-flex;
-  align-items: center;
   align-self: flex-start;
-  gap: 6px;
-  min-height: var(--editor-control-height);
   padding: 4px 8px;
-  border: 1px solid var(--editor-border-strong);
   border-radius: 6px;
-  background: var(--editor-input);
-  color: var(--editor-text-muted);
-  font: 500 var(--editor-text-size) / 1 var(--editor-font);
-  cursor: pointer;
-}
-
-.cornerMode:hover {
-  border-color: var(--editor-select);
-  color: var(--editor-text);
 }
 
 .kitDescription {
@@ -638,9 +565,6 @@
   color: var(--editor-text-faint);
 }
 
-.reset:hover {
-  background: var(--editor-accent-soft);
-}
 .headerRow,
 .layoutMeta,
 .toggleRow {
@@ -662,13 +586,6 @@
   gap: 8px;
   min-width: 0;
 }
-.scopeTitle .layerName {
-  flex: 0 1 auto;
-  min-width: 0;
-}
-.scopeTitle .layerName input {
-  width: 100%;
-}
 .elementTitle {
   min-width: 0;
   overflow: hidden;
@@ -681,9 +598,9 @@
   color: var(--editor-border-strong);
 }
 
-.scopeTitle .layerNameCompact input {
-  field-sizing: content;
-  flex: 0 1 auto;
-  width: auto;
-  min-width: 4ch;
+.componentTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

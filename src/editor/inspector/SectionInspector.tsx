@@ -19,17 +19,16 @@ import {
   type SiteTheme,
   type SlotDef,
 } from "@/core/theme";
-import { Eye, EyeOff, Link2, Pencil, Replace, RotateCcw, Trash2, Unlink } from "lucide-react";
+import { Eye, EyeOff, Link2, Replace, RotateCcw, Trash2, Unlink } from "lucide-react";
 import { useMemo } from "react";
 import { ElementContent } from "./ElementContent";
 import { BlockThumbnail } from "../panels/BlockThumbnail";
 import { variantsOf } from "../panels/catalog";
 import { useEditorStore, type InspectorTab } from "../store/editorStore";
 import { dispatch, useProject } from "../store/projectStore";
-import { Button, Field, Group, Segmented, Slider, Toggle } from "../ui/controls";
+import { Button, Field, Group, ResetButton, Segmented, Slider, Toggle } from "../ui/controls";
 import { pressable } from "../ui/pressable";
 import { Select } from "../ui/Select";
-import { useDraft } from "../ui/useDraft";
 import { BackgroundControls } from "./BackgroundControls";
 import { FieldControl } from "./FieldControl";
 import styles from "./inspector.module.css";
@@ -84,7 +83,12 @@ export function SectionInspector({ section, content, shared, slot, definition }:
       <div className={styles.header}>
         <div className={styles.inspectorHeader}>
           <div className={styles.scopeTitle}>
-            <LayerName section={section} fallback={definition.label} compact={!!element} />
+            <span
+              className={`${styles.title} ${styles.componentTitle}`}
+              title={section.name ?? definition.label}
+            >
+              {section.name ?? definition.label}
+            </span>
             {element && (
               <>
                 <span className={styles.scopeDivider} aria-hidden="true">
@@ -92,7 +96,11 @@ export function SectionInspector({ section, content, shared, slot, definition }:
                 </span>
                 <span
                   className={styles.elementTitle}
-                  title={element.repeats ? "Style applies to all items" : undefined}
+                  title={
+                    element.repeats
+                      ? `${element.label} · Style applies to all items`
+                      : element.label
+                  }
                 >
                   {element.label}
                 </span>
@@ -195,63 +203,6 @@ function removeSection(sectionId: string) {
   if (dispatch({ type: "section.remove", sectionId })) useEditorStore.getState().select(null);
 }
 
-/** Rename a section's layer. Live-updates (coalesced) so typing isn't lost on blur races. */
-function LayerName({
-  section,
-  fallback,
-  compact,
-}: {
-  section: SectionInstance;
-  fallback: string;
-  compact?: boolean;
-}) {
-  const current = section.name ?? fallback;
-  const [draft, setDraft] = useDraft(current);
-
-  const save = (raw: string) => {
-    const next = raw.trim();
-    const stored = next && next !== fallback ? next : "";
-    const existing = section.name ?? "";
-    if (stored === existing) return;
-    dispatch(
-      { type: "section.update", sectionId: section.id, name: stored },
-      { coalesceKey: `${section.id}:name` },
-    );
-  };
-
-  return (
-    <label
-      className={`${styles.layerName} ${compact ? styles.layerNameCompact : ""}`}
-      title="Rename layer"
-      data-editor-field
-    >
-      <input
-        value={draft}
-        aria-label="Layer name"
-        spellCheck={false}
-        onPointerDown={(e) => e.stopPropagation()}
-        onChange={(e) => {
-          setDraft(e.target.value);
-          save(e.target.value);
-        }}
-        onFocus={(e) => e.currentTarget.select()}
-        onBlur={() => {
-          if (!draft.trim()) setDraft(fallback);
-          save(draft);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") e.currentTarget.blur();
-          if (e.key === "Escape") {
-            setDraft(current);
-            e.currentTarget.blur();
-          }
-        }}
-      />
-      <Pencil size={12} aria-hidden="true" />
-    </label>
-  );
-}
-
 function FieldList({
   section,
   content,
@@ -317,6 +268,7 @@ function LayoutCard({
           props={props}
           overrides={content.overrides}
           width={THUMB_WIDTH}
+          responsive
         />
       </div>
       <div className={styles.layoutMeta}>
@@ -448,9 +400,9 @@ function DesignTab({
       )}
       {Object.keys(overrides).length > 0 && (
         <Group>
-          <Button size="small" onClick={() => setOverrides({})}>
+          <ResetButton onClick={() => setOverrides({})}>
             <RotateCcw size={12} /> Reset all design changes
-          </Button>
+          </ResetButton>
         </Group>
       )}
 
@@ -577,9 +529,9 @@ function ElementPanel({
         }}
       />
       {Object.keys(style).length > 0 && (
-        <Button size="small" onClick={() => onChange({})}>
+        <ResetButton onClick={() => onChange({})}>
           <RotateCcw size={12} /> Reset {def.label.toLowerCase()}
-        </Button>
+        </ResetButton>
       )}
     </Group>
   );

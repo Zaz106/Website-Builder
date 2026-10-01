@@ -1,4 +1,7 @@
 .canvas {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
   position: relative;
   min-width: 0;
   overflow: hidden;

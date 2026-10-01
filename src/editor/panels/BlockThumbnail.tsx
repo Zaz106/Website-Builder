@@ -4,7 +4,7 @@ import { registry } from "@/blocks/registry";
 import { getDefaultContent, type AnyBlockDefinition } from "@/core/blocks";
 import type { SectionOverrides, SiteTheme } from "@/core/theme";
 import { SectionRenderer, SiteRoot } from "@/renderer";
-import { useMemo, type CSSProperties } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useProjectStore } from "../store/projectStore";
 import styles from "./panels.module.css";
 
@@ -20,13 +20,26 @@ export function BlockThumbnail({
   props,
   overrides,
   width = 236,
+  responsive = false,
 }: {
   definition: AnyBlockDefinition;
   theme: SiteTheme;
   props?: Record<string, unknown>;
   overrides?: SectionOverrides;
   width?: number;
+  responsive?: boolean;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [measuredWidth, setMeasuredWidth] = useState(width);
+  useLayoutEffect(() => {
+    if (!responsive || !ref.current) return;
+    const el = ref.current;
+    const measure = () => setMeasuredWidth(el.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [responsive]);
   const section = useMemo(
     () => ({
       id: `thumb-${definition.variant}`,
@@ -39,12 +52,17 @@ export function BlockThumbnail({
     [definition, props, overrides],
   );
   const assets = useProjectStore((s) => s.project?.assets);
-  const scale = width / RENDER_WIDTH;
+  const scale = (responsive ? measuredWidth : width) / RENDER_WIDTH;
 
   return (
     <div
+      ref={ref}
       className={styles.thumb}
-      style={{ width, height: Math.round(width * 0.56) }}
+      style={
+        responsive
+          ? { width: "100%", aspectRatio: "1 / 0.56" }
+          : { width, height: Math.round(width * 0.56) }
+      }
       aria-hidden="true"
       inert
     >

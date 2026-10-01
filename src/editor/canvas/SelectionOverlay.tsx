@@ -4,7 +4,7 @@ import { registry } from "@/blocks/registry";
 import { createId, type PageDocument } from "@/core/project";
 import { ArrowDown, ArrowUp, Copy, EyeOff, Replace, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CANVAS_INSET_RIGHT } from "../shell/layout";
+import { canvasInsetRight, inspectorFor } from "../shell/layout";
 import { useEditorStore, VIEWPORTS } from "../store/editorStore";
 import { dispatch } from "../store/projectStore";
 import styles from "./canvas.module.css";
@@ -37,21 +37,23 @@ export function SelectionOverlay({ rects, slotRects, page, frameWidth }: Props) 
   const dragging = useEditorStore((s) => s.draggingSectionId !== null);
   const viewport = useEditorStore((s) => s.viewport);
   const ref = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [size, setSize] = useState({ width: 0, height: 0, insetRight: 0 });
 
   useEffect(() => {
     const el = ref.current!;
     const observer = new ResizeObserver(() =>
-      setSize({ width: el.clientWidth, height: el.clientHeight }),
+      setSize({ width: el.clientWidth, height: el.clientHeight, insetRight: canvasInsetRight(el) }),
     );
     observer.observe(el);
+    const inspector = inspectorFor(el);
+    if (inspector) observer.observe(inspector);
     return () => observer.disconnect();
   }, []);
 
   const selectedId = selection?.kind === "section" ? selection.id : null;
   const left = x;
   const width = frameWidth * zoom;
-  const visibleRight = size.width - CANVAS_INSET_RIGHT;
+  const visibleRight = size.width - size.insetRight;
 
   const project = (rect: SectionRect) => ({
     top: y + rect.top * zoom,

@@ -18,6 +18,10 @@
   --editor-radius-panel: 12px;
   --editor-gap: 8px;
   --editor-panel-inset: 16px;
+  --editor-left-width: 280px;
+  --editor-inspector-width: 320px;
+  --editor-picker-width: 348px;
+  --editor-canvas-inset: calc(var(--editor-inspector-width) + var(--editor-gap) * 2);
   --editor-header-height: max(60px, calc(1.25rem + 40px));
   --editor-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --editor-primary-bg: #006fce;
@@ -46,6 +50,9 @@
   --editor-accent-soft: rgba(0, 111, 206, 0.08);
   --editor-select: var(--editor-primary-bg);
   --editor-danger: #b42332;
+  --editor-danger-soft: rgba(180, 35, 50, 0.1);
+  --editor-warning: #947000;
+  --editor-warning-soft: rgba(148, 112, 0, 0.1);
   --editor-button: #f5f5f5;
   --editor-segment: #ffffff;
   --editor-switch: #808080;
@@ -58,6 +65,11 @@
 }
 
 :root[data-editor-theme="dark"] {
+  --editor-primary-bg: #4c9ffe;
+  --editor-primary-hover: #69b0ff;
+  --editor-primary-fg: #071522;
+  --editor-warning: #e5bd4b;
+  --editor-warning-soft: rgba(229, 189, 75, 0.12);
   --editor-bg: #141414;
   --editor-panel: #1d1d1d;
   --editor-raised: #1c1c1c;
@@ -69,10 +81,10 @@
   --editor-text: #f4f4f4;
   --editor-text-muted: #d0d0d0;
   --editor-text-faint: #a0a0a0;
-  --editor-hover: rgba(0, 111, 206, 0.1);
-  --editor-active: rgba(0, 111, 206, 0.15);
+  --editor-hover: rgba(76, 159, 254, 0.12);
+  --editor-active: rgba(76, 159, 254, 0.2);
   --editor-accent: var(--editor-primary-bg);
-  --editor-accent-soft: rgba(0, 111, 206, 0.1);
+  --editor-accent-soft: rgba(76, 159, 254, 0.12);
   --editor-select: var(--editor-primary-bg);
   --editor-danger: #b42332;
   --editor-button: #242424;
@@ -218,13 +230,55 @@ html[data-grabbing] * {
   }
 }
 
-/* Composite fields focus as one control, including their units and icons. */
-:is(.editor-root, [data-editor-portal], [data-editor-chrome]) [data-editor-field]:focus-within {
-  outline: 2px solid var(--editor-select);
-  outline-offset: 1px;
+/* Fields focus on their own border, including compound number/unit controls. */
+:is(.editor-root, [data-editor-portal], [data-editor-chrome])
+  :is(input:not([type="range"]), textarea, [data-editor-field], [aria-haspopup="listbox"]):is(
+    :focus,
+    :focus-within
+  ) {
+  outline: none;
+  border-color: var(--editor-select);
+  box-shadow: inset 0 0 0 1px var(--editor-select);
 }
 :is(.editor-root, [data-editor-portal], [data-editor-chrome])
   [data-editor-field]
-  input:focus-visible {
+  input:is(:focus, :focus-visible) {
   outline: none;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.editor-root, [data-editor-portal], [data-editor-chrome]) {
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+}
+
+/* CSS viewport pixels, independent of physical resolution / devicePixelRatio. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  :root {
+    --editor-left-width: 240px;
+    --editor-inspector-width: 300px;
+  }
+}
+@media (min-width: 1200px) and (max-width: 1439px) {
+  :root {
+    --editor-left-width: 260px;
+  }
+}
+@media (min-width: 1921px) {
+  :root {
+    --editor-left-width: clamp(280px, calc(280px + (100vw - 1920px) / 24), 360px);
+    --editor-inspector-width: clamp(320px, calc(320px + (100vw - 1920px) / 16), 440px);
+    --editor-picker-width: clamp(348px, calc(348px + (100vw - 1920px) * 0.0375), 420px);
+    --editor-text-size: clamp(0.875rem, calc(0.875rem + (100vw - 1920px) / 960), 1rem);
+    --editor-heading-size: clamp(1rem, calc(1rem + (100vw - 1920px) / 960), 1.125rem);
+    --editor-detail-size: clamp(0.75rem, calc(0.75rem + (100vw - 1920px) / 1920), 0.8125rem);
+    --editor-control-height: clamp(36px, calc(36px + (100vw - 1920px) / 480), 40px);
+    --editor-control-compact: clamp(32px, calc(32px + (100vw - 1920px) / 480), 36px);
+    --editor-header-height: max(
+      clamp(60px, calc(60px + (100vw - 1920px) / 240), 68px),
+      calc(1.25rem + 40px)
+    );
+  }
 }

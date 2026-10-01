@@ -177,6 +177,8 @@ canvas and `flowCamera` the Flow view. `activeCamera()` returns the one for the 
 the bottom toolbar's zoom controls and the keyboard shortcuts work in both. `World` renders the
 transformed layer for either camera, and content inside it is laid out in unscaled pixels.
 
+Responsive shell widths belong to `--editor-*` CSS tokens. `shell/layout.ts` measures actual inspector occlusion; both cameras and selection overlays use this geometry rather than duplicating width constants. Resize observers preserve zoom and the centred world point across layout changes. Editor thumbnails measure available width without changing the block render viewport. The shell contract and viewport/DPI validation matrix are in `EDITOR_DESIGN.md`.
+
 ## Export
 
 `buildExport(project, target)` produces a file map that `/api/export` zips:

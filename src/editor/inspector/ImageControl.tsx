@@ -3,7 +3,7 @@
 import { assetIdOf, assetRef, type ImageField, type ImageValue } from "@/core/blocks";
 import type { Command } from "@/core/commands";
 import { useProjectStore } from "../store/projectStore";
-import { Field, TextInput } from "../ui/controls";
+import { Button, Field, TextInput } from "../ui/controls";
 import { ImageUpload, useImagePreview } from "./ImageUpload";
 import styles from "./inspector.module.css";
 
@@ -27,13 +27,9 @@ export function ImageControl({
       help={field.help ?? "PNG, JPEG, WebP, GIF or SVG, up to 10 MB."}
       aside={
         value.src && (
-          <button
-            type="button"
-            className={styles.reset}
-            onClick={() => onChange({ ...value, src: "" })}
-          >
+          <Button size="small" variant="danger" onClick={() => onChange({ ...value, src: "" })}>
             Remove
-          </button>
+          </Button>
         )
       }
     >

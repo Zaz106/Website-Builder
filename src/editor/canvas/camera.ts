@@ -1,4 +1,4 @@
-import { CANVAS_INSET_RIGHT } from "../shell/layout";
+import { canvasInsetRight, inspectorFor } from "../shell/layout";
 import { clampZoom, useEditorStore, type Camera } from "../store/editorStore";
 
 /**
@@ -39,9 +39,11 @@ export function createCamera(store: {
   read: () => Camera;
   write: (camera: Camera) => void;
   /** Screen pixels on the right covered by floating UI, left out of fit and centring */
-  insetRight: number;
+  insetRight: number | ((container: HTMLElement | null) => number);
 }) {
   let container: HTMLElement | null = null;
+  let resizeObserver: ResizeObserver | null = null;
+  let previousArea: { width: number; height: number } | null = null;
   let chase: Chase | null = null;
   let tween: Tween | null = null;
   let frame = 0;
@@ -65,9 +67,30 @@ export function createCamera(store: {
 
   function area() {
     return {
-      width: Math.max(0, (container?.clientWidth ?? 0) - store.insetRight),
+      width: Math.max(
+        0,
+        (container?.clientWidth ?? 0) -
+          (typeof store.insetRight === "function" ? store.insetRight(container) : store.insetRight),
+      ),
       height: container?.clientHeight ?? 0,
     };
+  }
+
+  // Reconcile pending observer notifications before starting a camera action.
+  function syncSize() {
+    const next = area();
+    if (previousArea && (next.width !== previousArea.width || next.height !== previousArea.height)) {
+      const dx = (next.width - previousArea.width) / 2;
+      const dy = (next.height - previousArea.height) / 2;
+      const current = read();
+      write({ ...current, x: current.x + dx, y: current.y + dy });
+      if (tween) {
+        tween.from = { ...tween.from, x: tween.from.x + dx, y: tween.from.y + dy };
+        tween.to = { ...tween.to, x: tween.to.x + dx, y: tween.to.y + dy };
+      }
+      if (chase) chase.anchor = { x: chase.anchor.x + dx, y: chase.anchor.y + dy };
+    }
+    previousArea = next;
   }
 
   function centre(): Point {
@@ -94,7 +117,9 @@ export function createCamera(store: {
       const current = Math.log(read().zoom);
       const target = Math.log(chase.target);
       const done = Math.abs(target - current) < 0.002;
-      const zoom = done ? chase.target : Math.exp(lerp(current, target, 1 - Math.exp(-dt / EASE_MS)));
+      const zoom = done
+        ? chase.target
+        : Math.exp(lerp(current, target, 1 - Math.exp(-dt / EASE_MS)));
       write({
         x: chase.anchor.x - chase.world.x * zoom,
         y: chase.anchor.y - chase.world.y * zoom,
@@ -134,7 +159,10 @@ export function createCamera(store: {
   function zoomAt(anchor: Point, target: number, immediate = false) {
     tween = null;
     const current = read();
-    const world = { x: (anchor.x - current.x) / current.zoom, y: (anchor.y - current.y) / current.zoom };
+    const world = {
+      x: (anchor.x - current.x) / current.zoom,
+      y: (anchor.y - current.y) / current.zoom,
+    };
     const zoom = clampZoom(target);
     if (immediate) {
       chase = null;
@@ -151,10 +179,20 @@ export function createCamera(store: {
   const controller = {
     attach(element: HTMLElement) {
       container = element;
+      previousArea = area();
+      resizeObserver?.disconnect();
+      resizeObserver = new ResizeObserver(syncSize);
+      resizeObserver.observe(element);
+      const inspector = inspectorFor(element);
+      if (inspector) resizeObserver.observe(inspector);
     },
 
     detach(element: HTMLElement) {
-      if (container === element) container = null;
+      if (container === element) {
+        resizeObserver?.disconnect();
+        resizeObserver = null;
+        container = null;
+      }
       stop();
     },
 
@@ -205,6 +243,7 @@ export function createCamera(store: {
 
     /** Fit a width into the visible area, top-aligned (the page: it scrolls down). */
     fit(contentWidth: number, animate: boolean) {
+      syncSize();
       const { width } = area();
       if (!width) return;
       const zoom = clampZoom(Math.min(1, (width - FIT_PADDING * 2) / contentWidth));
@@ -213,6 +252,7 @@ export function createCamera(store: {
 
     /** Fit a whole box (in world coordinates) into the visible area, centred. */
     fitBox(box: { x: number; y: number; width: number; height: number }, animate: boolean) {
+      syncSize();
       const { width, height } = area();
       if (!width || !height || !box.width || !box.height) return;
       const zoom = clampZoom(
@@ -249,16 +289,15 @@ export function createCamera(store: {
 export const camera = createCamera({
   read: () => useEditorStore.getState().camera,
   write: (next) => useEditorStore.getState().setCamera(next),
-  insetRight: CANVAS_INSET_RIGHT,
+  insetRight: canvasInsetRight,
 });
 
 /** The flow view: pages as cards on their own pannable surface. */
 export const flowCamera = createCamera({
   read: () => useEditorStore.getState().flowCamera,
   write: (next) => useEditorStore.getState().setFlowCamera(next),
-  insetRight: CANVAS_INSET_RIGHT,
+  insetRight: canvasInsetRight,
 });
 
 /** The camera the toolbar and shortcuts drive, following the main view. */
-export const activeCamera = () =>
-  useEditorStore.getState().view === "flow" ? flowCamera : camera;
+export const activeCamera = () => (useEditorStore.getState().view === "flow" ? flowCamera : camera);

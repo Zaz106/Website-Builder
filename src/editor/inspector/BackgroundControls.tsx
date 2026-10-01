@@ -10,7 +10,7 @@ import {
   type SectionBackground,
 } from "@/core/theme";
 import { ColorInput } from "../ui/ColorInput";
-import { Field, Group, Slider } from "../ui/controls";
+import { Button, Field, Group, ResetButton, Slider } from "../ui/controls";
 import { Select } from "../ui/Select";
 import { FocalPoint } from "./FocalPoint";
 import { ImageUpload, useImagePreview } from "./ImageUpload";
@@ -42,11 +42,7 @@ export function BackgroundControls({
     <Group
       title="Background"
       aside={
-        Object.keys(bg).length > 0 && (
-          <button type="button" className={styles.reset} onClick={() => onChange({})}>
-            Reset
-          </button>
-        )
+        Object.keys(bg).length > 0 && <ResetButton onClick={() => onChange({})}>Reset</ResetButton>
       }
     >
       <Field label="Colour">
@@ -60,9 +56,9 @@ export function BackgroundControls({
         label="Image"
         aside={
           bg.image && (
-            <button
-              type="button"
-              className={styles.reset}
+            <Button
+              size="small"
+              variant="danger"
               onClick={() =>
                 set({
                   image: undefined,
@@ -75,7 +71,7 @@ export function BackgroundControls({
               }
             >
               Remove
-            </button>
+            </Button>
           )
         }
       >

@@ -14,7 +14,7 @@ import {
   type SlotValue,
 } from "@/core/theme";
 import { ColorInput } from "../ui/ColorInput";
-import { Field, Segmented, Slider } from "../ui/controls";
+import { Button, Field, ResetButton, Segmented, Slider } from "../ui/controls";
 import { Select } from "../ui/Select";
 import { AlignCenter, AlignLeft, AlignRight, Link2, Unlink2 } from "lucide-react";
 import { useState } from "react";
@@ -34,9 +34,9 @@ export function InheritAside({
   onReset: () => void;
 }) {
   return isSet ? (
-    <button type="button" className={`${styles.reset} ${styles.fieldAside}`} onClick={onReset}>
+    <ResetButton className={styles.fieldAside} onClick={onReset}>
       Reset
-    </button>
+    </ResetButton>
   ) : (
     <span className={`${styles.inherited} ${styles.fieldAside}`} title={title}>
       {from}
@@ -193,8 +193,7 @@ export function ControlInput({
               onChange={onChange}
             />
           )}
-          <button
-            type="button"
+          <Button
             className={styles.cornerMode}
             aria-label={corners ? "Link corner radii" : "Edit corner radii separately"}
             title={corners ? "Use one value for all corners" : "Edit each corner"}
@@ -205,7 +204,7 @@ export function ControlInput({
           >
             {corners ? <Unlink2 size={14} /> : <Link2 size={14} />}
             <span>{corners ? "Independent" : "Linked"}</span>
-          </button>
+          </Button>
         </div>
       );
     }

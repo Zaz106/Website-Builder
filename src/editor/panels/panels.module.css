@@ -178,8 +178,9 @@
   color: var(--editor-text-faint);
 }
 
+.search:hover,
 .search:focus-within {
-  border-color: var(--editor-border-strong);
+  border-color: var(--editor-select);
 }
 
 .search input {
@@ -268,6 +269,9 @@
 
 /* Block flyout: the secondary sidebar that floats beside the structure panel */
 .flyout {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
   position: absolute;
   top: var(--editor-panel-inset);
   bottom: var(--editor-panel-inset);
@@ -275,7 +279,7 @@
   z-index: 14;
   display: flex;
   flex-direction: column;
-  width: 348px;
+  width: var(--editor-picker-width);
   border: 1px solid var(--editor-border-strong);
   border-radius: var(--editor-radius-panel);
   background: var(--editor-panel);
@@ -475,4 +479,11 @@
 
 .assetCard figcaption span {
   flex: 1;
+}
+
+@media (max-height: 720px) {
+  .flyout {
+    top: 8px;
+    bottom: 8px;
+  }
 }

@@ -11,15 +11,7 @@ import {
   type PageDocument,
 } from "@/core/project";
 import type { BlockBehaviour } from "@/core/blocks";
-import {
-  AlertTriangle,
-  Component,
-  ExternalLink,
-  EyeOff,
-  FileText,
-  Home,
-  Zap,
-} from "lucide-react";
+import { AlertTriangle, Component, ExternalLink, EyeOff, FileText, Home, Zap } from "lucide-react";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flowCamera } from "../canvas/camera";
 import canvasStyles from "../canvas/canvas.module.css";
@@ -47,10 +39,7 @@ export function FlowView() {
   const fitRequest = useEditorStore((s) => s.fitRequest);
   const hasFitted = useRef(false);
 
-  const pageById = useMemo(
-    () => new Map(flow.pages.map((p) => [p.page.id, p])),
-    [flow.pages],
-  );
+  const pageById = useMemo(() => new Map(flow.pages.map((p) => [p.page.id, p])), [flow.pages]);
 
   useLayoutEffect(() => {
     const el = containerRef.current!;
@@ -70,7 +59,10 @@ export function FlowView() {
   useLayoutEffect(() => {
     const root = contentRef.current;
     if (!root) return;
-    flowCamera.fitBox({ x: 0, y: 0, width: root.offsetWidth, height: root.offsetHeight }, hasFitted.current);
+    flowCamera.fitBox(
+      { x: 0, y: 0, width: root.offsetWidth, height: root.offsetHeight },
+      hasFitted.current,
+    );
     hasFitted.current = true;
   }, [fitRequest]);
 
@@ -148,6 +140,7 @@ export function FlowView() {
     <div
       ref={containerRef}
       className={`${canvasStyles.canvas} ${styles.flow}`}
+      data-editor-canvas
       data-panning={panning || undefined}
       onPointerDown={onPointerDown}
     >
@@ -164,75 +157,75 @@ export function FlowView() {
         )}
       </div>
       <World source="flowCamera">
-      <div className={styles.content} ref={contentRef}>
-        <svg className={styles.edges} aria-hidden="true">
-          <defs>
-            <marker
-              id="flow-arrow"
-              viewBox="0 0 8 8"
-              refX="7"
-              refY="4"
-              markerWidth="7"
-              markerHeight="7"
-              orient="auto"
-            >
-              <path d="M0,0 L8,4 L0,8 z" fill="currentColor" />
-            </marker>
-          </defs>
-          {paths.map((p) => (
-            <path
-              key={p.key}
-              d={p.d}
-              className={styles.edge}
-              data-dim={(focus && focus !== p.from && focus !== p.to) || undefined}
-              data-active={(focus && (focus === p.from || focus === p.to)) || undefined}
-              markerEnd="url(#flow-arrow)"
-            />
-          ))}
-        </svg>
-
-        {flow.shared.length > 0 && (
-          <section className={styles.column}>
-            <h3 className={styles.columnTitle}>Shared components</h3>
-            {flow.shared.map((source) => (
-              <SharedCard
-                key={source.id}
-                source={source}
-                pageName={(id) => pageById.get(id)?.page.name ?? "Missing page"}
-                onFocus={setFocus}
-                onOpen={() => {
-                  const pageId = source.usedOn[0];
-                  const section = pageById
-                    .get(pageId)
-                    ?.sections.find((s) => s.sharedId === source.id);
-                  if (pageId) open(pageId, section?.id);
-                }}
+        <div className={styles.content} ref={contentRef}>
+          <svg className={styles.edges} aria-hidden="true">
+            <defs>
+              <marker
+                id="flow-arrow"
+                viewBox="0 0 8 8"
+                refX="7"
+                refY="4"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto"
+              >
+                <path d="M0,0 L8,4 L0,8 z" fill="currentColor" />
+              </marker>
+            </defs>
+            {paths.map((p) => (
+              <path
+                key={p.key}
+                d={p.d}
+                className={styles.edge}
+                data-dim={(focus && focus !== p.from && focus !== p.to) || undefined}
+                data-active={(focus && (focus === p.from || focus === p.to)) || undefined}
+                markerEnd="url(#flow-arrow)"
               />
             ))}
-          </section>
-        )}
+          </svg>
 
-        {columns.map((column) => (
-          <section key={column.title} className={styles.column}>
-            <h3 className={styles.columnTitle}>{column.title}</h3>
-            {column.pages.map((id) => {
-              const node = pageById.get(id);
-              if (!node) return null;
-              return (
-                <PageCard
-                  key={id}
-                  page={node.page}
-                  sections={node.sections}
-                  sharedName={(sid) => project.shared[sid]?.name ?? "Shared"}
-                  pageName={(pid) => pageById.get(pid)?.page.name ?? "Missing page"}
+          {flow.shared.length > 0 && (
+            <section className={styles.column}>
+              <h3 className={styles.columnTitle}>Shared components</h3>
+              {flow.shared.map((source) => (
+                <SharedCard
+                  key={source.id}
+                  source={source}
+                  pageName={(id) => pageById.get(id)?.page.name ?? "Missing page"}
                   onFocus={setFocus}
-                  onOpen={open}
+                  onOpen={() => {
+                    const pageId = source.usedOn[0];
+                    const section = pageById
+                      .get(pageId)
+                      ?.sections.find((s) => s.sharedId === source.id);
+                    if (pageId) open(pageId, section?.id);
+                  }}
                 />
-              );
-            })}
-          </section>
-        ))}
-      </div>
+              ))}
+            </section>
+          )}
+
+          {columns.map((column) => (
+            <section key={column.title} className={styles.column}>
+              <h3 className={styles.columnTitle}>{column.title}</h3>
+              {column.pages.map((id) => {
+                const node = pageById.get(id);
+                if (!node) return null;
+                return (
+                  <PageCard
+                    key={id}
+                    page={node.page}
+                    sections={node.sections}
+                    sharedName={(sid) => project.shared[sid]?.name ?? "Shared"}
+                    pageName={(pid) => pageById.get(pid)?.page.name ?? "Missing page"}
+                    onFocus={setFocus}
+                    onOpen={open}
+                  />
+                );
+              })}
+            </section>
+          ))}
+        </div>
       </World>
     </div>
   );

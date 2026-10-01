@@ -1,4 +1,7 @@
 .header {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
   position: relative;
   z-index: 20;
   display: flex;
@@ -102,11 +105,14 @@
 .main {
   position: relative;
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-columns: var(--editor-left-width) minmax(0, 1fr);
   min-height: 0;
 }
 
 .leftPanel {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -131,8 +137,11 @@
   flex: 0 0 auto;
 }
 
-/* Floats over the canvas; keep in sync with RIGHT_PANEL_WIDTH / PANEL_GAP in layout.ts. */
+/* Width is shared with measured camera/overlay geometry. */
 .rightPanel {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
   position: absolute;
   top: var(--editor-panel-inset);
   right: var(--editor-gap);
@@ -140,7 +149,7 @@
   z-index: 15;
   display: flex;
   flex-direction: column;
-  width: 320px;
+  width: var(--editor-inspector-width);
   overflow: hidden;
   border: 1px solid var(--editor-border-strong);
   border-radius: var(--editor-radius-panel);
@@ -162,6 +171,7 @@
 }
 
 .canvasArea {
+  background: var(--editor-panel);
   position: relative;
   display: grid;
   min-width: 0;
@@ -172,7 +182,7 @@
 .toolbar {
   position: absolute;
   bottom: 16px;
-  left: calc((100% - 336px) / 2);
+  left: calc((100% - var(--editor-canvas-inset)) / 2);
   z-index: 10;
   display: flex;
   align-items: center;
@@ -337,7 +347,7 @@
   .toolbar {
     left: 8px;
     transform: none;
-    max-width: calc(100% - 352px);
+    max-width: calc(100% - var(--editor-canvas-inset) - 16px);
     flex-wrap: wrap;
   }
 }
@@ -360,5 +370,24 @@
   }
   .panelTabs [role="radio"][aria-checked="true"] {
     background: var(--editor-segment);
+  }
+}
+
+/* Wrap controls by the actual remaining canvas space, including enlarged labels. */
+.canvasArea {
+  container-type: inline-size;
+}
+.toolbar {
+  max-width: calc(100% - var(--editor-canvas-inset) - 16px);
+  flex-wrap: wrap;
+}
+@media (max-height: 720px) {
+  .projectHeading {
+    min-height: 56px;
+    padding-block: 12px;
+  }
+  .rightPanel {
+    top: 8px;
+    bottom: 8px;
   }
 }

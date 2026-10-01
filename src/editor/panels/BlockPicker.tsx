@@ -89,7 +89,13 @@ function InsertFlyout({ category, query }: { category: string | null; query: str
         key={def.variant}
         definition={def}
         theme={project.theme}
-        badge={replaces ? (replaces.variant === def.variant ? "On this page" : "Replaces current") : undefined}
+        badge={
+          replaces
+            ? replaces.variant === def.variant
+              ? "On this page"
+              : "Replaces current"
+            : undefined
+        }
         onClick={() => add(def)}
       />
     );
@@ -98,19 +104,21 @@ function InsertFlyout({ category, query }: { category: string | null; query: str
   if (query.trim()) {
     const results = searchBlocks(query);
     return (
-      <Flyout title="Search" subtitle={`${results.length} result${results.length === 1 ? "" : "s"} for “${query.trim()}”`}>
+      <Flyout
+        title="Search"
+        subtitle={`${results.length} result${results.length === 1 ? "" : "s"} for “${query.trim()}”`}
+      >
         {results.map(card)}
-        {results.length === 0 && <p className={styles.emptyNote}>Try another word, like “pricing”.</p>}
+        {results.length === 0 && (
+          <p className={styles.emptyNote}>Try another word, like “pricing”.</p>
+        )}
       </Flyout>
     );
   }
 
   const groups = category ? CATEGORIES.filter((c) => c.category === category) : CATEGORIES;
   return (
-    <Flyout
-      title={category ?? "All blocks"}
-      subtitle="Added after the selected section"
-    >
+    <Flyout title={category ?? "All blocks"} subtitle="Added after the selected section">
       {groups.map((group) => (
         <section key={group.category} className={styles.flyoutGroup}>
           {!category && <h3>{group.category}</h3>}
@@ -129,7 +137,10 @@ function ReplaceFlyout() {
   const options = variantsOf(section.type);
 
   return (
-    <Flyout title={`Change ${definition.category.toLowerCase()}`} subtitle="Your content carries over. Undo with Ctrl+Z.">
+    <Flyout
+      title={`Change ${definition.category.toLowerCase()}`}
+      subtitle="Your content carries over. Undo with Ctrl+Z."
+    >
       {options.map((def) => (
         <SwapCard key={def.variant} definition={def} section={section} theme={project.theme} />
       ))}
@@ -150,7 +161,10 @@ function SwapCard({
   theme: SiteTheme;
 }) {
   const current = definition.variant === section.variant;
-  const props = useMemo(() => resolveContent(definition, section.props), [definition, section.props]);
+  const props = useMemo(
+    () => resolveContent(definition, section.props),
+    [definition, section.props],
+  );
   return (
     <BlockCard
       definition={definition}
@@ -189,7 +203,13 @@ function BlockCard({
       title={definition.description ?? definition.label}
       {...pressable(onClick)}
     >
-      <BlockThumbnail definition={definition} theme={theme} props={props} width={THUMB_WIDTH} />
+      <BlockThumbnail
+        definition={definition}
+        theme={theme}
+        props={props}
+        width={THUMB_WIDTH}
+        responsive
+      />
       <span className={styles.cardLabel}>
         {active && <Check size={13} className={styles.cardCheck} />}
         {definition.label}

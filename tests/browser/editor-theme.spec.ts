@@ -41,7 +41,7 @@ test("saved preference applies before hydration", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await expect(page.locator("html")).toHaveAttribute("data-editor-theme", "dark");
   await expect(page.getByText("Loading project…")).toBeVisible();
-  await expect(page.locator(".editor-root")).toHaveCSS("background-color", "rgb(10, 10, 10)");
+  await expect(page.locator(".editor-root")).toHaveCSS("background-color", "rgb(20, 20, 20)");
 });
 
 test("open portalled font menu follows system theme and preserves keyboard selection", async ({
@@ -242,8 +242,10 @@ test("inspector separates content and design, keeps its heading stable, and focu
     const opacity = inspector.getByRole("textbox", { name: "Opacity value", exact: true });
     await opacity.focus();
     await expect(opacity).toHaveCSS("outline-style", "none");
-    await expect(opacity.locator("..")).toHaveCSS("outline-style", "solid");
-    await expect(opacity.locator("..")).toHaveCSS("outline-width", "2px");
+    await expect(opacity.locator("..")).toHaveCSS("outline-style", "none");
+    const accent = mode === "light" ? "rgb(0, 111, 206)" : "rgb(76, 159, 254)";
+    await expect(opacity.locator("..")).toHaveCSS("border-color", accent);
+    await expect(opacity.locator("..")).toHaveCSS("box-shadow", `${accent} 0px 0px 0px 1px inset`);
     const description = inspector.getByText("Hero · Media Split", { exact: true });
     const elementY = (await description.boundingBox())!.y;
     await inspector.getByRole("radio", { name: "Content", exact: true }).click();
@@ -257,4 +259,158 @@ test("inspector separates content and design, keeps its heading stable, and focu
       true,
     );
   }
+});
+
+test("soft controls preserve slider editing and distinguish action and bordered hovers", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/");
+  const preview = page.getByRole("button", { name: "Preview", exact: true });
+  await preview.hover();
+  await expect(preview).toHaveCSS("border-color", "rgb(0, 111, 206)");
+  await expect(preview).toHaveCSS("background-color", "rgb(245, 245, 245)");
+  await page.locator("[data-canvas-frame] [data-slot=media]").first().click();
+  const inspector = page.getByRole("complementary", { name: "Inspector" });
+  await expect(inspector.getByRole("textbox", { name: "Layer name" })).toHaveCount(0);
+  const linked = inspector.getByRole("button", { name: "Edit corner radii separately" });
+  await linked.hover();
+  await expect(linked).toHaveCSS("border-color", "rgb(0, 111, 206)");
+  await expect(linked).toHaveCSS("background-color", "rgb(245, 245, 245)");
+  const range = inspector.getByRole("slider", { name: "Opacity", exact: true });
+  await expect(range).toHaveCSS("height", "36px");
+  await range.focus();
+  await range.press("ArrowLeft");
+  await expect(inspector.getByRole("textbox", { name: "Opacity value", exact: true })).toHaveValue(
+    "95",
+  );
+  await page.keyboard.press("Escape");
+  const reset = inspector.getByRole("button", { name: "Reset all design changes", exact: true });
+  await reset.hover();
+  await expect(reset).toHaveCSS("border-color", "rgba(0, 0, 0, 0)");
+  await expect(reset).toHaveCSS("color", "rgb(148, 112, 0)");
+  await reset.click();
+  const remove = inspector.getByRole("button", { name: "Delete Media Split", exact: true });
+  await remove.hover();
+  await expect(remove).toHaveCSS("border-color", "rgba(0, 0, 0, 0)");
+  await expect(remove).toHaveCSS("color", "rgb(180, 35, 50)");
+  await page.locator("[data-canvas-frame] [data-slot=media]").first().click();
+  await expect(inspector.getByRole("textbox", { name: "Opacity value", exact: true })).toHaveValue(
+    "100",
+  );
+});
+
+for (const mode of ["light", "dark"] as const) {
+  test(`responsive panels, fit and menus stay accessible from small desktop to 4K in ${mode}`, async ({
+    page,
+  }, testInfo) => {
+    await page.emulateMedia({ colorScheme: mode, reducedMotion: "reduce" });
+    await page.goto("/");
+    const inspector = page.getByRole("complementary", { name: "Inspector" });
+    const toolbar = page.getByRole("toolbar", { name: "Canvas", exact: true });
+    const frame = page.locator("[data-canvas-frame]");
+    for (const [width, height] of [
+      [1024, 600],
+      [1024, 768],
+      [1280, 720],
+      [1440, 900],
+      [1920, 1080],
+      [2560, 1440],
+      [3840, 2160],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await expect(inspector).toBeVisible();
+      const panel = (await inspector.boundingBox())!;
+      expect(panel.x + panel.width).toBeLessThanOrEqual(width);
+      expect(panel.y + panel.height).toBeLessThanOrEqual(height);
+      const bar = (await toolbar.boundingBox())!;
+      expect(bar.x + bar.width).toBeLessThanOrEqual(panel.x);
+      expect(bar.x).toBeGreaterThanOrEqual(0);
+      await toolbar.getByRole("button", { name: "Fit to screen", exact: true }).click();
+      await expect(page.locator("[data-editor-canvas]")).not.toHaveAttribute("data-moving", "");
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const surface = document.querySelector("[data-editor-canvas]")!.getBoundingClientRect();
+            const panel = document.querySelector('[aria-label="Inspector"]')!.getBoundingClientRect();
+            const bounds = document.querySelector("[data-canvas-frame]")!.getBoundingClientRect();
+            return Math.abs(bounds.x + bounds.width / 2 - (surface.x + panel.x - 8) / 2);
+          }),
+        )
+        .toBeLessThan(1);
+      await expect
+        .poll(async () => {
+          const canvasFrame = (await frame.boundingBox())!;
+          return canvasFrame.x + canvasFrame.width <= panel.x;
+        })
+        .toBe(true);
+      const baseline = width <= 1920 ? "14px" : width === 3840 ? "16px" : undefined;
+      if (baseline)
+        await expect(page.getByRole("button", { name: "Export", exact: true })).toHaveCSS(
+          "font-size",
+          baseline,
+        );
+      await page.getByRole("radio", { name: "Add", exact: true }).click();
+      await page
+        .getByRole("navigation", { name: "Block categories" })
+        .getByRole("button", { name: /^Hero/ })
+        .click();
+      const flyout = page.getByRole("complementary", { name: "Hero", exact: true });
+      const picker = (await flyout.boundingBox())!;
+      expect(picker.x + picker.width).toBeLessThanOrEqual(panel.x);
+      expect(picker.y + picker.height).toBeLessThanOrEqual(height);
+      expect(await flyout.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      await page.screenshot({ path: testInfo.outputPath(`${mode}-${width}x${height}.png`) });
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: "AI", exact: true }).click();
+      const dialog = page.getByRole("dialog");
+      const box = (await dialog.boundingBox())!;
+      expect(box.y + box.height).toBeLessThanOrEqual(height);
+      await dialog.getByRole("button", { name: "Close", exact: true }).click();
+    }
+  });
+}
+
+test("2x pixel density keeps desktop chrome dimensions and dark accent contrast", async ({
+  browser,
+}) => {
+  const samples = [];
+  for (const deviceScaleFactor of [1, 2]) {
+    const context = await browser.newContext({
+      viewport: { width: 1920, height: 1080 },
+      deviceScaleFactor,
+      colorScheme: "dark",
+      reducedMotion: "reduce",
+    });
+    const page = await context.newPage();
+    await page.goto("http://localhost:3000/");
+    await expect(page.locator("[data-canvas-frame]")).toBeVisible();
+    const button = page.getByRole("button", { name: "Export", exact: true });
+    samples.push(
+      await button.evaluate((el) => {
+        const css = getComputedStyle(el);
+        return [css.fontSize, css.height, css.backgroundColor, css.color];
+      }),
+    );
+    const contrast = await button.evaluate((el) => {
+      const css = getComputedStyle(el);
+      const luminance = (color: string) => {
+        const values = color
+          .match(/[\d.]+/g)!
+          .slice(0, 3)
+          .map(Number)
+          .map((value) => {
+            const channel = value / 255;
+            return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+          });
+        return values[0] * 0.2126 + values[1] * 0.7152 + values[2] * 0.0722;
+      };
+      const a = luminance(css.color),
+        b = luminance(css.backgroundColor);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    });
+    expect(contrast).toBeGreaterThanOrEqual(4.5);
+    await context.close();
+  }
+  expect(samples[0]).toEqual(samples[1]);
 });

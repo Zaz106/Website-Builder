@@ -18,7 +18,7 @@ import { Moon, RotateCcw, Sun } from "lucide-react";
 import { useEditorStore } from "../store/editorStore";
 import { dispatch, useProject, useProjectStore } from "../store/projectStore";
 import { ColorInput } from "../ui/ColorInput";
-import { Button, Field, Group, Segmented, Slider, Toggle } from "../ui/controls";
+import { Button, Field, Group, ResetButton, Segmented, Slider, Toggle } from "../ui/controls";
 import { Select, type SelectOption } from "../ui/Select";
 import styles from "./inspector.module.css";
 import { ElementFields, InheritAside } from "./StyleControls";
@@ -37,7 +37,7 @@ const SITE_OMIT: readonly ElementProp[] = ["focal"];
 const FONT_OPTIONS: SelectOption[] = FONTS.map((f) => ({
   value: f.name,
   label: f.name,
-  style: { fontFamily: `"${f.name}", ${f.category}`, fontSize: 14 },
+  style: { fontFamily: `"${f.name}", ${f.category}`, fontSize: "var(--editor-text-size)" },
 }));
 
 const CONFIRM_MS = 3000;
@@ -244,9 +244,7 @@ export function SiteSettings() {
               defaultOpen={false}
               aside={
                 count > 0 && (
-                  <button
-                    type="button"
-                    className={styles.reset}
+                  <ResetButton
                     onClick={() =>
                       dispatch({
                         type: "theme.update",
@@ -261,7 +259,7 @@ export function SiteSettings() {
                     }
                   >
                     Reset
-                  </button>
+                  </ResetButton>
                 )
               }
             >
