@@ -79,7 +79,10 @@ export function createCamera(store: {
   // Reconcile pending observer notifications before starting a camera action.
   function syncSize() {
     const next = area();
-    if (previousArea && (next.width !== previousArea.width || next.height !== previousArea.height)) {
+    if (
+      previousArea &&
+      (next.width !== previousArea.width || next.height !== previousArea.height)
+    ) {
       const dx = (next.width - previousArea.width) / 2;
       const dy = (next.height - previousArea.height) / 2;
       const current = read();
@@ -242,12 +245,19 @@ export function createCamera(store: {
     },
 
     /** Fit a width into the visible area, top-aligned (the page: it scrolls down). */
-    fit(contentWidth: number, animate: boolean) {
+    fit(contentWidth: number, animate: boolean, contentTop = 0, contentLeft = 0) {
       syncSize();
       const { width } = area();
       if (!width) return;
       const zoom = clampZoom(Math.min(1, (width - FIT_PADDING * 2) / contentWidth));
-      moveTo({ x: (width - contentWidth * zoom) / 2, y: FIT_TOP, zoom }, animate);
+      moveTo(
+        {
+          x: (width - contentWidth * zoom) / 2 - contentLeft * zoom,
+          y: FIT_TOP - contentTop * zoom,
+          zoom,
+        },
+        animate,
+      );
     },
 
     /** Fit a whole box (in world coordinates) into the visible area, centred. */
@@ -268,18 +278,39 @@ export function createCamera(store: {
       );
     },
 
-    /** Scroll vertically so a region (in world coordinates) is on screen. */
-    reveal(top: number, height: number) {
-      const current = read();
+    /** Reveal a region vertically and centre its page when a horizontal position is supplied. */
+    reveal(top: number, height: number, left?: number, contentWidth = 0) {
+      // Revealing a page during a zoom animation must retain its requested zoom.
+      const current =
+        tween?.to ??
+        (chase
+          ? {
+              x: chase.anchor.x - chase.world.x * chase.target,
+              y: chase.anchor.y - chase.world.y * chase.target,
+              zoom: chase.target,
+            }
+          : read());
       const { height: visible } = area();
       const screenTop = current.y + top * current.zoom;
       const screenBottom = screenTop + height * current.zoom;
-      if (screenTop >= REVEAL_MARGIN / 2 && screenBottom <= visible - REVEAL_MARGIN) return;
+      const availableWidth = area().width;
+      const screenLeft = current.x + (left ?? 0) * current.zoom;
+
+      const moveX =
+        left !== undefined &&
+        Math.abs(screenLeft - (availableWidth - contentWidth * current.zoom) / 2) > 1;
+      const x = moveX
+        ? (availableWidth - contentWidth * current.zoom) / 2 - left! * current.zoom
+        : current.x;
+      if (screenTop >= REVEAL_MARGIN / 2 && screenBottom <= visible - REVEAL_MARGIN) {
+        if (moveX) moveTo({ ...current, x }, true);
+        return;
+      }
       const fits = height * current.zoom <= visible - REVEAL_MARGIN * 2;
       const y = fits
         ? visible / 2 - (top + height / 2) * current.zoom
         : REVEAL_MARGIN - top * current.zoom;
-      moveTo({ ...current, y }, true);
+      moveTo({ ...current, x, y }, true);
     },
   };
   return controller;

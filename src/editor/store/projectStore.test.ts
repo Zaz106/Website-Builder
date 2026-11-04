@@ -2,12 +2,33 @@ import { registry } from "@/blocks/registry";
 import { createProject } from "@/core/project";
 import { beforeEach, describe, expect, it } from "vitest";
 import { useProjectStore } from "./projectStore";
+import type { Command } from "@/core/commands";
 
 const store = () => useProjectStore.getState();
 const heroId = () => store().project!.pages[0].sections[1].id;
 
 describe("project store history", () => {
   beforeEach(() => store().load(createProject(registry)));
+
+  it("rejects malformed runtime commands atomically at normal dispatch", () => {
+    const before = store().project;
+    expect(
+      store().dispatch([
+        { type: "project.rename", name: "Discarded" },
+        { type: "page.add", name: "Bad", pageId: "bad/id" } as Command,
+      ]),
+    ).toBe(false);
+    expect(store().project).toBe(before);
+    expect(store().past).toHaveLength(0);
+    expect(
+      store().dispatch({
+        type: "section.updateProps",
+        sectionId: heroId(),
+        props: null,
+      } as unknown as Command),
+    ).toBe(false);
+    expect(store().dispatch({ type: "project.reset" })).toBe(true);
+  });
 
   it("undoes and redoes a command", () => {
     const before = store().project;

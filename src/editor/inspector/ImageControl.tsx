@@ -6,6 +6,7 @@ import { useProjectStore } from "../store/projectStore";
 import { Button, Field, TextInput } from "../ui/controls";
 import { ImageUpload, useImagePreview } from "./ImageUpload";
 import styles from "./inspector.module.css";
+import { Select } from "../ui/Select";
 
 /** Image field: upload from the computer (click or drop on the preview) or paste a URL. */
 export function ImageControl({
@@ -20,6 +21,7 @@ export function ImageControl({
   const assetId = assetIdOf(value.src);
   const asset = useProjectStore((s) => (assetId ? s.project?.assets[assetId] : undefined));
   const preview = useImagePreview(value.src);
+  const assets = useProjectStore((s) => s.project?.assets);
 
   return (
     <Field
@@ -34,6 +36,19 @@ export function ImageControl({
       }
     >
       <div className={styles.stack}>
+        <Select
+          aria-label={`${field.label} from Library`}
+          value={assetId ?? ""}
+          options={[
+            { value: "", label: "Choose a Library image" },
+            ...Object.values(assets ?? {})
+              .filter((a) => a.type === "image")
+              .map((a) => ({ value: a.id, label: a.filename })),
+          ]}
+          onChange={(id) => {
+            if (id) onChange({ ...value, src: assetRef(id) });
+          }}
+        />
         <ImageUpload
           preview={preview}
           onUpload={(uploaded) =>

@@ -5,7 +5,7 @@
 > **Implementation status:** the baseline, focused element editing, v4 repeater identity,
 > infrastructure corrections and regression gates described here are complete. The inferred
 > LMSC/Luxe ports were removed after owner review and legacy discovery was restored. The next work is the editor-only
-> [flat redesign plan](../FLAT_EDITOR_PLAN.md).
+> [flat redesign plan](FLAT_EDITOR_PLAN.md).
 
 ## Decision and scope
 

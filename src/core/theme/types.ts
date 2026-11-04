@@ -27,14 +27,7 @@ export type FontPair = {
  * styles its own elements. The role decides which controls exist (see `slots.ts`).
  */
 export type ElementRole =
-  | "heading"
-  | "subheading"
-  | "body"
-  | "pill"
-  | "link"
-  | "button"
-  | "card"
-  | "image";
+  "heading" | "subheading" | "body" | "pill" | "link" | "button" | "card" | "image";
 
 /** Style values for one role or element, keyed by the props in `ELEMENT_PROPS`. */
 export type ElementStyle = Record<string, string | number | number[]>;
@@ -49,6 +42,19 @@ export type SiteLayout = { width?: number; spacing?: number };
  * `styles` only holds what the user (or a kit) set; anything unset keeps the block's own design.
  */
 export type SiteTheme = {
+  brand?: {
+    logos: { light: { src: string; alt: string }; dark: { src: string; alt: string } };
+    families: string[];
+    fontWeights?: Record<string, number[]>;
+    activeThemeId?: string;
+    themes?: {
+      id: string;
+      name: string;
+      palettes: Record<ColorMode, PaletteColors>;
+      fonts: FontPair;
+    }[];
+    schemes: { id: string; name: string; palettes: Record<ColorMode, PaletteColors> }[];
+  };
   mode: ColorMode;
   /** One palette per mode; the site shows `palettes[mode]` */
   palettes: Record<ColorMode, PaletteColors>;
@@ -90,6 +96,7 @@ export type SectionLayout = { width?: number; spaceTop?: number; spaceBottom?: n
  * the responsive system with arbitrary CSS: every key is declared in a registry with its bounds.
  */
 export type SectionOverrides = {
+  scheme?: string;
   background?: SectionBackground;
   layout?: SectionLayout;
   /** Styles for the named elements (slots) the block declares */

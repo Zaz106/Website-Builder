@@ -3,6 +3,7 @@ import { applyCommand, CommandError, type Command } from "@/core/commands";
 import type { ProjectDocument } from "@/core/project";
 import { applyPatches, enablePatches, produceWithPatches, type Patch } from "immer";
 import { create } from "zustand";
+import { useEditorStore } from "./editorStore";
 
 enablePatches();
 
@@ -43,6 +44,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => ({
   load: (project) => set({ project, past: [], future: [], lastError: null }),
 
   dispatch: (command, options = {}) => {
+    if (useEditorStore.getState().workspaceBusy) return false;
     const { project, past } = get();
     if (!project) return false;
     const commands = Array.isArray(command) ? command : [command];
@@ -90,6 +92,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => ({
   },
 
   undo: () => {
+    if (useEditorStore.getState().workspaceBusy) return;
     const { project, past, future } = get();
     const entry = past[past.length - 1];
     if (!project || !entry) return;
@@ -101,6 +104,7 @@ export const useProjectStore = create<ProjectState>()((set, get) => ({
   },
 
   redo: () => {
+    if (useEditorStore.getState().workspaceBusy) return;
     const { project, past, future } = get();
     const entry = future[0];
     if (!project || !entry) return;

@@ -12,7 +12,7 @@ import {
 } from "./assets";
 import { createProject } from "./factory";
 import { migrateProject } from "./migrate";
-import type { Asset } from "./types";
+import type { ImageAsset as Asset } from "./types";
 
 /** A real 1×1 PNG */
 const PNG_1PX =
@@ -119,7 +119,7 @@ describe("asset.add", () => {
     expect(commandSchema.safeParse({ type: "asset.add", asset: asset() }).success).toBe(true);
   });
 
-  it("drops invalid and unused images when a project loads", () => {
+  it("drops invalid images and retains unused Library images when a project loads", () => {
     const project = createProject(registry);
     const section = project.pages[0].sections[1];
     project.assets = {
@@ -131,7 +131,7 @@ describe("asset.add", () => {
     expect(collectAssetRefs(project.pages[0].sections)).toEqual(new Set(["used"]));
 
     const loaded = migrateProject(structuredClone(project), registry);
-    expect(Object.keys(loaded.project.assets)).toEqual(["used"]);
+    expect(Object.keys(loaded.project.assets)).toEqual(["used", "unused"]);
     expect(loaded.warnings.some((w) => w.includes("failed validation"))).toBe(true);
     expect(pruneAssets(loaded.project)).toEqual({ invalid: 0, unused: 0 });
   });

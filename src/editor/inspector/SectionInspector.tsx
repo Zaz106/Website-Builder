@@ -339,6 +339,18 @@ function DesignTab({
         />
       )}
       <Group title="Block">
+        {!!theme.brand?.schemes.length && (
+          <Field label="Colour scheme">
+            <Select
+              value={overrides.scheme ?? ""}
+              options={[
+                { value: "", label: "Site default" },
+                ...theme.brand.schemes.map((s) => ({ value: s.id, label: s.name })),
+              ]}
+              onChange={(scheme) => setOverrides({ ...overrides, scheme: scheme || undefined })}
+            />
+          </Field>
+        )}
         <LayoutCard content={content} definition={definition} />
         <FieldList section={section} content={content} definition={definition} fields={fields} />
         <div className={styles.buttonRow}>

@@ -342,7 +342,7 @@ function LinkList({
           <button
             type="button"
             className={styles.link}
-            data-broken={(link.kind === "page" && link.broken) || undefined}
+            data-broken={link.broken || undefined}
             data-link-to={
               link.kind === "page" && !link.broken && link.pageId !== from ? link.pageId : undefined
             }

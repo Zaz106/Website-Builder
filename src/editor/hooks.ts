@@ -6,6 +6,8 @@ import { useEffect } from "react";
 import { activeCamera } from "./canvas/camera";
 import { useEditorStore } from "./store/editorStore";
 import { dispatch, useProject, useProjectStore } from "./store/projectStore";
+import { copySelection, pasteSelection } from "./persistence/clipboard";
+import { flushAutosave } from "./persistence/useAutosave";
 
 /** The page shown on the canvas; falls back to the first page if the active one disappeared (undo). */
 export function useActivePage(): PageDocument {
@@ -46,6 +48,8 @@ export function useShortcuts() {
       const mod = e.metaKey || e.ctrlKey;
       const editor = useEditorStore.getState();
       const { undo, redo, project } = useProjectStore.getState();
+      if ((e.target as HTMLElement)?.closest?.("dialog")) return;
+      if (editor.workspaceBusy || editor.workspaceDialog || editor.aiDialogOpen) return;
 
       if (mod && e.key.toLowerCase() === "z" && !isTyping(e.target)) {
         e.preventDefault();
@@ -58,6 +62,12 @@ export function useShortcuts() {
         redo();
         return;
       }
+      if (mod && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        void flushAutosave().catch((error) => editor.showToast(error.message, "error"));
+        return;
+      }
+      if (!["canvas", "flow"].includes(editor.view)) return;
       if (mod && (e.key === "=" || e.key === "+")) {
         e.preventDefault();
         activeCamera().zoomIn();
@@ -82,6 +92,16 @@ export function useShortcuts() {
         return;
       }
       if (isTyping(e.target)) return;
+      if (mod && e.key.toLowerCase() === "c") {
+        e.preventDefault();
+        copySelection();
+        return;
+      }
+      if (mod && e.key.toLowerCase() === "v") {
+        e.preventDefault();
+        pasteSelection();
+        return;
+      }
       if (selection?.kind !== "section" || !project) return;
       // Section shortcuts must never delete or duplicate the parent while editing an element.
       if (selection.slot) return;

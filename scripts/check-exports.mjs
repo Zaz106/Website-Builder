@@ -21,3 +21,7 @@ for (const target of ["next", "vite"]) {
   npm(["install", "--no-audit", "--no-fund"], cwd);
   npm(["run", "build"], cwd);
 }
+const navigation = spawnSync(process.execPath, ["scripts/check-export-navigation.mjs"], {
+  stdio: "inherit",
+});
+if (navigation.status !== 0) process.exit(navigation.status ?? 1);

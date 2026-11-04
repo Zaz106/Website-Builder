@@ -17,10 +17,10 @@ export type Selection =
   | { kind: "page"; id: string }
   | null;
 
-export type LeftTab = "pages" | "layers" | "add";
+export type LeftTab = "pages" | "layers" | "styles" | "add" | "media";
 
 /** The main area: the page canvas, or the site's flow (pages and how they connect). */
-export type MainView = "canvas" | "flow";
+export type MainView = "brief" | "canvas" | "flow" | "styles" | "settings";
 
 /** Design comes first: it's iterated on, while content is usually written once. */
 export type InspectorTab = "design" | "content";
@@ -35,14 +35,15 @@ export type Camera = { x: number; y: number; zoom: number };
  * selected section for another variant of the same type.
  */
 export type BlockPicker =
-  | { mode: "insert"; category: string | null; query: string }
-  | { mode: "replace" }
-  | null;
+  { mode: "insert"; category: string | null; query: string } | { mode: "replace" } | null;
 
 export const ZOOM_MIN = 0.1;
 export const ZOOM_MAX = 4;
 
 type EditorState = {
+  workspaceBusy: boolean;
+  clipboardAvailable: boolean;
+  leftCollapsed: boolean;
   activePageId: string | null;
   selection: Selection;
   hoveredSectionId: string | null;
@@ -64,11 +65,13 @@ type EditorState = {
   fitRequest: number;
   /** A section the canvas should scroll into view once it has been laid out */
   revealSectionId: string | null;
+  revealPageId: string | null;
   saveStatus: SaveStatus;
   /** When the last save finished; drives the header's transient "Saved" confirmation */
   lastSavedAt: number | null;
   aiBusy: boolean;
   aiDialogOpen: boolean;
+  workspaceDialog: "account" | "upgrade" | "manage" | "help" | "share" | "notes" | null;
   toast: { id: number; message: string; tone: "info" | "error" } | null;
 
   setActivePage: (id: string) => void;
@@ -92,6 +95,7 @@ type EditorState = {
   setSaveStatus: (status: SaveStatus) => void;
   setAiBusy: (busy: boolean) => void;
   setAiDialogOpen: (open: boolean) => void;
+  setWorkspaceDialog: (dialog: EditorState["workspaceDialog"]) => void;
   showToast: (message: string, tone?: "info" | "error") => void;
   dismissToast: () => void;
 };
@@ -99,6 +103,9 @@ type EditorState = {
 export const clampZoom = (zoom: number) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoom));
 
 export const useEditorStore = create<EditorState>()((set) => ({
+  workspaceBusy: false,
+  clipboardAvailable: false,
+  leftCollapsed: false,
   activePageId: null,
   selection: null,
   hoveredSectionId: null,
@@ -114,22 +121,25 @@ export const useEditorStore = create<EditorState>()((set) => ({
   previewStates: {},
   fitRequest: 0,
   revealSectionId: null,
+  revealPageId: null,
   saveStatus: "saved",
   lastSavedAt: null,
   aiBusy: false,
   aiDialogOpen: false,
+  workspaceDialog: null,
   toast: null,
 
   setActivePage: (id) =>
     set((s) =>
       s.activePageId === id
-        ? { selection: null, hoveredSectionId: null }
+        ? { selection: null, hoveredSectionId: null, revealPageId: id }
         : {
             activePageId: id,
             selection: null,
             hoveredSectionId: null,
             blockPicker: s.blockPicker?.mode === "replace" ? null : s.blockPicker,
-            fitRequest: s.fitRequest + 1,
+            revealSectionId: null,
+            revealPageId: id,
           },
     ),
   select: (selection, options) =>
@@ -137,7 +147,8 @@ export const useEditorStore = create<EditorState>()((set) => ({
       selection,
       revealSectionId:
         options?.reveal && selection?.kind === "section" ? selection.id : s.revealSectionId,
-      blockPicker: s.blockPicker?.mode === "replace" && selection?.kind !== "section" ? null : s.blockPicker,
+      blockPicker:
+        s.blockPicker?.mode === "replace" && selection?.kind !== "section" ? null : s.blockPicker,
     })),
   hoverSection: (id) => set({ hoveredSectionId: id }),
   setDraggingSection: (draggingSectionId) =>
@@ -152,7 +163,7 @@ export const useEditorStore = create<EditorState>()((set) => ({
   setViewport: (viewport) => set((s) => ({ viewport, fitRequest: s.fitRequest + 1 })),
   setCamera: (camera) => set({ camera }),
   setFlowCamera: (flowCamera) => set({ flowCamera }),
-  setView: (view) => set((s) => ({ view, blockPicker: view === "flow" ? null : s.blockPicker })),
+  setView: (view) => set((s) => ({ view, blockPicker: view !== "canvas" ? null : s.blockPicker })),
   setInteract: (interact) => set({ interact, hoveredSectionId: null }),
   setPreviewState: (sectionId, state, value) =>
     set((s) => {
@@ -170,6 +181,7 @@ export const useEditorStore = create<EditorState>()((set) => ({
     set(saveStatus === "saved" ? { saveStatus, lastSavedAt: Date.now() } : { saveStatus }),
   setAiBusy: (aiBusy) => set({ aiBusy }),
   setAiDialogOpen: (aiDialogOpen) => set({ aiDialogOpen }),
+  setWorkspaceDialog: (workspaceDialog) => set({ workspaceDialog }),
   showToast: (message, tone = "info") => set({ toast: { id: Date.now(), message, tone } }),
   dismissToast: () => set({ toast: null }),
 }));

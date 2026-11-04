@@ -8,7 +8,7 @@ import {
   sniffImageType,
   STORED_IMAGE_TYPES,
   UPLOAD_IMAGE_TYPES,
-  type Asset,
+  type ImageAsset,
   type ProjectDocument,
   type StoredImageType,
   type UploadImageType,
@@ -32,7 +32,7 @@ export class UploadError extends Error {}
  * decoded pixels: they're redrawn onto a canvas and re-encoded, so metadata (GPS, camera info),
  * trailing payloads and polyglot tricks never reach the document.
  */
-export async function importImage(file: File, project: ProjectDocument): Promise<Asset> {
+export async function importImage(file: File, project: ProjectDocument): Promise<ImageAsset> {
   if (!(file.type in UPLOAD_IMAGE_TYPES))
     throw new UploadError("Only PNG, JPEG, WebP, GIF or SVG images can be uploaded.");
   if (file.size === 0) throw new UploadError("That file is empty.");
@@ -58,7 +58,7 @@ export async function importImage(file: File, project: ProjectDocument): Promise
   const bitmap = await decode(bytes, type);
   try {
     const encoded = await reencode(bitmap);
-    const asset: Asset = {
+    const asset: ImageAsset = {
       id: createId("img"),
       type: "image",
       filename: sanitizeFilename(file.name, STORED_IMAGE_TYPES[encoded.mimeType]),
@@ -79,7 +79,11 @@ export async function importImage(file: File, project: ProjectDocument): Promise
   }
 }
 
-async function importSvg(bytes: Uint8Array, file: File, project: ProjectDocument): Promise<Asset> {
+async function importSvg(
+  bytes: Uint8Array,
+  file: File,
+  project: ProjectDocument,
+): Promise<ImageAsset> {
   const document = new DOMParser().parseFromString(
     new TextDecoder().decode(bytes),
     "image/svg+xml",
@@ -107,7 +111,7 @@ async function importSvg(bytes: Uint8Array, file: File, project: ProjectDocument
     throw new UploadError("That SVG's dimensions are too large.");
   const blob = new Blob([new XMLSerializer().serializeToString(root)], { type: "image/svg+xml" });
   const src = await toDataUrl(blob);
-  const asset: Asset = {
+  const asset: ImageAsset = {
     id: createId("img"),
     type: "image",
     filename: sanitizeFilename(file.name, "svg"),

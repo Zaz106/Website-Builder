@@ -2,11 +2,21 @@
 
 import { pagePath } from "@/core/project";
 import { OpenAI } from "@lobehub/icons";
-import { Check, CloudOff, Download, Eye, Loader2, Moon, Sun, Sparkles } from "lucide-react";
+import {
+  Check,
+  CloudOff,
+  Download,
+  Eye,
+  Loader2,
+  Moon,
+  Sun,
+  Settings2,
+  Share2,
+} from "lucide-react";
 import { useState } from "react";
 import { downloadExport, type ExportTarget } from "../export/downloadExport";
 import { useActivePage } from "../hooks";
-import { repository } from "../persistence/repository";
+import { flushAutosave } from "../persistence/useAutosave";
 import { useEditorStore } from "../store/editorStore";
 import { dispatch, useProject } from "../store/projectStore";
 import { Button, Menu, Segmented } from "../ui/controls";
@@ -20,12 +30,19 @@ export function Header() {
   const page = useActivePage();
   const aiBusy = useEditorStore((s) => s.aiBusy);
   const view = useEditorStore((s) => s.view);
+  const aiOpen = useEditorStore((s) => s.aiDialogOpen);
   const setView = useEditorStore((s) => s.setView);
   const [exporting, setExporting] = useState<ExportTarget | null>(null);
 
   const openPreview = async () => {
-    await repository.save(project);
-    window.open(`/preview?page=${encodeURIComponent(pagePath(page))}`, "_blank");
+    const preview = window.open("about:blank", "_blank");
+    try {
+      await flushAutosave();
+      if (preview) preview.location.href = `/preview?page=${encodeURIComponent(pagePath(page))}`;
+    } catch (error) {
+      preview?.close();
+      useEditorStore.getState().showToast((error as Error).message, "error");
+    }
   };
 
   const runExport = async (target: ExportTarget) => {
@@ -53,11 +70,18 @@ export function Header() {
       <div className={styles.headerCenter}>
         <Segmented
           label="View"
-          value={view}
-          onChange={setView}
+          value={aiOpen ? "ai" : view === "styles" || view === "settings" ? "canvas" : view}
+          onChange={(next: "brief" | "canvas" | "flow" | "ai") => {
+            if (next === "ai") {
+              setView("canvas");
+              useEditorStore.getState().setAiDialogOpen(true);
+            } else setView(next);
+          }}
           options={[
+            { value: "brief", label: "Brief", title: "The direction for this site" },
             { value: "canvas", label: "Canvas", title: "What the site looks like" },
             { value: "flow", label: "Flow", title: "How pages connect and what blocks do" },
+            { value: "ai", label: aiBusy ? "Editing…" : "AI", title: "Edit your site with AI" },
           ]}
         />
       </div>
@@ -65,7 +89,6 @@ export function Header() {
       <div className={styles.headerRight}>
         <Button
           icon
-          variant="ghost"
           onClick={toggleTheme}
           aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
           title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
@@ -76,12 +99,27 @@ export function Header() {
             <Moon size={16} aria-hidden="true" />
           )}
         </Button>
-        <Button disabled={aiBusy} onClick={() => useEditorStore.getState().setAiDialogOpen(true)}>
-          {aiBusy ? <Loader2 size={14} className="editor-spin" /> : <Sparkles size={14} />}
-          AI
+        <Button
+          icon
+          aria-label="Site settings"
+          title="Site settings"
+          onClick={() => {
+            useEditorStore.getState().select(null);
+            setView("settings");
+          }}
+        >
+          <Settings2 size={16} />
         </Button>
-        <Button onClick={openPreview}>
-          <Eye size={14} /> Preview
+        <Button
+          icon
+          aria-label="Share site"
+          title="Share site"
+          onClick={() => useEditorStore.getState().setWorkspaceDialog("share")}
+        >
+          <Share2 size={16} />
+        </Button>
+        <Button icon aria-label="Preview" title="Preview" onClick={openPreview}>
+          <Eye size={16} />
         </Button>
         <Menu
           trigger={({ toggle }) => (

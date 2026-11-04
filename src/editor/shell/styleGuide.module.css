@@ -1,0 +1,387 @@
+.panelSection {
+  padding: 16px;
+  border-bottom: 1px solid var(--editor-border);
+}
+.panelSection h3 {
+  margin: 0 0 12px;
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+.themeGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.themeCard,
+.addCard,
+.schemeCard {
+  border: 1px solid var(--editor-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--editor-text);
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  min-width: 0;
+}
+.themeCard:hover,
+.addCard:hover,
+.schemeCard:hover {
+  border-color: var(--editor-select);
+}
+.themeCard[data-active] {
+  border-color: var(--editor-accent);
+  background: var(--editor-accent-soft);
+}
+.themeCard {
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.cardName {
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.themeAa {
+  font-size: 30px;
+  line-height: 1.2;
+}
+.swatches {
+  display: flex;
+  height: 20px;
+  width: 36px;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--editor-border);
+}
+.swatches i {
+  flex: 1;
+}
+.addCard {
+  display: flex;
+  min-height: 104px;
+  align-items: center;
+  justify-content: center;
+  color: var(--editor-text-faint);
+}
+.addCard:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.brandRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin-top: 12px;
+  border: 1px solid var(--editor-border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--editor-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.brandRow:hover {
+  background: var(--editor-hover);
+}
+.brandRow > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.brandRow strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.brandRow small {
+  font-size: 11px;
+  color: var(--editor-text-muted);
+}
+.brandIcon {
+  width: 40px;
+  border: 1px solid var(--editor-border);
+  border-radius: 6px;
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+}
+.brandIcon .swatches {
+  width: 100%;
+  height: 12px;
+  border-radius: 0;
+}
+.sectionToggle {
+  padding: 0;
+  margin: 0 0 16px;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--editor-text);
+  text-transform: uppercase;
+  font: 500 11px var(--editor-font);
+  cursor: pointer;
+}
+.sectionToggle span {
+  flex: 1;
+  text-align: left;
+}
+.schemeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.schemeCard > span:last-child {
+  display: block;
+  padding: 8px;
+  font-size: 11px;
+}
+.palettePreview {
+  display: flex;
+  padding: 8px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 66px;
+}
+.palettePreview > span {
+  font-size: 24px;
+  font-weight: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-left: 6px;
+}
+.palettePreview > span i {
+  height: 4px;
+  border-radius: 1px;
+  width: 28px;
+}
+.paletteTile {
+  width: 44px;
+  height: 46px;
+  border-radius: 4px;
+  border: 1px solid #8885;
+}
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--editor-panel);
+  color: var(--editor-text);
+}
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.dialog::backdrop {
+  background: var(--editor-panel);
+}
+.guideHeader {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--editor-border);
+  flex-shrink: 0;
+}
+.guideHeader h1 {
+  margin: 0;
+  font: 500 17px var(--editor-font);
+}
+.guideHeader > span {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--editor-text-muted);
+}
+.guideBody {
+  min-height: 0;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+}
+.guideControls {
+  overflow: auto;
+  border-right: 1px solid var(--editor-border);
+}
+.guideTabs {
+  display: flex;
+  gap: 8px;
+  padding: 16px;
+  border-bottom: 1px solid var(--editor-border);
+}
+.guideTabs button {
+  flex: 1;
+  padding: 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--editor-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.guideTabs button[aria-pressed="true"] {
+  background: var(--editor-active);
+  color: var(--editor-text);
+}
+.guideTitle {
+  padding: 24px 24px 0;
+}
+.guideTitle h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 500;
+}
+.guideTitle p,
+.guideNote {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--editor-text-muted);
+}
+.guideNote,
+.themeActions {
+  padding: 12px 24px;
+}
+.themeActions {
+  display: grid;
+  gap: 10px;
+}
+.guideControls :global([class*="workspaceContent"]) {
+  height: auto;
+  padding: 16px;
+  background: transparent;
+}
+.guideControls :global([class*="brandGrid"]) {
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+.guideControls details {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--editor-border);
+}
+.guideControls summary {
+  cursor: pointer;
+  padding-bottom: 8px;
+  font-weight: 500;
+}
+.guideControls h2 {
+  font-size: 15px;
+}
+.guideControls p {
+  color: var(--editor-text-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.guidePreview {
+  overflow: auto;
+  padding: clamp(32px, 5vw, 80px);
+}
+.previewEyebrow {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+.guidePreview > h2 {
+  font-size: clamp(38px, 4.4vw, 72px);
+  line-height: 1.08;
+  font-weight: 500;
+  margin: 24px 0;
+}
+.guidePreview > p {
+  max-width: 520px;
+  line-height: 1.7;
+  font-size: 15px;
+}
+.previewButtons {
+  display: flex;
+  gap: 12px;
+  margin: 28px 0 48px;
+}
+.previewButtons span {
+  padding: 12px 18px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.previewPalette {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+.previewPalette > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+}
+.previewPalette i {
+  display: block;
+  height: 72px;
+  border-radius: 6px;
+  border: 1px solid #8885;
+}
+.previewPalette strong {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+.previewPalette small {
+  font-size: 11px;
+  opacity: 0.7;
+}
+.typePreview {
+  margin-top: 48px;
+  border-top: 1px solid #8884;
+  padding-top: 24px;
+}
+.typePreview > span {
+  font-size: 12px;
+}
+.typePreview h3 {
+  margin: 24px 0;
+  font-size: 42px;
+  font-weight: 500;
+}
+.typePreview p {
+  font-size: 16px;
+  line-height: 1.7;
+}
+.typePreview small {
+  font-size: 11px;
+}
+@media (max-width: 1100px) {
+  .guideBody {
+    grid-template-columns: 320px minmax(0, 1fr);
+  }
+  .guideHeader {
+    gap: 16px;
+  }
+}
+
+.guideTabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--editor-panel);
+}

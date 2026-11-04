@@ -43,6 +43,7 @@ export default function HeroMedia({ id, content, theme }: BlockComponentProps<He
                   data-slot="primary"
                   className={`${ui.button} ${ui.primary}`}
                   href={primary.href || "#"}
+                  download={primary.download}
                   {...(primary.newTab ? { target: "_blank", rel: "noreferrer" } : {})}
                 >
                   {primary.label}
@@ -53,6 +54,7 @@ export default function HeroMedia({ id, content, theme }: BlockComponentProps<He
                   data-slot="secondary"
                   className={`${ui.button} ${ui.secondary}`}
                   href={secondary.href || "#"}
+                  download={secondary.download}
                   {...(secondary.newTab ? { target: "_blank", rel: "noreferrer" } : {})}
                 >
                   {secondary.label}

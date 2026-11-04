@@ -7,6 +7,17 @@ import { repository } from "./repository";
 import { createSaveQueue } from "./saveQueue";
 
 const SAVE_DELAY_MS = 400;
+let flushCurrent: (() => Promise<void>) | undefined;
+
+export async function flushAutosave() {
+  if (flushCurrent) await flushCurrent();
+  else {
+    const project = useProjectStore.getState().project;
+    if (project) await repository.save(project);
+  }
+  if (useEditorStore.getState().saveStatus === "error")
+    throw new Error("Project could not be saved. Retry before switching projects.");
+}
 
 /** Persists the project shortly after every change and reports progress in the header. */
 export function useAutosave() {
@@ -14,6 +25,10 @@ export function useAutosave() {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const { setSaveStatus } = useEditorStore.getState();
     let queue = createSaveQueue(repository.save.bind(repository), setSaveStatus);
+    flushCurrent = async () => {
+      clearTimeout(timer);
+      await queue.flush();
+    };
 
     const unsubscribe = useProjectStore.subscribe((state, prev) => {
       if (!state.project || state.project === prev.project) return;
@@ -26,7 +41,9 @@ export function useAutosave() {
       }
       queue.enqueue(state.project);
       clearTimeout(timer);
-      timer = setTimeout(() => { void queue.flush(); }, SAVE_DELAY_MS);
+      timer = setTimeout(() => {
+        void queue.flush();
+      }, SAVE_DELAY_MS);
     });
 
     const flush = () => {
@@ -42,6 +59,7 @@ export function useAutosave() {
 
     return () => {
       unsubscribe();
+      flushCurrent = undefined;
       clearTimeout(timer);
       queue.dispose();
       void queue.flush();

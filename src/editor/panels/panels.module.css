@@ -50,25 +50,6 @@
   text-decoration: line-through;
 }
 
-.item[data-drop="before"]::before,
-.item[data-drop="after"]::after {
-  content: "";
-  position: absolute;
-  left: 4px;
-  right: 4px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--editor-select);
-}
-
-.item[data-drop="before"]::before {
-  top: -1px;
-}
-
-.item[data-drop="after"]::after {
-  bottom: -1px;
-}
-
 .itemMain {
   display: flex;
   flex: 1;
@@ -120,36 +101,6 @@
 .item[data-selected] .itemActions,
 .itemActions[data-visible] {
   opacity: 1;
-}
-
-.grip {
-  display: inline-flex;
-  flex-shrink: 0;
-  width: 20px;
-  justify-content: center;
-  padding-left: 4px;
-  color: var(--editor-text-faint);
-  opacity: 0.7;
-  transition:
-    opacity 120ms ease,
-    color 120ms ease;
-}
-
-.item[data-draggable] .grip {
-  cursor: var(--cursor-grab);
-}
-
-.item[data-draggable]:hover .grip {
-  color: var(--editor-text-muted);
-  opacity: 1;
-}
-
-.item[data-dragging] {
-  opacity: 0.5;
-}
-
-.item[data-dragging] .grip {
-  cursor: var(--cursor-grabbing);
 }
 
 .emptyNote {
@@ -486,4 +437,143 @@
     top: 8px;
     bottom: 8px;
   }
+}
+
+.flyout[data-mode="replace"] {
+  left: auto;
+  right: var(--editor-gap);
+  width: var(--editor-inspector-width);
+  z-index: 16;
+}
+
+.layerElements {
+  display: grid;
+  padding: 4px 8px 8px;
+  gap: 2px;
+}
+.layerElements button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 7px 8px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--editor-radius);
+  color: var(--editor-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.layerElements button:hover {
+  background: var(--editor-hover);
+}
+.layerElements button[aria-pressed="true"] {
+  background: var(--editor-accent-soft);
+  color: var(--editor-accent);
+}
+.mediaLibrary {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.mediaCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--editor-border);
+  border-radius: 8px;
+}
+.mediaCard img {
+  max-width: 100%;
+  object-fit: contain;
+}
+.mediaLibrary input[type="file"] {
+  max-width: 100%;
+}
+
+.listHeader {
+  gap: 12px;
+  padding: 4px 4px 12px;
+}
+.listHeader > button {
+  flex-shrink: 0;
+}
+.contextSelect {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+}
+.contextSelect:hover {
+  border-color: transparent;
+  background: var(--editor-hover);
+}
+.mediaLibrary > button[aria-haspopup="listbox"] {
+  border: 0;
+  background: transparent;
+}
+
+.mediaLibrary .contextSelect {
+  flex: 0 0 auto;
+}
+.mediaLibrary > small {
+  color: var(--editor-text-faint);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.mediaLibrary details {
+  padding: 8px 0 12px;
+  border-bottom: 1px solid var(--editor-border);
+}
+.mediaLibrary summary {
+  cursor: pointer;
+  font-size: 12px;
+  padding-bottom: 8px;
+}
+.mediaLibrary details > input {
+  display: block;
+  margin-bottom: 10px;
+}
+.mediaLibrary details > button {
+  margin-top: 2px;
+}
+.mediaLibrary > div:has(> button[aria-haspopup="menu"]) > button {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+}
+
+.pageItemMain {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  column-gap: 8px;
+  row-gap: 3px;
+  padding: 8px;
+}
+.pageItemMain > svg,
+.pageItemMain > .itemIconSpacer {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  align-self: center;
+}
+.pageItemMain .itemName {
+  grid-column: 2;
+  grid-row: 1;
+  line-height: 1.3;
+}
+.pageItemMain .itemMeta {
+  display: block;
+  grid-column: 2;
+  grid-row: 2;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.3;
 }

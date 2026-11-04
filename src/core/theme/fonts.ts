@@ -46,20 +46,32 @@ export const LOCAL_FONT_FILES: Record<string, { file: string; weight: number }[]
 export function findFont(name: string): FontOption | undefined {
   return FONTS.find((f) => f.name === name);
 }
+export const isFontName = (name: unknown): name is string =>
+  typeof name === "string" && /^[A-Za-z][A-Za-z0-9 -]{0,79}$/.test(name);
 
 /** CSS font-family value with a sensible fallback. */
 export function fontStack(name: string): string {
+  if (!isFontName(name)) name = "Inter";
   const category = findFont(name)?.category ?? "sans-serif";
   const fallback = category === "serif" ? "Georgia, serif" : "system-ui, -apple-system, sans-serif";
   return `"${name}", ${fallback}`;
 }
 
 /** Google Fonts stylesheet URL for the given families, or null if none of them are Google fonts. */
-export function googleFontsHref(names: readonly string[]): string | null {
+export function googleFontsHref(
+  names: readonly string[],
+  weights: Record<string, number[]> = {},
+): string | null {
   const families = [...new Set(names)]
-    .map(findFont)
-    .filter((f): f is FontOption => f?.source === "google")
-    .map((f) => `family=${f.name.replace(/ /g, "+")}:wght@${f.weights.join(";")}`);
+    .filter(isFontName)
+    .filter((name) => findFont(name)?.source !== "local")
+    .map((name) => {
+      const font = findFont(name);
+      const available = [...new Set(weights[name] ?? font?.weights ?? [400])]
+        .filter((w) => Number.isInteger(w) && w >= 100 && w <= 900)
+        .sort((a, b) => a - b);
+      return `family=${encodeURIComponent(name).replace(/%20/g, "+")}:wght@${(available.length ? available : [400]).join(";")}`;
+    });
   return families.length
     ? `https://fonts.googleapis.com/css2?${families.join("&")}&display=swap`
     : null;
@@ -80,7 +92,7 @@ export function localFontFaceCss(names: readonly string[], urlPrefix = "/fonts/"
 export function collectFontNames(value: unknown, base: readonly string[] = []): string[] {
   const found = new Set(base);
   const visit = (node: unknown, key?: string) => {
-    if (key === "font" && typeof node === "string" && findFont(node)) found.add(node);
+    if (key === "font" && isFontName(node)) found.add(node);
     else if (Array.isArray(node)) node.forEach((item) => visit(item));
     else if (node && typeof node === "object")
       Object.entries(node).forEach(([childKey, child]) => visit(child, childKey));

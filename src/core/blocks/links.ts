@@ -34,7 +34,10 @@ export function parseLinkTarget(href: string): LinkTarget {
   const value = href.trim();
   if (!value || value === "#") return { kind: "none" };
   const page = PAGE_REF.exec(value);
-  if (page) return page[2] ? { kind: "page", pageId: page[1], sectionId: page[2] } : { kind: "page", pageId: page[1] };
+  if (page)
+    return page[2]
+      ? { kind: "page", pageId: page[1], sectionId: page[2] }
+      : { kind: "page", pageId: page[1] };
   if (/^mailto:/i.test(value)) return { kind: "email", address: value.slice(7) };
   if (/^tel:/i.test(value)) return { kind: "phone", number: value.slice(4) };
   return { kind: "external", url: value };
@@ -64,7 +67,11 @@ export function resolveHref(href: string, resolve?: LinkResolver): string {
 
 /** Builds a resolver from a site's pages: "/about", "/about#sec_1" or "#sec_1" on the same page. */
 export function pageLinkResolver(
-  pages: readonly { id: string; slug: string; sections?: readonly { id: string }[] }[],
+  pages: readonly {
+    id: string;
+    slug: string;
+    sections?: readonly { id: string; hidden?: boolean }[];
+  }[],
   currentPageId?: string,
 ): LinkResolver {
   return (pageId, sectionId) => {
@@ -72,7 +79,7 @@ export function pageLinkResolver(
     if (!page) return undefined;
     const path = page.slug ? `/${page.slug}` : "/";
     if (!sectionId) return path;
-    if (page.sections && !page.sections.some((s) => s.id === sectionId)) return path;
+    if (page.sections && !page.sections.some((s) => s.id === sectionId && !s.hidden)) return path;
     return page.id === currentPageId ? `#${sectionId}` : `${path}#${sectionId}`;
   };
 }

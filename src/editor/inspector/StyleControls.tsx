@@ -20,6 +20,7 @@ import { AlignCenter, AlignLeft, AlignRight, Link2, Unlink2 } from "lucide-react
 import { useState } from "react";
 import { FocalPoint } from "./FocalPoint";
 import styles from "./inspector.module.css";
+import { useProjectStore } from "../store/projectStore";
 
 /** A reset link when the value is set here, otherwise where the shown value comes from. */
 export function InheritAside({
@@ -64,6 +65,7 @@ export function ControlInput({
   property?: ElementProp;
   fonts?: FontPair;
 }) {
+  const families = useProjectStore((s) => s.project?.theme.brand?.families);
   const unequalCorners =
     Array.isArray(value) && value.length === 4 && value.some((corner) => corner !== value[0]);
   const [cornersIndependent, setCornersIndependent] = useState(unequalCorners);
@@ -73,7 +75,16 @@ export function ControlInput({
     case "enum":
       const options =
         property === "font" && fonts
-          ? control.options
+          ? (families
+              ? [
+                  { value: "heading", label: fonts.heading },
+                  { value: "body", label: fonts.body },
+                  ...[...new Set([...families, String(value)])]
+                    .filter((name) => name !== "heading" && name !== "body")
+                    .map((name) => ({ value: name, label: name })),
+                ]
+              : control.options
+            )
               .map((option) =>
                 option.value === "heading"
                   ? { ...option, label: fonts.heading }
@@ -88,7 +99,9 @@ export function ControlInput({
                   (option.label !== fonts.heading && option.label !== fonts.body),
               )
           : control.options;
-      return options.length <= SEGMENT_LIMIT && options.every((o) => o.label.length <= 8) ? (
+      return property !== "font" &&
+        options.length <= SEGMENT_LIMIT &&
+        options.every((o) => o.label.length <= 8) ? (
         <Segmented
           label={label}
           value={String(value)}

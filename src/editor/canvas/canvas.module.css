@@ -255,3 +255,42 @@
   border: 1px dashed var(--editor-select);
   z-index: 4;
 }
+
+.inlineEditor {
+  position: absolute;
+  z-index: 18;
+  width: 280px;
+  max-width: calc(100% - 16px);
+  padding: 12px;
+  border: 1px solid var(--editor-select);
+  border-radius: var(--editor-radius);
+  background: var(--editor-panel);
+  box-shadow: var(--editor-shadow);
+  display: grid;
+  gap: 8px;
+}
+.inlineEditor > div {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.inlineEditor span {
+  flex: 1;
+  color: var(--editor-text-faint);
+  font-size: 10px;
+}
+.pageWorld {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 96px;
+}
+.pageLabel {
+  border: 0;
+  background: transparent;
+  color: var(--editor-text-muted);
+  font: inherit;
+  margin-bottom: 12px;
+  cursor: pointer;
+}

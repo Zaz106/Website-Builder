@@ -37,6 +37,9 @@ async function readTree(root: string, dir: string, out: Map<string, Buffer>) {
 /** An uploaded image as a file, after re-checking that its bytes are the format it claims. */
 function assetFile(asset: Asset | undefined): { path: string; data: Buffer } | null {
   if (!asset || !isValidAsset(asset)) return null;
+  if (asset.type === "video") return null;
+  if (asset.type === "file")
+    return { path: `assets/${asset.id}-${asset.filename}`, data: Buffer.from(asset.src, "base64") };
   const parsed = parseAssetDataUrl(asset.src);
   if (!parsed) return null;
   const data = Buffer.from(parsed.base64, "base64");
@@ -80,9 +83,25 @@ export async function buildExport(
         return section;
       }),
   }));
-  for (const id of collectAssetRefs(visiblePages.flatMap((p) => p.sections))) {
+  const resolvedSections = visiblePages.flatMap((p) =>
+    p.sections.map((section) => {
+      const def = registry.get(section.variant);
+      return { ...section, props: def ? resolveContent(def, section.props) : section.props };
+    }),
+  );
+  for (const id of collectAssetRefs([
+    ...resolvedSections,
+    { props: project.theme.brand?.logos ?? {} },
+  ])) {
     const file = assetFile(project.assets[id]);
-    if (!file) continue;
+    if (project.assets[id]?.type === "video") {
+      assets[id] = project.assets[id];
+      continue;
+    }
+    if (!file)
+      throw new Error(
+        `Cannot export: referenced asset "${id}" is missing or invalid. Replace its reference before exporting.`,
+      );
     files.set(`public/${file.path}`, file.data);
     assetPaths.set(id, `/${file.path}`);
     assets[id] = { ...project.assets[id], src: `/${file.path}` };
@@ -95,12 +114,22 @@ export async function buildExport(
       ...page,
       sections: sections.flatMap((section) => {
         const def = registry.get(section.variant);
-        if (!def) return [];
+        if (!def)
+          throw new Error(
+            `Cannot export page "${page.name}": block "${section.variant}" (${section.id}) is unavailable. Replace or hide it before exporting.`,
+          );
         used.set(def.variant, { variant: def.variant, type: def.type });
         // Store fully resolved props so the export never depends on editor-side defaults;
         // uploaded images point at the files written above and page links are real paths.
         const props = resolveContent(def, section.props, {
-          asset: (id) => assetPaths.get(id),
+          asset: (id) => (project.assets[id]?.type === "image" ? assetPaths.get(id) : undefined),
+          attachment: (id) => {
+            const asset = project.assets[id];
+            if (asset?.type === "video") return { href: asset.src };
+            if (asset?.type === "file" && assetPaths.has(id))
+              return { href: assetPaths.get(id)!, download: asset.filename };
+            return undefined;
+          },
           link,
         });
         return [{ ...section, props }];
@@ -119,7 +148,13 @@ export async function buildExport(
   const sortedUsed = [...used.values()].sort((a, b) => a.variant.localeCompare(b.variant));
   files.set("src/blocks/registry.ts", registrySource(sortedUsed));
 
-  const exported: ProjectDocument = { ...project, pages, assets, shared: {} };
+  const theme = structuredClone(project.theme);
+  if (theme.brand)
+    for (const mode of ["light", "dark"] as const) {
+      const logo = theme.brand.logos[mode];
+      if (logo.src.startsWith("asset:")) logo.src = assetPaths.get(logo.src.slice(6)) ?? "";
+    }
+  const exported: ProjectDocument = { ...project, theme, pages, assets, shared: {} };
   files.set("src/project.json", `${JSON.stringify(exported, null, 2)}\n`);
 
   const fonts = collectFontNames(exported, [project.theme.fonts.heading, project.theme.fonts.body]);

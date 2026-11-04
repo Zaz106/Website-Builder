@@ -1,4 +1,4 @@
-import type { BlockRegistry } from "../blocks";
+import { sanitizeProps, type BlockRegistry } from "../blocks";
 import { keyedItems } from "../blocks/elements";
 import type { FieldMap } from "../blocks/fields";
 import { sanitizeSiteLayout } from "../theme/layout";
@@ -16,8 +16,50 @@ import { CURRENT_SCHEMA_VERSION, type ProjectDocument } from "./types";
  * Add `2: (doc) => ({ ...doc, schemaVersion: 3, ... })` etc. as the schema evolves; never edit old entries.
  */
 const MIGRATIONS: Record<number, (doc: RawDocument, registry: BlockRegistry) => RawDocument> = {
+  5: (doc) => {
+    const theme = doc.theme as unknown as ProjectDocument["theme"];
+    const brand = theme.brand ?? {
+      logos: { light: { src: "", alt: "" }, dark: { src: "", alt: "" } },
+      families: [...new Set(Object.values(theme.fonts))].slice(0, 3),
+      schemes: [],
+    };
+    return {
+      ...doc,
+      schemaVersion: 6,
+      theme: {
+        ...theme,
+        brand: {
+          ...brand,
+          activeThemeId: "theme_default",
+          themes: [
+            {
+              id: "theme_default",
+              name: "Theme 1",
+              palettes: structuredClone(theme.palettes),
+              fonts: { ...theme.fonts },
+            },
+          ],
+        },
+      },
+    };
+  },
   1: migrateV1,
   2: migrateV2,
+  4: (doc) => {
+    const theme = doc.theme as unknown as ProjectDocument["theme"];
+    return {
+      ...doc,
+      schemaVersion: 5,
+      theme: {
+        ...theme,
+        brand: theme.brand ?? {
+          logos: { light: { src: "", alt: "" }, dark: { src: "", alt: "" } },
+          families: [...new Set(Object.values(theme.fonts))].slice(0, 3),
+          schemes: [],
+        },
+      },
+    };
+  },
   3: (doc, registry) => {
     const upgrade = (section: { variant: string; props: Record<string, unknown> }) => {
       const def = registry.get(section.variant);
@@ -25,16 +67,22 @@ const MIGRATIONS: Record<number, (doc: RawDocument, registry: BlockRegistry) => 
       for (const [key, field] of Object.entries(def.fields as FieldMap)) {
         if (field.kind === "repeater" && Array.isArray(section.props?.[key])) {
           const items = section.props[key] as unknown[];
-          if (items.every(item => item && typeof item === "object" && !Array.isArray(item))) {
+          if (items.every((item) => item && typeof item === "object" && !Array.isArray(item))) {
             section.props[key] = keyedItems(items as Record<string, unknown>[]);
           }
         }
       }
     };
-    for (const page of (doc.pages ?? []) as { sections: { variant: string; props: Record<string, unknown> }[] }[]) {
+    for (const page of (doc.pages ?? []) as {
+      sections: { variant: string; props: Record<string, unknown> }[];
+    }[]) {
       for (const section of page.sections ?? []) upgrade(section);
     }
-    for (const section of Object.values(doc.shared ?? {}) as { variant: string; props: Record<string, unknown> }[]) upgrade(section);
+    for (const section of Object.values(doc.shared ?? {}) as {
+      variant: string;
+      props: Record<string, unknown>;
+    }[])
+      upgrade(section);
     return { ...doc, schemaVersion: 4 };
   },
 };
@@ -45,6 +93,17 @@ export type LoadResult = {
 };
 
 export class ProjectLoadError extends Error {}
+
+const stable = (value: unknown): string =>
+  JSON.stringify(value, (_key, node) =>
+    node && typeof node === "object" && !Array.isArray(node)
+      ? Object.fromEntries(
+          Object.keys(node)
+            .sort()
+            .map((key) => [key, node[key]]),
+        )
+      : node,
+  );
 
 /** Turns anything previously saved (legacy state or any schema version) into a valid current document. */
 export function migrateProject(raw: unknown, registry: BlockRegistry): LoadResult {
@@ -107,7 +166,11 @@ export function migrateProject(raw: unknown, registry: BlockRegistry): LoadResul
       section.props = def.migrate ? def.migrate(section.props, section.version) : section.props;
       section.version = def.version;
     }
-    const overrides = sanitizeOverrides(section.overrides, def.design?.slots);
+    const normalized = sanitizeProps(def, section.props);
+    if (stable(normalized) !== stable(section.props))
+      warnings.push(`Normalised content for ${section.variant}.`);
+    section.props = normalized;
+    const overrides = sanitizeOverrides(section.overrides, def.design?.slots, def.design?.root);
     if (overrides) section.overrides = overrides;
     else delete section.overrides;
   };
@@ -135,7 +198,8 @@ export function migrateProject(raw: unknown, registry: BlockRegistry): LoadResul
 
   pruneShared(project);
   const { invalid } = pruneAssets(project);
-  if (invalid) warnings.push(`Removed ${invalid} image${invalid === 1 ? "" : "s"} that failed validation.`);
+  if (invalid)
+    warnings.push(`Removed ${invalid} image${invalid === 1 ? "" : "s"} that failed validation.`);
 
   return { project, warnings };
 }

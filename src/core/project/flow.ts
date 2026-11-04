@@ -1,5 +1,12 @@
-import type { BlockBehaviour, BlockRegistry } from "../blocks";
+import {
+  resolveContent,
+  type AnyBlockDefinition,
+  type BlockBehaviour,
+  type BlockRegistry,
+} from "../blocks";
+import type { FieldMap } from "../blocks/fields";
 import { parseLinkTarget } from "../blocks/links";
+import { assetIdOf } from "../blocks/media";
 import type { PageDocument, ProjectDocument } from "./types";
 
 /**
@@ -13,9 +20,11 @@ export type FlowLink = {
   field: string;
   /** The link's visible text, when it has one */
   label: string;
+  /** Literal local anchors in shared sources are resolved separately for each visible page. */
+  contextPageId?: string;
 } & (
   | { kind: "page"; pageId: string; targetSectionId?: string; broken: boolean }
-  | { kind: "external"; href: string }
+  | { kind: "external"; href: string; broken?: boolean }
 );
 
 export type FlowSection = {
@@ -76,20 +85,45 @@ function findLinks(value: unknown, path: string, out: Found[]) {
   }
 }
 
-/** The page and external links in a section's content. Mail, phone and "#" links are skipped. */
+/** Declared visible link fields, including defaults, relative routes, mail and phone targets. */
 export function sectionLinks(
   props: Record<string, unknown>,
   pages: readonly PageDocument[],
+  definition?: AnyBlockDefinition,
+  currentPageId?: string,
+  assets?: ProjectDocument["assets"],
 ): FlowLink[] {
   const found: Found[] = [];
-  findLinks(props, "", found);
+  if (definition) {
+    const content = resolveContent(definition, props);
+    const visible = (path: string) => {
+      const bindings = Object.values(definition.design?.slots ?? {}).filter((slot) =>
+        slot.fields?.includes(path),
+      );
+      return (
+        !bindings.length ||
+        bindings.some((slot) => !slot.visibility || content[slot.visibility] !== false)
+      );
+    };
+    for (const [key, field] of Object.entries(definition.fields as FieldMap)) {
+      if (field.kind === "link" && visible(key)) findLinks(content[key], key, found);
+      if (field.kind === "repeater")
+        for (const [child, scalar] of Object.entries(field.fields)) {
+          if (scalar.kind !== "link" || !visible(`${key}.${child}`)) continue;
+          (content[key] as Record<string, unknown>[]).forEach((item, index) =>
+            findLinks(item[child], `${key}[${index}].${child}`, found),
+          );
+        }
+    }
+  } else findLinks(props, "", found);
   const links: FlowLink[] = [];
   for (const { field, label, href } of found) {
     const target = parseLinkTarget(href);
     if (target.kind === "page") {
       const page = pages.find((p) => p.id === target.pageId);
       const broken =
-        !page || (!!target.sectionId && !page.sections.some((s) => s.id === target.sectionId));
+        !page ||
+        (!!target.sectionId && !page.sections.some((s) => s.id === target.sectionId && !s.hidden));
       links.push({
         field,
         label,
@@ -98,8 +132,36 @@ export function sectionLinks(
         targetSectionId: target.sectionId,
         broken,
       });
-    } else if (target.kind === "external" && /^https?:\/\//i.test(target.url)) {
-      links.push({ field, label, kind: "external", href: target.url });
+    } else if (target.kind !== "none") {
+      const assetId = assetIdOf(href);
+      if (assetId) {
+        const asset = assets?.[assetId];
+        links.push({
+          field,
+          label,
+          kind: "external",
+          href: asset?.type === "video" ? asset.src : href,
+          broken: !asset || asset.type === "image",
+        });
+      } else if (!/^[a-z][a-z0-9+.-]*:/i.test(href) && !href.startsWith("//")) {
+        const current = pages.find((p) => p.id === currentPageId);
+        const url = new URL(href, `https://site.invalid/${current?.slug ?? ""}`);
+        const anchor = url.hash.slice(1);
+        const page = pages.find((p) => `/${p.slug}` === url.pathname);
+        if (page) {
+          links.push({
+            field,
+            label,
+            kind: "page",
+            pageId: page.id,
+            targetSectionId: anchor || undefined,
+            contextPageId: href.startsWith("#") ? currentPageId : undefined,
+            broken: !!anchor && !page.sections.some((s) => s.id === anchor && !s.hidden),
+          });
+          continue;
+        }
+        links.push({ field, label, kind: "external", href, broken: true });
+      } else links.push({ field, label, kind: "external", href, broken: href.startsWith("page:") });
     }
   }
   return links;
@@ -110,25 +172,41 @@ export function siteFlow(project: ProjectDocument, registry: BlockRegistry): Sit
   let brokenLinks = 0;
   const addEdges = (from: string, links: FlowLink[], selfPage?: string) => {
     for (const link of links) {
-      if (link.kind !== "page") continue;
+      if (link.kind !== "page") {
+        if (link.broken) brokenLinks++;
+        continue;
+      }
       if (link.broken) brokenLinks++;
-      else if (link.pageId !== selfPage) {
-        edges.set(`${from}>${link.pageId}`, { from, to: link.pageId });
+      else if (link.pageId !== (link.contextPageId ?? selfPage)) {
+        const origin = link.contextPageId ?? from;
+        edges.set(`${origin}>${link.pageId}`, { from: origin, to: link.pageId });
       }
     }
   };
 
   const shared: FlowShared[] = Object.values(project.shared).map((source) => {
-    const links = sectionLinks(source.props, project.pages);
-    addEdges(source.id, links);
+    const usedOn = project.pages
+      .filter((p) => p.sections.some((s) => s.sharedId === source.id && !s.hidden))
+      .map((p) => p.id);
+    const definition = registry.get(source.variant);
+    const links = definition
+      ? [
+          ...new Map(
+            usedOn
+              .flatMap((pageId) =>
+                sectionLinks(source.props, project.pages, definition, pageId, project.assets),
+              )
+              .map((link) => [JSON.stringify(link), link]),
+          ).values(),
+        ]
+      : [];
+    if (usedOn.length) addEdges(source.id, links);
     return {
       id: source.id,
       name: source.name,
       links,
       behaviours: registry.get(source.variant)?.behaviours ?? [],
-      usedOn: project.pages
-        .filter((p) => p.sections.some((s) => s.sharedId === source.id))
-        .map((p) => p.id),
+      usedOn,
     };
   });
 
@@ -139,9 +217,19 @@ export function siteFlow(project: ProjectDocument, registry: BlockRegistry): Sit
       const def = registry.get(source?.variant ?? section.variant);
       const label = section.name ?? source?.name ?? def?.label ?? section.variant;
       if (source) {
-        return { id: section.id, label, sharedId: source.id, hidden: !!section.hidden, links: [], behaviours: [] };
+        return {
+          id: section.id,
+          label,
+          sharedId: source.id,
+          hidden: !!section.hidden,
+          links: [],
+          behaviours: [],
+        };
       }
-      const links = sectionLinks(section.props, project.pages);
+      const links =
+        section.hidden || !def
+          ? []
+          : sectionLinks(section.props, project.pages, def, page.id, project.assets);
       addEdges(page.id, links, page.id);
       return {
         id: section.id,

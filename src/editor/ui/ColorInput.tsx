@@ -20,6 +20,7 @@ type Props = {
 
 /** Swatch button that opens an HSV picker. Always emits #rrggbb. */
 export function ColorInput({ value, onChange, label }: Props) {
+  const [portalTarget, setPortalTarget] = useState<Element | null>(null);
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
   const shownAnchor = useLatest(anchor);
   const presence = usePresence(anchor !== null);
@@ -33,7 +34,14 @@ export function ColorInput({ value, onChange, label }: Props) {
         className={styles.swatchButton}
         aria-label={`${label}: ${value}`}
         aria-expanded={anchor !== null}
-        onClick={() => setAnchor(anchor ? null : buttonRef.current!.getBoundingClientRect())}
+        onClick={() => {
+          setPortalTarget(
+            buttonRef.current!.closest("dialog") ??
+              document.querySelector(".editor-root") ??
+              document.body,
+          );
+          setAnchor(anchor ? null : buttonRef.current!.getBoundingClientRect());
+        }}
       >
         <span className={styles.swatch} style={{ background: value }} />
         {value}
@@ -49,7 +57,7 @@ export function ColorInput({ value, onChange, label }: Props) {
             onChange={onChange}
             onClose={() => setAnchor(null)}
           />,
-          document.querySelector(".editor-root") ?? document.body,
+          portalTarget ?? document.body,
         )}
     </>
   );
@@ -77,18 +85,26 @@ function Picker({
   const [h, s, v] = hsv;
 
   useEffect(() => {
+    if (closing) return;
     const onDown = (e: PointerEvent) => {
       const target = e.target as Node;
       if (!ref.current?.contains(target) && !trigger.current?.contains(target)) onClose();
     };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        onClose();
+        trigger.current?.focus();
+      }
+    };
     window.addEventListener("pointerdown", onDown, true);
-    window.addEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
     return () => {
       window.removeEventListener("pointerdown", onDown, true);
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onKey, true);
     };
-  }, [onClose, trigger]);
+  }, [closing, onClose, trigger]);
 
   const commit = (next: [number, number, number]) => {
     setHsv(next);

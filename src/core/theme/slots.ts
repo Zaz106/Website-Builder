@@ -1,5 +1,5 @@
 import { contrastText, isHexColor } from "./color";
-import { FONTS, fontStack } from "./fonts";
+import { FONTS, fontStack, isFontName } from "./fonts";
 import type { ElementRole, ElementStyle, SiteTheme } from "./types";
 
 /**
@@ -601,7 +601,11 @@ const inRange = (n: unknown, min: number, max: number) =>
 export function isValidSlotValue(control: SlotControl, value: unknown): boolean {
   switch (control.kind) {
     case "enum":
-      return typeof value === "string" && control.options.some((o) => o.value === value);
+      return (
+        typeof value === "string" &&
+        (control.options.some((o) => o.value === value) ||
+          (control === ELEMENT_PROPS.font.control && isFontName(value)))
+      );
     case "number":
       return inRange(value, control.min, control.max);
     case "color":

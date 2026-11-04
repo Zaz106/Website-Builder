@@ -182,6 +182,7 @@ test("collapsing groups and changing Auto to Reset preserve control alignment", 
 }) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.goto("/");
+  await page.locator("[data-canvas-frame] [data-slot=heading]").first().click();
   const inspector = page.getByRole("complementary", { name: "Inspector" });
   const groupToggle = inspector.locator("button[aria-expanded]").first();
   await groupToggle.scrollIntoViewIfNeeded();
@@ -336,7 +337,9 @@ for (const mode of ["light", "dark"] as const) {
         .poll(() =>
           page.evaluate(() => {
             const surface = document.querySelector("[data-editor-canvas]")!.getBoundingClientRect();
-            const panel = document.querySelector('[aria-label="Inspector"]')!.getBoundingClientRect();
+            const panel = document
+              .querySelector('[aria-label="Inspector"]')!
+              .getBoundingClientRect();
             const bounds = document.querySelector("[data-canvas-frame]")!.getBoundingClientRect();
             return Math.abs(bounds.x + bounds.width / 2 - (surface.x + panel.x - 8) / 2);
           }),
@@ -354,7 +357,8 @@ for (const mode of ["light", "dark"] as const) {
           "font-size",
           baseline,
         );
-      await page.getByRole("radio", { name: "Add", exact: true }).click();
+      const insert = page.getByRole("button", { name: "Insert", exact: true });
+      if ((await insert.getAttribute("aria-pressed")) !== "true") await insert.click();
       await page
         .getByRole("navigation", { name: "Block categories" })
         .getByRole("button", { name: /^Hero/ })
@@ -366,7 +370,8 @@ for (const mode of ["light", "dark"] as const) {
       expect(await flyout.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
       await page.screenshot({ path: testInfo.outputPath(`${mode}-${width}x${height}.png`) });
       await page.keyboard.press("Escape");
-      await page.getByRole("button", { name: "AI", exact: true }).click();
+      await expect(flyout).not.toBeVisible();
+      await page.getByRole("radio", { name: "AI", exact: true }).click();
       const dialog = page.getByRole("dialog");
       const box = (await dialog.boundingBox())!;
       expect(box.y + box.height).toBeLessThanOrEqual(height);
@@ -377,6 +382,7 @@ for (const mode of ["light", "dark"] as const) {
 
 test("2x pixel density keeps desktop chrome dimensions and dark accent contrast", async ({
   browser,
+  baseURL,
 }) => {
   const samples = [];
   for (const deviceScaleFactor of [1, 2]) {
@@ -387,7 +393,7 @@ test("2x pixel density keeps desktop chrome dimensions and dark accent contrast"
       reducedMotion: "reduce",
     });
     const page = await context.newPage();
-    await page.goto("http://localhost:3000/");
+    await page.goto(baseURL!);
     await expect(page.locator("[data-canvas-frame]")).toBeVisible();
     const button = page.getByRole("button", { name: "Export", exact: true });
     samples.push(

@@ -1,101 +1,167 @@
 # Roadmap
 
-The architecture and focused-editing foundation are implemented. See [HANDOVER.md](HANDOVER.md) for current status and [archive/ROADMAP_HISTORY.md](archive/ROADMAP_HISTORY.md) for historical delivery.
+Pending work only. [CHECKPOINT.md](CHECKPOINT.md) records completed validation and the active
+checkpoint. Core validation/Flow repairs and the local workspace revision were delivered on
+6 October 2026 and are archived in [the delivery record](archive/CHECKPOINT_DELIVERY_2026-10-06.md).
+Header v1 was explicitly excluded from that implementation request.
 
-## Next: flat editor redesign
+## 3. Portfolio reference blocks before general Header v1
 
-The next implementation is the editor-only visual and interaction redesign in
-[FLAT_EDITOR_PLAN.md](FLAT_EDITOR_PLAN.md). It starts from the now-settled selection hierarchy and
-does not change rendered websites, project data or block capabilities. Do not fold new features
-into that pass.
+**DECIDED ordering; final visual specification pending:** follow the separate “Plan portfolio
+site and blocks” brief for Blain van Rooyen before the general-purpose Header reference.
+Inspect the actual supplied designs/assets and approve the first small block before porting.
+That chat proposed warm editorial styling, oversized type, a project-led Home/Work/About and
+case-study structure. These are planning inputs, not an approved design or implemented theme.
+Use a single static accent; do not build daily/changing accent colours.
 
-Responsive sizing, link editing and image sizing are tracked in
-[OPEN_DESIGN_DECISIONS.md](OPEN_DESIGN_DECISIONS.md).
+Start with the dependencies actually needed by its approved navigation, name-led hero,
+featured work/project grid and case-study content. Then split bio, metadata, media sequences,
+next-project navigation and contact footer as justified by the pages. Reuse the existing
+fields, typed links, shared sources and semantic slots. Record missing bounded capabilities
+before adding them; avoid a bespoke portfolio engine. External source needs provenance and
+redistribution permission before becoming a native reusable block.
 
-Interaction bindings, editable Flow wiring, more gradients and custom rich-text colours remain
-parked until the flat redesign is complete and measured.
+General Header/Hero milestones below follow this reference work. Reuse accepted portfolio
+primitives where useful; do not force the portfolio to wait for a universal nav abstraction.
 
-## After v1: publishing quality (parked, direction only)
+## 4. Production Header v1
 
-Parked until the flat editor redesign is complete and reviewed.
+**DECIDED BUT NOT IMPLEMENTED:** build a new reference-quality nav variant using current
+fields, commands, assets, shared sections, slots and renderer.
 
-### Site identity and metadata live in the project
+- Navigation items: bounded repeater containing real link fields and stable item keys.
+- Logo: image/text fallback, real home link, bounded sizing preserving aspect ratio.
+- Actions: zero/one/two real CTAs with independent primary/secondary styling and inheritance.
+- Named slots only where meaningful: logo, navigation items, primary/secondary action, toggle
+  and panel. Reuse existing roles with narrowed controls; don't expose arbitrary DOM styling.
+- Semantic navigation/buttons, keyboard focus, long labels, image alt text and safe new tabs.
+- Retain legacy nav IDs for saved projects; a same-ID replacement instead needs a block migration.
+  Do not change the default starter to the new variant until it passes its acceptance checks.
+- Shared editing/detach use existing commands; verify coherent undo on all affected pages.
 
-Metadata belongs in the document, not in the exporter. Export only _checks_ it. Today
-`PageDocument.seo` has `title` and `description`. Extend it (schema bump plus migration):
+**Recommended smallest choice (EXPLORATORY until implementation):** use two named optional
+link fields for independently styled CTAs; this fits current slot/visibility semantics.
+Use a repeater for truly repeated nav items. A two-item action repeater is possible, but the
+current repeated-slot style applies to every item; independent CTA appearance would need a
+deliberate role/slot mapping. Do not build general per-item styling just to ship a header.
 
-| Site-level                      | Page-level                       |
-| ------------------------------- | -------------------------------- |
-| Site name                       | SEO title                        |
-| Production URL                  | Meta description                 |
-| Favicon (and generated icons)   | Slug                             |
-| Default OG image                | Canonical override               |
-| Social handles                  | OG title / description overrides |
-| Default locale                  | OG image override                |
-| Organisation / business details | Index / no-index                 |
-| Title template (`%s · Site`)    |                                  |
+No new project-wide link/shared-state schema is intrinsically required for this header.
+New fields/definition versioning and any bounded logo property must still be reviewed for
+compatibility. A full responsive override system is not a prerequisite.
 
-A Site settings → Identity/SEO panel edits these at any time. Favicon and OG image go through
-the existing asset pipeline.
+## 5. Wire Header into Flow
 
-### Phased export with preflight
+- Ensure the new logo/nav/CTA fields appear automatically in the corrected derived projection.
+- Verify shared header links contribute on every visible instance; Inspector edits and undo
+  update Flow without an extra write.
+- Keep Flow read-only for this milestone. Editable ports, modals and automation are separate.
+- Acceptance: displayed links match actual visible Header links and broken-target diagnostics.
 
-Export becomes steps: identity (favicon, OG image, site URL), then a preflight review, then
-download. Preflight separates:
+## 6. Responsive menu and hidden states
 
-- **Errors** (the export would really be broken): links to deleted pages, unresolved link
-  targets, invalid assets.
-- **Warnings** (the export works but SEO, accessibility or social previews suffer): missing
-  favicon or OG image, missing or duplicate titles and descriptions, missing alt text, oversized
-  images, broken heading structure (none or several `h1`, skipped levels), missing site URL
-  (canonicals and sitemap need it).
+- Complete Header v1 before calling it production-ready: container-driven collapse, real burger
+  button, accessible expanded/controls state, escape/focus behaviour, hidden-panel focus safety
+  and sensible close-on-navigation behaviour.
+- Reuse existing block `states`, `behaviours`, editor previewStates and Interact mode.
+- Verify forced-open design previews and normal intrinsic state in Canvas/Preview/Next/Vite at
+  390, 768, 1280 and 1920px, plus long content and enlarged text. Zoom must not change layout.
+- Keep motion modest and respect reduced motion. No general overlay engine is needed.
 
-Warnings never block export. The builder shouldn't nag.
+## 7. Production Hero v1, then the page library
 
-### What the export generates
+Use Header lessons without forcing identical internal markup. Hero should demonstrate typography,
+bounded content widths, image crop/focal point, optional actions, inherited styles, image layout
+stability and real links. The existing hero-media is a contract example, not a production-quality
+certification.
 
-`sitemap.xml`, `robots.txt`, canonical tags, Open Graph and Twitter card tags, favicons/icons,
-and JSON-LD where it fits (Organisation / LocalBusiness from site details, FAQPage from FAQ
-blocks, BreadcrumbList for nested pages).
+Then work through logos/social proof, features/services, content, galleries/media, testimonials,
+pricing, FAQ, CTA and footer. Adjust order when a concrete dependency justifies it. Every block
+must pass its content, responsive, accessibility and export checks before expanding the catalog.
 
-- **Next export:** use the framework's metadata API per route (check the docs in
-  `node_modules/next/dist/docs/` first, as this Next version differs from older ones).
-- **Vite export: every route must get its own crawlable HTML document** (prerendered at build),
-  with its metadata in the static HTML. A client-rendered SPA that only sets metadata after
-  JavaScript runs doesn't meet the bar. This is a requirement on the Vite exporter.
+## Cross-cutting decisions, when a component needs them
 
-### SEO and AEO
+**EXPLORATORY: responsive values.** Evaluate a 4px spacing scale, rem output, container-fluid
+clamps and an optional mobile override against real Header/Hero cases. Current bounded pixels
+are not a universal responsive guarantee. Separate button height/padding and avoid four arbitrary
+breakpoint values by default. Test long labels and 200% text before adopting a model.
 
-There's no official "AEO approved" standard. Treat it as making pages easy for search engines and
-answer engines to understand: semantic HTML, a clear heading hierarchy, descriptive titles and
-headings, meaningful internal links (structured link targets help), structured data, useful alt
-text, accessible markup and clean crawlable HTML. The block checklist in `BLOCKS.md` already
-covers most of the markup side.
+**DECIDED direction, representation pending:** semantic content widths (Text/Narrow/Standard/
+Wide/Full) backed by bounded site values. Current implementation has one site width and a section
+override. A new stored model requires migration; don't expose free CSS.
 
-### Lighthouse
+**EXPLORATORY: media sizing.** Named sizes or a bounded max-width must respect grid/container
+allocation. Logo sizing is a specific case; avoid generic absolute width/height controls.
 
-We can't honestly promise every exported site scores 100. Users can upload huge images, add
-analytics or embeds, load many fonts or host badly, and scores vary between runs. The promise
-is:
+**EXPLORATORY: link UI simplification.** Default to a page, with optional section and clear
+external/email/phone choices. Preserve the typed model and current UI direction.
 
-> Every built-in block and a representative untouched export pass strict Lighthouse,
-> accessibility and performance budgets, and the builder tells users when their own changes
-> reduce that.
+**EXPLORATORY: small file splits.** Extract cohesive validation/CSS helpers from slots.ts,
+AI context/prompt/parsing from edit.ts, or link/repeater controls from FieldControl when touching
+those responsibilities. Do not launch a broad restructuring project.
 
-To enforce it: add automated axe accessibility tests per block, visual regression tests and
-Lighthouse CI against a sample export in CI. Static blocks ship no JavaScript (see
-`ARCHITECTURE.md` → "Static vs interactive blocks"). Images are already re-encoded to WebP at
-≤ 2000 px. Add responsive `srcset` sizes and lazy loading below the fold.
+## Publishing quality
 
-## Later
+**DECIDED BUT NOT IMPLEMENTED:**
 
-- **Angular export** — a new target in `src/export/templates.ts` plus Angular implementations of
-  each block keyed by the same variant ids.
-- **Editor light theme** — the editor's colours are already `--editor-*` tokens in
-  `src/editor/editor.css`; add a `[data-editor-theme="light"]` set and a toggle.
-- **Server persistence and accounts** — implement `ProjectRepository` against a database; the rest
-  of the editor is unaffected.
-- **Iframe canvas** — render the canvas inside an iframe for complete style isolation, if a block
-  ever needs real viewport media queries or global CSS.
-- **Shared rate limiting** for `/api/ai-content` and `/api/ai-edit` (currently in-memory per
-  server instance, `src/app/api/_lib/gemini.ts`).
+- Project metadata: site name, production URL, locale, title template, favicon/default OG image
+  and suitable organisation data; page canonical, social overrides, index/no-index and relevant
+  structured data. Add schema migrations and normal editing commands.
+- Preflight errors for broken destinations/unavailable blocks or assets; non-blocking warnings
+  for missing descriptions/alt/social images, duplicate titles and oversized assets. Reuse the
+  same reference checks as Flow. Avoid turning warnings into a nagging workflow.
+- Generate canonical/social metadata, icons, sitemap/robots and suitable structured data.
+  Vite must gain crawlable per-route HTML before production SEO claims.
+- Introduce targeted axe/keyboard and visual-parity coverage for reference blocks and measured
+  performance budgets for representative exports. Add image srcset/lazy-loading policies where
+  appropriate. Never promise Lighthouse 100 regardless of user content.
+
+## Later; no dependency for Header v1
+
+- **DECIDED direction:** preserve conceptual shared sources in export without duplicating source
+  content; adapt per-page link resolution and test both targets. Current inlining remains valid
+  rendering behaviour. Nested reusable compositions and choosing among multiple shared sources
+  need a product requirement first.
+- **EXPLORATORY:** user-configurable overlay/form interactions and editable Flow. Resolve the
+  reserved legacy binding shape, declare capabilities, then add commands/migrations and runtime.
+- **EXPLORATORY:** reviewed external component intake (including sources such as 21st.dev):
+  dependency analysis, field/asset/link adaptation, slots, responsive/export/a11y checks and
+  licensing/provenance before commercial redistribution. No runtime service dependency.
+- **EXPLORATORY:** extra gradient presets and bounded rich-text colours.
+- **EXPLORATORY:** server persistence/accounts behind ProjectRepository; shared AI rate limiting.
+- **EXPLORATORY:** iframe isolation only if actual requirements exceed container isolation;
+  Angular export only with a deliberate portable-rendering strategy.
+
+## Workspace follow-ups
+
+- **DECIDED deferred:** project import with format/version validation, migration, fresh/conflicting
+  identity policy, asset limits and a reviewable result. Keep it separate from New Project.
+- **DECIDED deferred:** cross-page dragging after the multipage Canvas establishes page-aware
+  selection/reorder. Define destination, pinned/shared constraints and undo through a command.
+- **DECIDED deferred:** real service integrations for settings categories (domains, redirects,
+  forms, CMS, analytics, ownership/access, hosting/billing) and account notifications/email.
+  Settle each delivery/storage boundary when implementing it; do not imply backend availability
+  from category navigation. Configure actual support/demo destinations before enabling them.
+- **DECIDED direction:** account identity/persistence first, then sharing/permissions and
+  collaborative comments. Current personal notes are local workspace metadata. Moving them
+  into shared storage needs ownership, permission and conflict rules; never add them to the
+  exported website document as a shortcut. Connect existing placeholder actions only when real.
+- **DECIDED direction, representation pending:** editable/generated client Brief. Decide which
+  planning metadata should travel with a project and which stays in the workspace; a persisted
+  project field requires schema/commands/migration. Do not save a second website model in prose.
+- **EXPLORATORY:** live AI assistant activity. Keep AI producing validated commands. Show the
+  affected section/element and an activity summary; consider a labelled assistant cursor as
+  transient UI. Define cancellation, conflicts and one-batch undo before streaming mutations.
+  Do not simulate a collaborator or claim edits occurred before validation/commit.
+- **EXPLORATORY:** richer direct text editing for bounded rich-text marks and compound slots;
+  define the authoring binding first. Current explicit plain-text/link-label editing is enough
+  for the initial reference blocks. Avoid inferring content fields from DOM or arbitrary CSS.
+- **DECIDED direction:** a staged export/publish chooser once hosting exists: preflight, then
+  host here or download files. Keep Export as the current action; consider Publish & Export
+  when both routes are real. Preserve independent file downloads.
+- **EXPLORATORY:** Tailwind as an optional authoring dependency after one permitted imported
+  component proves the need. Compare adapting its CSS with a scoped compilation path; require
+  token/capability mapping, container responsiveness, no reset leakage, dependency declarations,
+  identical Canvas/Preview/Next/Vite CSS and deterministic builds. No raw class input for users.
+- **EXPLORATORY:** Figma plugin and Webflow Designer export adapters. Start with a single native
+  block mapping and explicit unsupported cases; protect editable structure where representable.
+  Do not promise arbitrary React conversion, runtime fidelity or round-trip synchronisation.

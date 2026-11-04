@@ -77,7 +77,7 @@ ${deploy}
 //  Next.js
 
 export function nextFiles(project: ProjectDocument, fonts: string[]): Record<string, string> {
-  const fontsHref = googleFontsHref(fonts);
+  const fontsHref = googleFontsHref(fonts, project.theme.brand?.fontWeights);
   return {
     "package.json": json({
       name: packageName(project),
@@ -188,7 +188,7 @@ export default async function Page({ params }: Props) {
 //  React + Vite
 
 export function viteFiles(project: ProjectDocument, fonts: string[]): Record<string, string> {
-  const fontsHref = googleFontsHref(fonts);
+  const fontsHref = googleFontsHref(fonts, project.theme.brand?.fontWeights);
   const home = project.pages.find((p) => p.slug === "") ?? project.pages[0];
   return {
     "package.json": json({
@@ -266,8 +266,18 @@ import "./fonts.css";
 const home = findPageByPath("/")!;
 
 function App() {
-  const [path, setPath] = useState(window.location.pathname);
-  const page = findPageByPath(path) ?? home;
+  const [path, setPath] = useState(window.location.pathname + window.location.hash);
+  const page = findPageByPath(path.split("#")[0]) ?? home;
+
+  useEffect(() => {
+    let hash = window.location.hash.slice(1);
+    try { hash = decodeURIComponent(hash); } catch { /* Invalid hash: no target. */ }
+    const frame = requestAnimationFrame(() => {
+      if (hash) document.getElementById(hash)?.scrollIntoView();
+      else window.scrollTo(0, 0);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [path]);
 
   useEffect(() => {
     document.title = page.seo.title || page.name;
@@ -276,21 +286,23 @@ function App() {
   }, [page]);
 
   useEffect(() => {
-    const onPop = () => setPath(window.location.pathname);
+    const onPop = () => setPath(window.location.pathname + window.location.hash);
     const onClick = (e: MouseEvent) => {
       const anchor = (e.target as HTMLElement).closest("a");
       const href = anchor?.getAttribute("href");
-      if (!anchor || !href || anchor.target === "_blank" || e.metaKey || e.ctrlKey) return;
-      if (!findPageByPath(href)) return;
+      if (!anchor || !href || anchor.target || anchor.hasAttribute("download") || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      const url = new URL(href, window.location.href);
+      if (url.origin !== window.location.origin || !findPageByPath(url.pathname)) return;
       e.preventDefault();
       window.history.pushState(null, "", href);
-      setPath(href);
-      window.scrollTo(0, 0);
+      setPath(url.pathname + url.hash);
     };
     window.addEventListener("popstate", onPop);
+    window.addEventListener("hashchange", onPop);
     document.addEventListener("click", onClick);
     return () => {
       window.removeEventListener("popstate", onPop);
+      window.removeEventListener("hashchange", onPop);
       document.removeEventListener("click", onClick);
     };
   }, []);

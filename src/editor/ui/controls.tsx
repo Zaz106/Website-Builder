@@ -10,7 +10,7 @@ import {
   type ReactNode,
   type TextareaHTMLAttributes,
 } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Type, Palette, PanelsTopLeft, Settings2 } from "lucide-react";
 import styles from "./ui.module.css";
 import { usePresence } from "./usePresence";
 
@@ -171,6 +171,13 @@ export function Group({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const shown = !collapsible || open;
+  const Icon = /font|typography|text/i.test(title ?? "")
+    ? Type
+    : /colour|color|background/i.test(title ?? "")
+      ? Palette
+      : /layout|spacing|width/i.test(title ?? "")
+        ? PanelsTopLeft
+        : Settings2;
   return (
     <section className={styles.group} data-collapsed={!shown || undefined}>
       {title && (
@@ -183,10 +190,16 @@ export function Group({
               onClick={() => setOpen((o) => !o)}
             >
               <ChevronRight size={12} aria-hidden="true" data-open={open || undefined} />
-              <h3 className={styles.groupTitle}>{title}</h3>
+              <h3 className={styles.groupTitle}>
+                <Icon size={14} aria-hidden="true" />
+                {title}
+              </h3>
             </button>
           ) : (
-            <h3 className={styles.groupTitle}>{title}</h3>
+            <h3 className={styles.groupTitle}>
+              <Icon size={14} aria-hidden="true" />
+              {title}
+            </h3>
           )}
           {aside}
         </div>
@@ -260,59 +273,213 @@ export function Slider({
   );
 }
 
+export type MenuItem = {
+  label: string;
+  hint?: string;
+  icon?: ReactNode;
+  disabled?: boolean;
+  onSelect?: () => void;
+  children?: MenuItem[];
+  separator?: boolean;
+};
+
 /** A button that opens a small dropdown menu; closes on outside click or Escape. */
 export function Menu({
   trigger,
   items,
   placement = "bottom",
+  align = "right",
 }: {
   trigger: (props: { open: boolean; toggle: () => void }) => ReactNode;
-  items: { label: string; hint?: string; onSelect: () => void }[];
-  placement?: "bottom" | "top";
+  items: MenuItem[];
+  placement?: "bottom" | "top" | "right";
+  align?: "left" | "right";
 }) {
   const [open, setOpen] = useState(false);
+  const [submenu, setSubmenu] = useState<string | null>(null);
   const presence = usePresence(open);
   const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (open)
+      ref.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus();
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => {
       if (!ref.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (submenu) {
+          setSubmenu(null);
+          ref.current
+            ?.querySelector<HTMLButtonElement>(`[data-submenu-trigger="${CSS.escape(submenu)}"]`)
+            ?.focus();
+          return;
+        }
+        setOpen(false);
+        ref.current?.querySelector<HTMLButtonElement>(":scope > button")?.focus();
+      }
+    };
     window.addEventListener("pointerdown", onDown);
-    window.addEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
     return () => {
       window.removeEventListener("pointerdown", onDown);
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onKey, true);
     };
-  }, [open]);
+  }, [open, submenu]);
 
   return (
-    <div className={styles.menuWrap} ref={ref}>
-      {trigger({ open, toggle: () => setOpen((o) => !o) })}
+    <div
+      className={styles.menuWrap}
+      ref={ref}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft" && submenu) {
+          e.preventDefault();
+          setSubmenu(null);
+          ref.current
+            ?.querySelector<HTMLButtonElement>(`[data-submenu-trigger="${CSS.escape(submenu)}"]`)
+            ?.focus();
+          return;
+        }
+        if (e.key === "ArrowRight" && (e.target as HTMLElement).dataset.submenuTrigger) {
+          e.preventDefault();
+          setSubmenu((e.target as HTMLElement).dataset.submenuTrigger!);
+          requestAnimationFrame(() =>
+            ref.current
+              ?.querySelector<HTMLButtonElement>('[data-submenu] [role="menuitem"]:not(:disabled)')
+              ?.focus(),
+          );
+          return;
+        }
+        if (!open || !["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+        e.preventDefault();
+        const buttons = [
+          ...((e.target as HTMLElement)
+            .closest('[role="menu"]')
+            ?.querySelectorAll<HTMLButtonElement>(
+              ':scope > [role="menuitem"]:not(:disabled), :scope > [data-menu-row] > [role="menuitem"]:not(:disabled)',
+            ) ?? []),
+        ];
+        const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+        const next =
+          e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? buttons.length - 1
+              : (index + (e.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length;
+        buttons[next]?.focus();
+      }}
+    >
+      {trigger({
+        open,
+        toggle: () => {
+          setSubmenu(null);
+          setOpen((o) => !o);
+        },
+      })}
       {presence.mounted && (
         <div
           className={styles.menu}
           role="menu"
           data-placement={placement}
+          data-align={align}
           data-closing={presence.closing || undefined}
         >
-          {items.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              role="menuitem"
-              className={styles.menuItem}
-              onClick={() => {
-                setOpen(false);
-                item.onSelect();
-              }}
-            >
-              {item.label}
-              {item.hint && <span className={styles.menuItemHint}>{item.hint}</span>}
-            </button>
-          ))}
+          {items.map((item) =>
+            item.separator ? (
+              <div key={item.label} role="separator" className={styles.menuSeparator} />
+            ) : (
+              <div
+                key={item.label}
+                data-menu-row=""
+                style={{ position: "relative" }}
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== "touch")
+                    setSubmenu(item.children && !item.disabled ? item.label : null);
+                }}
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={styles.menuItem}
+                  disabled={item.disabled}
+                  data-submenu-trigger={item.children ? item.label : undefined}
+                  aria-haspopup={item.children ? "menu" : undefined}
+                  aria-expanded={item.children ? submenu === item.label : undefined}
+                  onClick={() => {
+                    if (item.children) {
+                      setSubmenu(item.label);
+                      requestAnimationFrame(() =>
+                        ref.current
+                          ?.querySelector<HTMLButtonElement>(
+                            '[data-submenu] [role="menuitem"]:not(:disabled)',
+                          )
+                          ?.focus(),
+                      );
+                      return;
+                    }
+                    setOpen(false);
+                    ref.current?.querySelector<HTMLButtonElement>(":scope > button")?.focus();
+                    item.onSelect?.();
+                  }}
+                >
+                  <span className={styles.menuItemLabel}>
+                    {item.icon}
+                    {item.label}
+                  </span>
+                  {item.hint && <span className={styles.menuItemHint}>{item.hint}</span>}
+                  {item.children && (
+                    <span className={styles.menuArrow} aria-hidden="true">
+                      ›
+                    </span>
+                  )}
+                </button>
+                {item.children && submenu === item.label && (
+                  <div
+                    role="menu"
+                    aria-label={item.label}
+                    data-submenu=""
+                    className={styles.submenu}
+                  >
+                    {item.children.map((child) =>
+                      child.separator ? (
+                        <div key={child.label} role="separator" className={styles.menuSeparator} />
+                      ) : (
+                        <button
+                          key={child.label}
+                          type="button"
+                          role="menuitem"
+                          className={styles.menuItem}
+                          disabled={child.disabled}
+                          onClick={() => {
+                            setOpen(false);
+                            setSubmenu(null);
+                            ref.current
+                              ?.querySelector<HTMLButtonElement>(":scope > button")
+                              ?.focus();
+                            child.onSelect?.();
+                          }}
+                        >
+                          <span className={styles.menuItemLabel}>
+                            {child.icon}
+                            {child.label}
+                          </span>
+                          {child.hint && <span className={styles.menuItemHint}>{child.hint}</span>}
+                        </button>
+                      ),
+                    )}
+                  </div>
+                )}
+              </div>
+            ),
+          )}
         </div>
       )}
     </div>

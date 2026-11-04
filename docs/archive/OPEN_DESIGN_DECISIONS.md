@@ -1,3 +1,5 @@
+> **LEGACY snapshot.** Superseded by [current contracts](../README.md) and [ROADMAP](../ROADMAP.md). Historical claims and next-step instructions below are not current guidance.
+
 # Open design decisions before and during the editor redesign
 
 These items are intentionally recorded rather than rushed into the current corrective pass.

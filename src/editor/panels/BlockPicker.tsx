@@ -19,8 +19,8 @@ import styles from "./panels.module.css";
 const THUMB_WIDTH = 300;
 
 /**
- * The secondary sidebar beside the structure panel. In insert mode it shows a category's blocks;
- * in replace mode it shows every layout of the selected section's type, previewed with that
+ * Insertion opens beside Library; replacement overlays the right inspector.
+ * Replace mode shows every layout of the selected section's type, previewed with that
  * section's own content, and swaps on click (undoable, so it's safe to flip through).
  */
 export function BlockPicker() {
@@ -45,14 +45,21 @@ function Flyout({
   title,
   subtitle,
   children,
+  mode = "insert",
 }: {
   title: string;
   subtitle?: string;
   children: React.ReactNode;
+  mode?: "insert" | "replace";
 }) {
   const closing = use(ClosingContext);
   return (
-    <aside className={styles.flyout} aria-label={title} data-closing={closing || undefined}>
+    <aside
+      className={styles.flyout}
+      aria-label={title}
+      data-mode={mode}
+      data-closing={closing || undefined}
+    >
       <header className={styles.flyoutHeader}>
         <div>
           <h2>{title}</h2>
@@ -139,6 +146,7 @@ function ReplaceFlyout() {
   return (
     <Flyout
       title={`Change ${definition.category.toLowerCase()}`}
+      mode="replace"
       subtitle="Your content carries over. Undo with Ctrl+Z."
     >
       {options.map((def) => (

@@ -41,7 +41,7 @@ export function PagesPanel() {
           >
             <button
               type="button"
-              className={styles.itemMain}
+              className={`${styles.itemMain} ${styles.pageItemMain}`}
               onClick={() => setActivePage(page.id)}
             >
               {isHome ? <Home size={14} /> : <span className={styles.itemIconSpacer} />}

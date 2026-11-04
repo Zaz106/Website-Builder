@@ -1,4 +1,4 @@
-import { pageLinkResolver, type BlockRegistry } from "@/core/blocks";
+import { pageLinkResolver, type BlockRegistry, type LinkResolver } from "@/core/blocks";
 import type { Asset, PageDocument, SharedSection } from "@/core/project/types";
 import type { SiteTheme } from "@/core/theme";
 import { SectionRenderer } from "./SectionRenderer";
@@ -14,11 +14,21 @@ type Props = {
   pages?: readonly PageDocument[];
   /** Preview states the editor forces, per section id */
   states?: Record<string, Record<string, string>>;
+  links?: LinkResolver;
 };
 
 /** Renders one page of a project. Used unchanged by the editor canvas, preview and exports. */
-export function PageRenderer({ page, theme, registry, assets, shared, pages, states }: Props) {
-  const links = pages ? pageLinkResolver(pages, page.id) : undefined;
+export function PageRenderer({
+  page,
+  theme,
+  registry,
+  assets,
+  shared,
+  pages,
+  states,
+  links: suppliedLinks,
+}: Props) {
+  const links = suppliedLinks ?? (pages ? pageLinkResolver(pages, page.id) : undefined);
   return (
     <SiteRoot theme={theme}>
       {page.sections

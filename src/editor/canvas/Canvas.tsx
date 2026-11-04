@@ -13,7 +13,9 @@ import {
 } from "react";
 import { useActivePage } from "../hooks";
 import { useEditorStore, VIEWPORTS } from "../store/editorStore";
-import { useProject } from "../store/projectStore";
+import { useProject, useProjectStore } from "../store/projectStore";
+import { inlineField } from "./inlineText";
+import { InlineTextEditor, type InlineEdit } from "./InlineTextEditor";
 import { Button } from "../ui/controls";
 import { camera } from "./camera";
 import styles from "./canvas.module.css";
@@ -27,6 +29,7 @@ export function Canvas() {
   const viewport = useEditorStore((s) => s.viewport);
   const fitRequest = useEditorStore((s) => s.fitRequest);
   const revealSectionId = useEditorStore((s) => s.revealSectionId);
+  const revealPageId = useEditorStore((s) => s.revealPageId);
   const previewStates = useEditorStore((s) => s.previewStates);
   const interact = useEditorStore((s) => s.interact);
   const selection = useEditorStore((s) => s.selection);
@@ -39,7 +42,26 @@ export function Canvas() {
   const hoverRef = useRef<HTMLDivElement>(null);
   const [panning, setPanning] = useState(false);
   const spaceDown = useRef(false);
+  const [inlineEdit, setInlineEdit] = useState<InlineEdit | null>(null);
   const hasFitted = useRef(false);
+  useLayoutEffect(() => {
+    if (!revealPageId || useEditorStore.getState().draggingSectionId) return;
+    const frame = frameRef.current?.querySelector<HTMLElement>(
+      `[data-canvas-page="${CSS.escape(revealPageId)}"]`,
+    );
+    if (frame && frameRef.current) {
+      const world = frameRef.current.getBoundingClientRect();
+      const scale = world.width / frameRef.current.offsetWidth || 1;
+      const bounds = frame.getBoundingClientRect();
+      camera.reveal(
+        (bounds.top - world.top) / scale,
+        Math.min(frame.offsetHeight, 400),
+        (bounds.left - world.left) / scale,
+        frame.offsetWidth,
+      );
+      useEditorStore.setState({ revealPageId: null });
+    }
+  }, [revealPageId, project]);
 
   useLayoutEffect(() => {
     const el = containerRef.current!;
@@ -49,7 +71,20 @@ export function Canvas() {
 
   // The first fit is instant; later ones (viewport or page switch, Ctrl+0) glide.
   useLayoutEffect(() => {
-    camera.fit(width, hasFitted.current);
+    const world = frameRef.current;
+    const active = world?.querySelector<HTMLElement>(
+      `[data-canvas-page="${CSS.escape(useEditorStore.getState().activePageId ?? "")}"]`,
+    );
+    const scale = world ? world.getBoundingClientRect().width / world.offsetWidth || 1 : 1;
+    const top =
+      active && world
+        ? (active.getBoundingClientRect().top - world.getBoundingClientRect().top) / scale
+        : 0;
+    const left =
+      active && world
+        ? (active.getBoundingClientRect().left - world.getBoundingClientRect().left) / scale
+        : 0;
+    camera.fit(width, hasFitted.current, top, left);
     hasFitted.current = true;
   }, [width, fitRequest]);
 
@@ -86,11 +121,12 @@ export function Canvas() {
     const scale = origin.width / frame.offsetWidth || 1;
     const next: SectionRect[] = [];
     frame
-      .querySelectorAll<HTMLElement>(":scope > [data-site-root] > [data-section-id]")
+      .querySelectorAll<HTMLElement>("[data-canvas-page] > [data-site-root] > [data-section-id]")
       .forEach((node) => {
         const r = node.getBoundingClientRect();
         next.push({
           id: node.dataset.sectionId!,
+          left: (r.left - origin.left) / scale,
           top: (r.top - origin.top) / scale,
           height: r.height / scale,
         });
@@ -144,11 +180,11 @@ export function Canvas() {
   useEffect(() => {
     if (!revealSectionId) return;
     const rect = rects.find((r) => r.id === revealSectionId);
-    if (rect) camera.reveal(rect.top, rect.height);
+    if (rect) camera.reveal(rect.top, rect.height, rect.left, width);
     if (rect || !page.sections.some((s) => s.id === revealSectionId)) {
       useEditorStore.getState().clearReveal();
     }
-  }, [rects, revealSectionId, page.sections]);
+  }, [rects, revealSectionId, page.sections, width]);
 
   /*
    * Clicking inside the page selects sections instead of following links or pressing buttons.
@@ -162,6 +198,9 @@ export function Canvas() {
       const target = e.target as HTMLElement;
       if (target.closest("[data-editor-overlay]")) return;
       const editor = useEditorStore.getState();
+      const pageId = target.closest<HTMLElement>("[data-canvas-page]")?.dataset.canvasPage;
+      if (pageId && editor.activePageId !== pageId)
+        useEditorStore.setState({ activePageId: pageId });
       if (editor.interact) {
         if (target.closest("a[href]")) e.preventDefault();
         return;
@@ -178,10 +217,38 @@ export function Canvas() {
       editor.select(slot ? { kind: "section", id, slot, itemKey } : { kind: "section", id });
     };
     const onSubmit = (e: Event) => e.preventDefault();
+    const onDoubleClick = (e: MouseEvent) => {
+      if (useEditorStore.getState().interact) return;
+      const target = e.target as HTMLElement;
+      const sectionId = target.closest<HTMLElement>("[data-section-id]")?.dataset.sectionId;
+      const element = target.closest<HTMLElement>("[data-slot]");
+      const slot = element?.dataset.slot;
+      const project = useProjectStore.getState().project;
+      if (!sectionId || !slot || !element || !project || !containerRef.current) return;
+      const binding = {
+        sectionId,
+        slot,
+        itemKey: target.closest<HTMLElement>("[data-item-key]")?.dataset.itemKey,
+      };
+      const initial = inlineField(project, binding);
+      if (!initial) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const bounds = element.getBoundingClientRect();
+      const container = containerRef.current.getBoundingClientRect();
+      setInlineEdit({
+        target: binding,
+        initial,
+        left: Math.max(8, Math.min(bounds.left - container.left, container.width - 296)),
+        top: Math.max(8, Math.min(bounds.top - container.top, container.height - 230)),
+      });
+    };
     frame.addEventListener("click", onClick, true);
+    frame.addEventListener("dblclick", onDoubleClick, true);
     frame.addEventListener("submit", onSubmit, true);
     return () => {
       frame.removeEventListener("click", onClick, true);
+      frame.removeEventListener("dblclick", onDoubleClick, true);
       frame.removeEventListener("submit", onSubmit, true);
     };
   }, []);
@@ -258,6 +325,8 @@ export function Canvas() {
   useEffect(
     () =>
       useEditorStore.subscribe((state, prev) => {
+        if (state.activePageId !== prev.activePageId || state.interact !== prev.interact)
+          setInlineEdit(null);
         if (state.camera !== prev.camera) {
           // Camera movement invalidates a screen-space hover. Wait for deliberate pointer
           // movement before hit-testing again so the outline cannot trail while scrolling.
@@ -267,8 +336,6 @@ export function Canvas() {
       }),
     [hitTest],
   );
-
-  const visible = page.sections.filter((s) => !s.hidden);
 
   return (
     <div
@@ -291,31 +358,69 @@ export function Canvas() {
       <World source="camera">
         <div
           ref={frameRef}
-          className={styles.frame}
-          data-canvas-frame=""
-          style={{ width, minHeight: height, "--preview-vh": `${height}px` } as CSSProperties}
+          className={styles.pageWorld}
+          style={{ width: project.pages.length * (width + 96) - 96 }}
         >
-          <PageRenderer
-            page={page}
-            theme={project.theme}
-            registry={registry}
-            assets={project.assets}
-            shared={project.shared}
-            pages={project.pages}
-            states={previewStates}
-          />
-          {visible.length === 0 && (
-            <div className={styles.empty} data-editor-overlay="" style={{ minHeight: height }}>
-              <p>This page is empty.</p>
-              <Button variant="primary" onClick={() => useEditorStore.getState().openInsert(null)}>
-                <Plus size={14} /> Add a section
-              </Button>
+          {project.pages.map((framePage) => (
+            <div key={framePage.id} style={{ width, flexShrink: 0 }}>
+              <button
+                className={styles.pageLabel}
+                type="button"
+                data-editor-overlay=""
+                onClick={() => {
+                  useEditorStore.setState({ activePageId: framePage.id });
+                  useEditorStore.getState().select({ kind: "page", id: framePage.id });
+                }}
+              >
+                {framePage.name}
+              </button>
+              <div
+                className={styles.frame}
+                data-canvas-frame=""
+                data-canvas-page={framePage.id}
+                style={{ width, minHeight: height, "--preview-vh": `${height}px` } as CSSProperties}
+              >
+                <PageRenderer
+                  page={framePage}
+                  theme={project.theme}
+                  registry={registry}
+                  assets={project.assets}
+                  shared={project.shared}
+                  pages={project.pages}
+                  states={previewStates}
+                />
+                {framePage.sections.every((s) => s.hidden) && (
+                  <div
+                    className={styles.empty}
+                    data-editor-overlay=""
+                    style={{ minHeight: height }}
+                  >
+                    <p>This page is empty.</p>
+                    <Button
+                      variant="primary"
+                      onClick={() => {
+                        useEditorStore.setState({ activePageId: framePage.id });
+                        useEditorStore.getState().openInsert(null);
+                      }}
+                    >
+                      <Plus size={14} /> Add a section
+                    </Button>
+                  </div>
+                )}
+              </div>
             </div>
-          )}
+          ))}
         </div>
       </World>
       <SelectionOverlay rects={rects} slotRects={slotRects} page={page} frameWidth={width} />
       <div ref={hoverRef} hidden className={styles.elementHover} aria-hidden="true" />
+      {inlineEdit && (
+        <InlineTextEditor
+          key={`${inlineEdit.target.sectionId}:${inlineEdit.target.slot}:${inlineEdit.target.itemKey ?? ""}`}
+          edit={inlineEdit}
+          close={() => setInlineEdit(null)}
+        />
+      )}
     </div>
   );
 }

@@ -1,10 +1,16 @@
 import {
   getDefaultContent,
+  resolveContent,
   sanitizeProps,
   type AnyBlockDefinition,
   type BlockRegistry,
 } from "../blocks";
-import { isValidAsset } from "../project/assets";
+import {
+  assetStorageSize,
+  collectAssetRefs,
+  isValidAsset,
+  projectAssetRefs,
+} from "../project/assets";
 import {
   cloneData,
   cloneSection,
@@ -31,6 +37,9 @@ import { sanitizeOverrides } from "../theme/overrides";
 import { isElementRole, isValidSlotValue, roleControls } from "../theme/slots";
 import type { PaletteColors } from "../theme/types";
 import type { Command, ThemePatch } from "./types";
+import { internalCommandSchema } from "./schema";
+import { isSafeImageSrc } from "../blocks/media";
+import { isFontName } from "../theme/fonts";
 
 export class CommandError extends Error {}
 
@@ -105,16 +114,25 @@ function occupiedSlot(page: PageDocument, def: AnyBlockDefinition) {
   return same.length >= def.maxPerPage ? same[0] : null;
 }
 
-type Content = { variant: string; version: number; props: Record<string, unknown> };
+type Content = {
+  variant: string;
+  version: number;
+  props: Record<string, unknown>;
+  overrides?: SectionInstance["overrides"];
+};
 
 function applyVariant(section: Content, def: AnyBlockDefinition) {
   section.props = { ...getDefaultContent(def), ...sanitizeProps(def, section.props) };
   section.variant = def.variant;
   section.version = def.version;
+  section.overrides = sanitizeOverrides(section.overrides, def.design?.slots, def.design?.root);
 }
 
 /** Where a section's content lives: its shared source, or the section itself. */
-function contentOf(doc: ProjectDocument, section: SectionInstance): SectionInstance | SharedSection {
+function contentOf(
+  doc: ProjectDocument,
+  section: SectionInstance,
+): SectionInstance | SharedSection {
   return (section.sharedId && doc.shared[section.sharedId]) || section;
 }
 
@@ -170,7 +188,8 @@ function applyThemeStyles(doc: ProjectDocument, styles: NonNullable<ThemePatch["
         continue;
       }
       const control = controls.get(key) ?? fail(`${role} has no "${key}" style`);
-      if (!isValidSlotValue(control, value)) fail(`"${String(value)}" is not a valid ${role} ${key}`);
+      if (!isValidSlotValue(control, value))
+        fail(`"${String(value)}" is not a valid ${role} ${key}`);
       next[key] = value;
     }
     if (Object.keys(next).length) doc.theme.styles[role] = next;
@@ -187,7 +206,8 @@ function applyThemeLayout(doc: ProjectDocument, layout: NonNullable<ThemePatch["
       continue;
     }
     const control = LAYOUT_CONTROLS[key];
-    if (!(value >= control.min && value <= control.max)) fail(`${key} must be ${control.min}–${control.max}px`);
+    if (!(value >= control.min && value <= control.max))
+      fail(`${key} must be ${control.min}–${control.max}px`);
     doc.theme.layout[key] = value;
   }
 }
@@ -195,10 +215,48 @@ function applyThemeLayout(doc: ProjectDocument, layout: NonNullable<ThemePatch["
 /**
  * Applies a command by mutating `doc` in place. Designed to run inside an Immer producer so the
  * store gets patches for undo/redo, but works on any plain object. Throws CommandError when the
- * command is invalid, leaving the document unchanged.
+ * command is invalid. Atomic rollback for batches is provided by the caller's Immer transaction.
  */
 export function applyCommand(doc: ProjectDocument, cmd: Command, ctx: CommandContext): void {
+  const parsed = internalCommandSchema.safeParse(cmd);
+  if (!parsed.success) fail(`Invalid command: ${parsed.error.issues[0]?.message}`);
+  cmd = parsed.data;
+  const claimed =
+    "newPageId" in cmd
+      ? cmd.newPageId
+      : "newSectionId" in cmd
+        ? cmd.newSectionId
+        : cmd.type === "page.add"
+          ? cmd.pageId
+          : cmd.type === "section.add" || cmd.type === "shared.insert"
+            ? cmd.sectionId
+            : undefined;
+  if (
+    claimed &&
+    doc.pages.some((p) => p.id === claimed || p.sections.some((s) => s.id === claimed))
+  )
+    fail(`Identifier ${claimed} already exists`);
   switch (cmd.type) {
+    case "theme.brand": {
+      if (Object.values(cmd.brand.logos).some((logo) => !isSafeImageSrc(logo.src)))
+        fail("Use an uploaded image or a safe image URL for the logo.");
+      const next = cloneData(cmd.brand);
+      const previous = doc.theme.brand;
+      if (next.activeThemeId && next.activeThemeId !== previous?.activeThemeId) {
+        const old = next.themes?.find((t) => t.id === previous?.activeThemeId);
+        if (old) {
+          old.palettes = cloneData(doc.theme.palettes);
+          old.fonts = { ...doc.theme.fonts };
+        }
+        const active =
+          next.themes?.find((t) => t.id === next.activeThemeId) ?? fail("Active theme must exist");
+        doc.theme.palettes = cloneData(active.palettes);
+        doc.theme.fonts = { ...active.fonts };
+        delete doc.theme.kit;
+      }
+      doc.theme.brand = next;
+      break;
+    }
     case "project.rename": {
       doc.name = requireName(cmd.name, "Project");
       break;
@@ -224,9 +282,16 @@ export function applyCommand(doc: ProjectDocument, cmd: Command, ctx: CommandCon
       }
       if (styles) applyThemeStyles(doc, styles);
       if (layout) applyThemeLayout(doc, layout);
+      if (Object.values(fonts ?? {}).some((value) => value !== undefined && !isFontName(value)))
+        fail("Invalid font family");
       if (fonts?.heading?.trim()) doc.theme.fonts.heading = fonts.heading.trim();
       if (fonts?.body?.trim()) doc.theme.fonts.body = fonts.body.trim();
       if (showBadge !== undefined) doc.theme.showBadge = showBadge;
+      const concept = doc.theme.brand?.themes?.find((t) => t.id === doc.theme.brand?.activeThemeId);
+      if (concept) {
+        concept.palettes = cloneData(doc.theme.palettes);
+        concept.fonts = { ...doc.theme.fonts };
+      }
       break;
     }
 
@@ -327,6 +392,27 @@ export function applyCommand(doc: ProjectDocument, cmd: Command, ctx: CommandCon
       break;
     }
 
+    case "section.paste": {
+      const page = requirePage(doc, cmd.pageId);
+      const def = requireBlock(ctx, cmd.section.variant);
+      if (cmd.section.version > def.version) fail("This block was copied from a newer builder.");
+      const section = cloneData(cmd.section);
+      section.id = createId("sec");
+      delete section.sharedId;
+      delete section.interactions;
+      if (section.version < def.version && def.migrate)
+        section.props = def.migrate(section.props, section.version);
+      section.type = def.type;
+      applyVariant(section, def);
+      if (
+        section.overrides?.scheme &&
+        !doc.theme.brand?.schemes.some((s) => s.id === section.overrides?.scheme)
+      )
+        delete section.overrides.scheme;
+      insertSection(ctx, page, section, undefined);
+      break;
+    }
+
     case "section.duplicate": {
       const { page, section, index } = requireSection(doc, cmd.sectionId);
       const def = ctx.registry.get(section.variant);
@@ -356,7 +442,7 @@ export function applyCommand(doc: ProjectDocument, cmd: Command, ctx: CommandCon
       const target = contentOf(doc, section);
       applyVariant(target, def);
       // Slots differ between variants; keep only the ones the new variant declares.
-      const overrides = sanitizeOverrides(target.overrides, def.design?.slots);
+      const overrides = sanitizeOverrides(target.overrides, def.design?.slots, def.design?.root);
       if (overrides) target.overrides = overrides;
       else delete target.overrides;
       if (target !== section) syncInstances(doc, target as SharedSection);
@@ -376,7 +462,7 @@ export function applyCommand(doc: ProjectDocument, cmd: Command, ctx: CommandCon
       const { section } = requireSection(doc, cmd.sectionId);
       const target = contentOf(doc, section);
       const def = ctx.registry.get(target.variant);
-      const overrides = sanitizeOverrides(cmd.overrides, def?.design?.slots);
+      const overrides = sanitizeOverrides(cmd.overrides, def?.design?.slots, def?.design?.root);
       if (overrides) target.overrides = overrides;
       else delete target.overrides;
       break;
@@ -440,12 +526,15 @@ export function applyCommand(doc: ProjectDocument, cmd: Command, ctx: CommandCon
       // Re-checked here as well as in commandSchema: this is the one gate every edit passes.
       if (!isValidAsset(cmd.asset)) fail("That image couldn't be accepted");
       if (doc.assets[cmd.asset.id]) fail(`Asset ${cmd.asset.id} already exists`);
+      if (assetStorageSize(doc) + cmd.asset.src.length > 25_000_000)
+        fail("Library storage limit reached. Remove unused assets before adding more.");
       doc.assets[cmd.asset.id] = cloneData(cmd.asset);
       break;
     }
 
     case "asset.update": {
       const asset = doc.assets[cmd.assetId] ?? fail(`Asset ${cmd.assetId} not found`);
+      if (asset.type !== "image") fail("Only images have alt text and focal points.");
       if (cmd.alt !== undefined) asset.alt = cmd.alt.slice(0, 500);
       if (cmd.focalPoint === null) delete asset.focalPoint;
       else if (cmd.focalPoint) {
@@ -454,6 +543,22 @@ export function applyCommand(doc: ProjectDocument, cmd: Command, ctx: CommandCon
           fail("Focal point must be between 0 and 1");
         asset.focalPoint = { x, y };
       }
+      break;
+    }
+    case "asset.remove": {
+      const defaults = collectAssetRefs(
+        [...doc.pages.flatMap((page) => page.sections), ...Object.values(doc.shared)].map(
+          (section) => {
+            const definition = ctx.registry.get(section.variant);
+            return {
+              props: definition ? resolveContent(definition, section.props) : section.props,
+            };
+          },
+        ),
+      );
+      if (projectAssetRefs(doc).has(cmd.assetId) || defaults.has(cmd.assetId))
+        fail("This asset is still used. Remove its references before deleting it.");
+      delete doc.assets[cmd.assetId];
       break;
     }
 

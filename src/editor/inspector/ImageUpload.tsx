@@ -13,7 +13,7 @@ import styles from "./inspector.module.css";
 export function useImagePreview(src: string | undefined): string {
   const assetId = src ? assetIdOf(src) : null;
   const asset = useProjectStore((s) => (assetId ? s.project?.assets[assetId] : undefined));
-  if (assetId) return asset?.src ?? "";
+  if (assetId) return asset?.type === "image" ? asset.src : "";
   return src && isSafeImageSrc(src) ? src : "";
 }
 
@@ -37,7 +37,10 @@ export function ImageUpload({
     if (!file || !project || busy) return;
     setBusy(true);
     try {
-      onUpload(await importImage(file, project));
+      const asset = await importImage(file, project);
+      if (useProjectStore.getState().project?.id !== project.id)
+        throw new UploadError("Project changed during upload. Upload again in this project.");
+      onUpload(asset);
     } catch (error) {
       const message =
         error instanceof UploadError ? error.message : "That image couldn't be uploaded.";

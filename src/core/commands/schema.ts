@@ -4,13 +4,15 @@ import {
   colorModeSchema,
   paletteSchema,
   sectionOverridesSchema,
+  sectionSchema,
+  brandSchema,
 } from "../project/schema";
 import type { Command } from "./types";
 
 const styleValue = z.union([z.string(), z.number(), z.array(z.number()), z.null()]);
 const nullableNumber = z.number().nullable().optional();
 
-const id = z.string().min(1);
+const id = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, "Invalid identifier");
 const index = z.number().int().optional();
 
 /**
@@ -19,6 +21,7 @@ const index = z.number().int().optional();
  */
 export const commandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("project.rename"), name: z.string() }),
+  z.object({ type: z.literal("theme.brand"), brand: brandSchema }),
   z.object({
     type: z.literal("theme.update"),
     patch: z.object({
@@ -56,6 +59,7 @@ export const commandSchema = z.discriminatedUnion("type", [
     sectionId: id.optional(),
   }),
   z.object({ type: z.literal("section.remove"), sectionId: id }),
+  z.object({ type: z.literal("section.paste"), pageId: id, section: sectionSchema }),
   z.object({ type: z.literal("section.duplicate"), sectionId: id, newSectionId: id.optional() }),
   z.object({ type: z.literal("section.move"), sectionId: id, toIndex: z.number().int() }),
   z.object({ type: z.literal("section.setVariant"), sectionId: id, variant: z.string() }),
@@ -91,6 +95,7 @@ export const commandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("shared.detach"), sectionId: id }),
   z.object({ type: z.literal("shared.rename"), sharedId: id, name: z.string() }),
   z.object({ type: z.literal("asset.add"), asset: assetSchema }),
+  z.object({ type: z.literal("asset.remove"), assetId: id }),
   z.object({
     type: z.literal("asset.update"),
     assetId: id,
@@ -98,3 +103,9 @@ export const commandSchema = z.discriminatedUnion("type", [
     focalPoint: z.object({ x: z.number(), y: z.number() }).nullable().optional(),
   }),
 ]) satisfies z.ZodType<Command>;
+
+/** Reset is an editor-only command, never accepted from AI/external input. */
+export const internalCommandSchema = z.union([
+  commandSchema,
+  z.object({ type: z.literal("project.reset") }).strict(),
+]);

@@ -7,9 +7,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { canvasInsetRight, inspectorFor } from "../shell/layout";
 import { useEditorStore, VIEWPORTS } from "../store/editorStore";
 import { dispatch } from "../store/projectStore";
+import { useProject } from "../store/projectStore";
 import styles from "./canvas.module.css";
 
-export type SectionRect = { id: string; top: number; height: number };
+export type SectionRect = { id: string; left: number; top: number; height: number };
 /** A selected slot's element, in unscaled page coordinates. Repeating slots have several. */
 export type SlotRect = { top: number; left: number; width: number; height: number };
 
@@ -31,6 +32,7 @@ const TOOLBAR_PADDING = 4;
  * stick to the visible part of a tall section and clamp to the screen edge when zoomed in.
  */
 export function SelectionOverlay({ rects, slotRects, page, frameWidth }: Props) {
+  const document = useProject();
   const { x, y, zoom } = useEditorStore((s) => s.camera);
   const selection = useEditorStore((s) => s.selection);
   const hovered = useEditorStore((s) => s.hoveredSectionId);
@@ -51,11 +53,16 @@ export function SelectionOverlay({ rects, slotRects, page, frameWidth }: Props) 
   }, []);
 
   const selectedId = selection?.kind === "section" ? selection.id : null;
-  const left = x;
+  const activeRect = rects.find((r) => page.sections.some((s) => s.id === r.id));
+  const left =
+    x +
+    (activeRect?.left ?? document.pages.findIndex((p) => p.id === page.id) * (frameWidth + 96)) *
+      zoom;
   const width = frameWidth * zoom;
   const visibleRight = size.width - size.insetRight;
 
   const project = (rect: SectionRect) => ({
+    left: x + rect.left * zoom,
     top: y + rect.top * zoom,
     height: rect.height * zoom,
   });
@@ -64,7 +71,7 @@ export function SelectionOverlay({ rects, slotRects, page, frameWidth }: Props) 
     Math.max(Math.min(Math.max(top, EDGE), top + height - itemHeight), top);
 
   const labelFor = (id: string) => {
-    const section = page.sections.find((s) => s.id === id);
+    const section = document.pages.flatMap((p) => p.sections).find((s) => s.id === id);
     if (!section) return "";
     const name = section.name ?? registry.get(section.variant)?.label ?? section.variant;
     return section.sharedId ? `◆ ${name}` : name;
@@ -87,7 +94,7 @@ export function SelectionOverlay({ rects, slotRects, page, frameWidth }: Props) 
         className={styles.labelLane}
         style={{
           top: stick(box.top, box.height, LABEL_HEIGHT),
-          width: Math.max(0, left - EDGE * 2),
+          width: Math.max(0, box.left - EDGE * 2),
         }}
       >
         <span className={styles.label} data-kind={kind}>
@@ -97,7 +104,8 @@ export function SelectionOverlay({ rects, slotRects, page, frameWidth }: Props) 
     );
   };
 
-  const frameTop = y;
+  const frameTop =
+    y + (rects.find((r) => page.sections.some((s) => s.id === r.id))?.top ?? 0) * zoom;
   const { label: viewportLabel } = VIEWPORTS[viewport];
 
   return (
@@ -117,7 +125,7 @@ export function SelectionOverlay({ rects, slotRects, page, frameWidth }: Props) 
           <div
             className={`${styles.outline} ${styles.sectionOutline}`}
             style={{
-              left: left - 2,
+              left: project(hoverRect).left - 2,
               width: width + 4,
               top: project(hoverRect).top - 2,
               height: project(hoverRect).height + 4,
@@ -131,7 +139,7 @@ export function SelectionOverlay({ rects, slotRects, page, frameWidth }: Props) 
           <div
             className={`${styles.outline} ${styles.sectionOutline} ${styles.selected}`}
             style={{
-              left: left - 2,
+              left: project(selectedRect).left - 2,
               width: width + 4,
               top: project(selectedRect).top - 2,
               height: project(selectedRect).height + 4,
@@ -160,7 +168,7 @@ export function SelectionOverlay({ rects, slotRects, page, frameWidth }: Props) 
                 return {
                   left: Math.max(
                     EDGE,
-                    Math.min(left + width + EDGE, visibleRight - toolbarWidth - EDGE),
+                    Math.min(box.left + width + EDGE, visibleRight - toolbarWidth - EDGE),
                   ),
                   top: stick(box.top, box.height, toolbarHeight),
                 };

@@ -1,6 +1,8 @@
+> **LEGACY snapshot.** Superseded by [current contracts](../README.md) and [ROADMAP](../ROADMAP.md). Historical claims and next-step instructions below are not current guidance.
+
 # Editor visual refresh
 
-The earlier broad flat-editor proposal has been replaced by a refinement of the existing UI. The implemented contract is [EDITOR_DESIGN.md](EDITOR_DESIGN.md).
+The earlier broad flat-editor proposal has been replaced by a refinement of the existing UI. The implemented contract is [EDITOR_DESIGN.md](../EDITOR_DESIGN.md).
 
 ## Approved scope
 

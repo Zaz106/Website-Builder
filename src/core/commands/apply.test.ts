@@ -19,6 +19,26 @@ const variants = (project: ProjectDocument, pageIndex = 0) =>
   project.pages[pageIndex].sections.map((s) => s.variant);
 
 describe("project commands", () => {
+  it("preserves authored page targets when duplicating a page", () => {
+    const { project, page } = setup();
+    const hero = page.sections.find((section) => section.variant === "hero-media")!;
+    const href = `page:${page.id}#${hero.id}`;
+    run(project, {
+      type: "section.updateProps",
+      sectionId: hero.id,
+      props: { primary: { label: "Original", href } },
+    });
+    run(project, { type: "page.duplicate", pageId: page.id, newPageId: "copy" });
+    const copy = project.pages.find((item) => item.id === "copy")!;
+    const copiedHero = copy.sections.find((section) => section.variant === "hero-media")!;
+    expect(copiedHero.id).not.toBe(hero.id);
+    expect(copiedHero.props.primary).toEqual({ label: "Original", href });
+    expect(
+      new Set(
+        project.pages.flatMap((item) => [item.id, ...item.sections.map((section) => section.id)]),
+      ).size,
+    ).toBe(project.pages.reduce((count, item) => count + item.sections.length + 1, 0));
+  });
   it("restarts the site from the starter template, keeping id and name", () => {
     const { project } = setup();
     const { id, name } = project;
@@ -196,7 +216,10 @@ describe("theme commands", () => {
 
   it("sets, validates and resets element styles per role", () => {
     const { project } = setup();
-    run(project, { type: "theme.update", patch: { styles: { button: { radius: 0, padding: 32 } } } });
+    run(project, {
+      type: "theme.update",
+      patch: { styles: { button: { radius: 0, padding: 32 } } },
+    });
     expect(project.theme.styles.button).toMatchObject({ radius: 0, padding: 32 });
     expect(() =>
       run(project, { type: "theme.update", patch: { styles: { button: { radius: 999 } } } }),
@@ -247,7 +270,10 @@ describe("section overrides", () => {
         } as never,
       },
     });
-    expect(hero.overrides?.slots).toEqual({ heading: { color: "accent" }, primary: { padding: 40 } });
+    expect(hero.overrides?.slots).toEqual({
+      heading: { color: "accent" },
+      primary: { padding: 40 },
+    });
     expect(hero.overrides?.background).toEqual({ color: "#222222", overlay: 90, blur: 12 });
     expect(hero.overrides?.layout).toEqual({ width: 900 });
   });
@@ -258,7 +284,8 @@ describe("shared components", () => {
     const { project } = setup();
     run(project, { type: "page.add", name: "About" });
     const [home, about] = project.pages;
-    const sharedIds = (p: typeof home) => p.sections.filter((s) => s.sharedId).map((s) => s.sharedId);
+    const sharedIds = (p: typeof home) =>
+      p.sections.filter((s) => s.sharedId).map((s) => s.sharedId);
     expect(sharedIds(home).length).toBe(2);
     expect(sharedIds(about)).toEqual(sharedIds(home));
   });
@@ -282,7 +309,12 @@ describe("shared components", () => {
     expect(hero.sharedId).toBe("shr_hero");
     expect(project.shared.shr_hero.name).toBe("Hero");
 
-    run(project, { type: "shared.insert", pageId: page.id, sharedId: "shr_hero", sectionId: "copy" });
+    run(project, {
+      type: "shared.insert",
+      pageId: page.id,
+      sharedId: "shr_hero",
+      sectionId: "copy",
+    });
     const copy = page.sections.find((s) => s.id === "copy")!;
     expect(copy.sharedId).toBe("shr_hero");
 
@@ -330,6 +362,6 @@ describe("assets", () => {
       props: { image: { src: "asset:img_1", alt: "" } },
     });
     run(project, { type: "asset.update", assetId: "img_1", alt: "A photo" });
-    expect(project.assets.img_1.alt).toBe("A photo");
+    expect(project.assets.img_1).toMatchObject({ alt: "A photo" });
   });
 });

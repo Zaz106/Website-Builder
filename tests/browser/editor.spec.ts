@@ -21,8 +21,11 @@ test("one click focuses an element, visibility restores, and edits survive reloa
   await inspector.getByRole("button", { name: "Show Secondary button" }).click();
   await expect(hero.locator("[data-slot='secondary']")).toBeVisible();
 
-  await expect(page.getByText("Saving…", { exact: true })).toBeVisible();
-  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Project menu", exact: true }).click();
+  await page.getByRole("menuitem", { name: "File", exact: true }).click();
+  await expect(page.getByRole("menuitem", { name: /^Saved/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
   await page.reload();
   await expect(frame.getByText("A better homepage", { exact: true })).toBeVisible();
 });

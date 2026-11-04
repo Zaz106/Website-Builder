@@ -1,6 +1,6 @@
 import type { SectionOverrides, SiteTheme } from "../theme/types";
 
-export const CURRENT_SCHEMA_VERSION = 4;
+export const CURRENT_SCHEMA_VERSION = 6;
 
 /**
  * Reserved for actions that aren't links: opening an overlay, submitting a form. Navigation and
@@ -61,7 +61,7 @@ export type PageDocument = {
   sections: SectionInstance[];
 };
 
-export type Asset = {
+export type ImageAsset = {
   id: string;
   type: "image";
   filename: string;
@@ -72,6 +72,24 @@ export type Asset = {
   src: string;
   focalPoint?: { x: number; y: number };
 };
+
+export type FileAsset = {
+  id: string;
+  type: "file";
+  filename: string;
+  mimeType: "application/octet-stream";
+  src: string;
+  bytes: number;
+};
+export type VideoAsset = {
+  id: string;
+  type: "video";
+  filename: string;
+  provider: "youtube";
+  videoId: string;
+  src: string;
+};
+export type Asset = ImageAsset | FileAsset | VideoAsset;
 
 /** The website itself: framework-neutral, serialisable and versioned. */
 export type ProjectDocument = {

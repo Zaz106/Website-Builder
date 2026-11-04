@@ -4,10 +4,10 @@ import {
   Hand,
   Laptop,
   Maximize,
-  Minus,
+  ChevronDown,
+  MessageSquare,
   Monitor,
   MousePointerClick,
-  Plus,
   Redo2,
   Smartphone,
   Tablet,
@@ -98,20 +98,17 @@ export function BottomToolbar() {
         </>
       )}
       <span className={styles.toolbarDivider} />
-      <Button
-        icon
-        variant="ghost"
-        title="Zoom out (Ctrl -)"
-        aria-label="Zoom out"
-        onClick={() => activeCamera().zoomOut()}
-      >
-        <Minus size={16} />
-      </Button>
       <Menu
         placement="top"
         trigger={({ toggle }) => (
-          <button type="button" className={styles.zoomValue} title="Zoom presets" onClick={toggle}>
-            {Math.round(zoom * 100)}%
+          <button
+            type="button"
+            className={styles.zoomValue}
+            aria-label="Zoom presets"
+            title="Zoom presets"
+            onClick={toggle}
+          >
+            {Math.round(zoom * 100)}% <ChevronDown size={12} aria-hidden="true" />
           </button>
         )}
         items={[
@@ -125,11 +122,11 @@ export function BottomToolbar() {
       <Button
         icon
         variant="ghost"
-        title="Zoom in (Ctrl +)"
-        aria-label="Zoom in"
-        onClick={() => activeCamera().zoomIn()}
+        title="Notes — private to this browser"
+        aria-label="Personal notes"
+        onClick={() => useEditorStore.getState().setWorkspaceDialog("notes")}
       >
-        <Plus size={16} />
+        <MessageSquare size={16} />
       </Button>
       <Button
         icon

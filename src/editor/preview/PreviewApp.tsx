@@ -1,13 +1,14 @@
 "use client";
 
 import { registry } from "@/blocks/registry";
+import { pageLinkResolver } from "@/core/blocks";
 import { migrateProject, pagePath, type ProjectDocument } from "@/core/project";
 import { collectFontNames, googleFontsHref } from "@/core/theme";
 import { PageRenderer } from "@/renderer";
 import { ArrowLeft, Maximize2, Smartphone, Tablet } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import "../editor.css";
 import { repository } from "../persistence/repository";
 import { Select } from "../ui/Select";
@@ -38,7 +39,6 @@ export function PreviewApp() {
   const path = params.get("page") ?? "/";
   const [state, setState] = useState<LoadState>({ project: null, error: null });
   const [device, setDevice] = useState<Device>("full");
-  const pendingHash = useRef<string | null>(null);
   const { project, error } = state;
 
   useEffect(() => {
@@ -62,7 +62,24 @@ export function PreviewApp() {
   const onClick = (e: React.MouseEvent) => {
     const anchor = (e.target as HTMLElement).closest("a");
     const href = anchor?.getAttribute("href");
-    if (!href || !project) return;
+    if (
+      !href ||
+      !project ||
+      e.defaultPrevented ||
+      e.button !== 0 ||
+      e.metaKey ||
+      e.ctrlKey ||
+      e.shiftKey ||
+      e.altKey ||
+      anchor?.target ||
+      anchor?.hasAttribute("download")
+    )
+      return;
+    if (href.startsWith("/preview?")) {
+      e.preventDefault();
+      router.push(href, { scroll: false });
+      return;
+    }
     if (href === "#" || href.startsWith("#")) {
       if (href === "#") e.preventDefault();
       return;
@@ -71,24 +88,39 @@ export function PreviewApp() {
     const target = project.pages.find((p) => pagePath(p) === pathPart);
     if (target) {
       e.preventDefault();
-      router.push(`/preview?page=${encodeURIComponent(pagePath(target))}`);
-      if (hash) pendingHash.current = hash;
-      else window.scrollTo(0, 0);
+      router.push(
+        `/preview?page=${encodeURIComponent(pagePath(target))}${hash ? `#${hash}` : ""}`,
+        { scroll: false },
+      );
     }
   };
 
   useEffect(() => {
-    const hash = pendingHash.current;
-    if (!hash) return;
-    pendingHash.current = null;
-    document.getElementById(hash)?.scrollIntoView();
-  }, [page]);
+    const scroll = () => {
+      let hash = window.location.hash.slice(1);
+      try {
+        hash = decodeURIComponent(hash);
+      } catch {
+        /* Keep malformed hashes inert. */
+      }
+      if (hash) document.getElementById(hash)?.scrollIntoView();
+      else window.scrollTo(0, 0);
+    };
+    const frame = requestAnimationFrame(scroll);
+    window.addEventListener("hashchange", scroll);
+    window.addEventListener("popstate", scroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", scroll);
+      window.removeEventListener("popstate", scroll);
+    };
+  }, [page, params]);
 
   if (error) return <div className={styles.message}>{error}</div>;
   if (!project || !page) return <div className={styles.message}>Loading preview…</div>;
 
   const fonts = collectFontNames(project, [project.theme.fonts.heading, project.theme.fonts.body]);
-  const href = googleFontsHref(fonts);
+  const href = googleFontsHref(fonts, project.theme.brand?.fontWeights);
   const framed = device !== "full";
 
   return (
@@ -110,6 +142,12 @@ export function PreviewApp() {
           assets={project.assets}
           shared={project.shared}
           pages={project.pages}
+          links={(pageId, sectionId) => {
+            const destination = pageLinkResolver(project.pages, page.id)(pageId, sectionId);
+            if (!destination || destination.startsWith("#")) return destination;
+            const [path, hash] = destination.split("#");
+            return `/preview?page=${encodeURIComponent(path)}${hash ? `#${hash}` : ""}`;
+          }}
         />
       </div>
 

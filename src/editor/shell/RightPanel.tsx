@@ -1,9 +1,9 @@
 "use client";
 
 import { useSelectedSection } from "../hooks";
+import { SiteSettings } from "../inspector/SiteSettings";
 import { PageSettings } from "../inspector/PageSettings";
 import { SectionInspector } from "../inspector/SectionInspector";
-import { SiteSettings } from "../inspector/SiteSettings";
 import { useEditorStore } from "../store/editorStore";
 import { useProject } from "../store/projectStore";
 import styles from "./shell.module.css";
@@ -12,11 +12,12 @@ import styles from "./shell.module.css";
 export function RightPanel() {
   const project = useProject();
   const selection = useEditorStore((s) => s.selection);
+  const replacing = useEditorStore((s) => s.blockPicker?.mode === "replace");
   const selected = useSelectedSection();
   const page = selection?.kind === "page" ? project.pages.find((p) => p.id === selection.id) : null;
 
   return (
-    <aside className={styles.rightPanel} aria-label="Inspector">
+    <aside className={styles.rightPanel} aria-label="Inspector" inert={replacing}>
       {selected ? (
         <SectionInspector
           key={selected.section.id}
@@ -29,7 +30,7 @@ export function RightPanel() {
       ) : page ? (
         <PageSettings page={page} />
       ) : (
-        <SiteSettings />
+        <SiteSettings scope="components" />
       )}
     </aside>
   );

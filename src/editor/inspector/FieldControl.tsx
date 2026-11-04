@@ -190,6 +190,7 @@ function LinkControl({
   onChange: (value: LinkValue) => void;
 }) {
   const pages = useProjectStore((s) => s.project?.pages ?? []);
+  const assets = useProjectStore((s) => s.project?.assets);
   const target = parseLinkTarget(link.href);
   const setTarget = (next: LinkTarget) => onChange({ ...link, href: formatLinkTarget(next) });
 
@@ -207,6 +208,19 @@ function LinkControl({
   return (
     <Field label={label} help={help}>
       <div className={styles.stack}>
+        <Select
+          aria-label={`${label} Library link`}
+          value={link.href.startsWith("asset:") ? link.href.slice(6) : ""}
+          options={[
+            { value: "", label: "Or link a file / video" },
+            ...Object.values(assets ?? {})
+              .filter((a) => a.type !== "image")
+              .map((a) => ({ value: a.id, label: a.filename })),
+          ]}
+          onChange={(id) => {
+            if (id) onChange({ ...link, href: `asset:${id}`, newTab: false });
+          }}
+        />
         <TextInput
           aria-label={`${label} label`}
           placeholder="Label"
@@ -226,7 +240,11 @@ function LinkControl({
               value={page ? page.id : ""}
               options={[
                 ...(page ? [] : [{ value: "", label: "Deleted page — choose another" }]),
-                ...pages.map((p) => ({ value: p.id, label: p.name, hint: p.slug ? `/${p.slug}` : "/" })),
+                ...pages.map((p) => ({
+                  value: p.id,
+                  label: p.name,
+                  hint: p.slug ? `/${p.slug}` : "/",
+                })),
               ]}
               onChange={(pageId) => pageId && setTarget({ kind: "page", pageId })}
             />
@@ -375,10 +393,12 @@ function RepeaterControl({ field, value, onChange }: Props<RepeaterField>) {
   const max = field.max ?? Infinity;
   const min = field.min ?? 0;
 
-  const blank = () =>
-    ({ _key: crypto.randomUUID(), ...Object.fromEntries(
+  const blank = () => ({
+    _key: crypto.randomUUID(),
+    ...Object.fromEntries(
       Object.entries(field.fields).map(([k, f]) => [k, structuredClone(f.default)]),
-    ) });
+    ),
+  });
   const update = (next: Record<string, unknown>[], before?: Command[]) => onChange(next, before);
   const move = (from: number, to: number) => {
     const next = [...items];

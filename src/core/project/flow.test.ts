@@ -67,4 +67,50 @@ describe("site flow", () => {
     const faq = siteFlow(project, registry).pages[0].sections.find((s) => s.id === "faq")!;
     expect(faq.behaviours[0].effect).toMatch(/answer/);
   });
+
+  it("excludes hidden actions and sources and reports hidden target anchors", () => {
+    const { project, hero, run } = setup();
+    run({ type: "section.updateProps", sectionId: hero.id, props: { showSecondary: false } });
+    expect(siteFlow(project, registry).brokenLinks).toBe(0);
+    run({ type: "section.add", pageId: "about", variant: "faq-b", sectionId: "answer" });
+    run({ type: "section.update", sectionId: "answer", hidden: true });
+    run({
+      type: "section.updateProps",
+      sectionId: hero.id,
+      props: { primary: { label: "Answer", href: "page:about#answer" } },
+    });
+    expect(siteFlow(project, registry).brokenLinks).toBe(1);
+    run({ type: "section.update", sectionId: hero.id, hidden: true });
+    expect(siteFlow(project, registry).brokenLinks).toBe(0);
+  });
+
+  it("projects literal routes, email, phone and missing attachment references", () => {
+    const { project, home, hero, run } = setup();
+    run({
+      type: "section.updateProps",
+      sectionId: hero.id,
+      props: {
+        primary: { label: "About", href: "/about" },
+        secondary: { label: "Email", href: "mailto:hello@example.com" },
+      },
+    });
+    let flow = siteFlow(project, registry);
+    expect(flow.edges).toContainEqual({ from: home.id, to: "about" });
+    expect(flow.pages[0].sections.find((s) => s.id === hero.id)!.links).toContainEqual(
+      expect.objectContaining({ href: "mailto:hello@example.com", broken: false }),
+    );
+    run({
+      type: "section.updateProps",
+      sectionId: hero.id,
+      props: {
+        primary: { label: "Missing", href: "asset:missing" },
+        secondary: { label: "Call", href: "tel:+123456" },
+      },
+    });
+    flow = siteFlow(project, registry);
+    expect(flow.brokenLinks).toBe(1);
+    expect(flow.pages[0].sections.find((s) => s.id === hero.id)!.links).toContainEqual(
+      expect.objectContaining({ href: "tel:+123456" }),
+    );
+  });
 });

@@ -17,6 +17,7 @@ import {
 } from "@/core/theme";
 import type { ComponentType, CSSProperties } from "react";
 import styles from "./renderer.module.css";
+import { sanitizeOverrides } from "@/core/theme/overrides";
 
 type Props = {
   section: SectionInstance;
@@ -32,7 +33,15 @@ type Props = {
   state?: Record<string, string>;
 };
 
-export function SectionRenderer({ section: instance, theme, registry, assets, shared, links, state }: Props) {
+export function SectionRenderer({
+  section: instance,
+  theme,
+  registry,
+  assets,
+  shared,
+  links,
+  state,
+}: Props) {
   const section = resolveShared(instance, shared);
   const definition = registry.get(section.variant);
   if (!definition) {
@@ -43,23 +52,59 @@ export function SectionRenderer({ section: instance, theme, registry, assets, sh
     );
   }
 
-  const resolved = resolveSectionTheme(theme, section.overrides);
-  const resolveAsset = (id: string) => assets?.[id]?.src;
+  const overrides = sanitizeOverrides(
+    section.overrides,
+    definition.design?.slots,
+    definition.design?.root,
+  );
+  const resolved = resolveSectionTheme(theme, overrides);
+  const resolveAsset = (id: string) =>
+    assets?.[id]?.type === "image" ? assets[id].src : undefined;
   // resolveContent guarantees the shape the block's fields declare and sanitises URLs.
-  const content = resolveContent(definition, section.props, { asset: resolveAsset, link: links });
+  const content = resolveContent(definition, section.props, {
+    asset: resolveAsset,
+    link: links,
+    attachment: (id) => {
+      const asset = assets?.[id];
+      if (asset?.type === "video") return { href: asset.src };
+      if (asset?.type === "file")
+        return {
+          href: asset.src.startsWith("/")
+            ? asset.src
+            : `data:application/octet-stream;base64,${asset.src}`,
+          download: asset.filename,
+        };
+      return undefined;
+    },
+  });
+  const brandLogo = theme.brand?.logos[resolved.mode];
+  if (
+    brandLogo?.src &&
+    definition.fields.logoImage?.kind === "image" &&
+    !(content.logoImage as { src?: string } | undefined)?.src
+  ) {
+    content.logoImage = resolveContent(
+      definition,
+      { ...section.props, logoImage: brandLogo },
+      { asset: resolveAsset },
+    ).logoImage;
+  }
   const root = definition.design?.root ?? {};
-  const layout = sanitizeSectionLayout(section.overrides?.layout);
+  const layout = sanitizeSectionLayout(overrides?.layout);
   // Every value in this CSS comes from a validated, bounded control (see slots.ts, layout.ts).
   const css = [
-    elementStylesCss(section.id, definition.design?.slots, theme.styles, section.overrides?.slots),
+    elementStylesCss(section.id, definition.design?.slots, theme.styles, overrides?.slots),
     root.spacing === false ? "" : sectionSpacingCss(section.id, theme.layout, layout),
   ]
     .filter(Boolean)
     .join("\n");
-  const layers = backgroundLayers(section.overrides?.background, resolved, resolveAsset);
+  const layers = backgroundLayers(overrides?.background, resolved, resolveAsset);
   const Block = definition.component as ComponentType<BlockComponentProps<Record<string, unknown>>>;
   const width = root.width === false ? undefined : layout?.width;
-  const vars: Record<string, string> = { ...themeToCssVars(resolved, width), background: resolved.background };
+  const vars: Record<string, string> = {
+    ...themeToCssVars(resolved, width),
+    background: resolved.background,
+  };
   // Blocks paint var(--section-bg); clear it so the layers behind the content show through.
   if (layers) vars["--section-bg"] = "transparent";
   return (

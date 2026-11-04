@@ -16,7 +16,12 @@ Reference implementations to copy:
 - `src/blocks/hero/hero-media` — text, links, image, select-driven layout.
 - `src/blocks/features/features-cards` — repeater (a list of cards of any length).
 
-The original 37 designs have `status: "legacy"`. They remain registered, visible in discovery and
+These are **IMPLEMENTED contract examples**, not certification of production accessibility or
+export parity. The checkpoint found 37 legacy variants plus these two stable definitions.
+Current nav variants render comma-separated labels, not editable destinations or mobile menus.
+See [CHECKPOINT.md](CHECKPOINT.md) for readiness and [ROADMAP.md](ROADMAP.md) for replacement order.
+
+The 37 compatibility designs have `status: "legacy"`. They remain registered, visible in discovery and
 available to saved projects while replacement blocks are selected or authored deliberately.
 Replace compatibility variants only with an explicit content migration. `faq-b` and `faq-c`
 demonstrate states; `cta-bold` is interactive because of its form.
@@ -68,7 +73,10 @@ runtime: "interactive",
   `registry.test.ts` enforces both.
 - Never choose a background from `theme.mode`: paint `var(--section-bg)` (it becomes
   transparent when the user adds a background image) and cards with `var(--color-surface)`.
-- Model optional buttons as an actions repeater (`min: 0`), not `showCta` booleans.
+- Use repeaters for repeated content. Named primary/secondary links with boolean visibility
+  are supported (as in hero-media) and allow independent slot appearance. A repeated action
+  slot shares its style across items; don't claim it gives per-item styles. Choose the smallest
+  explicit contract for a block rather than requiring every action to use the same shape.
 - Navigation and footer blocks may expose `logoImage: field.image(...)` alongside their text
   fallback. Render it through `_shared/BrandLogo`; the normal image field ingestion validates,
   re-encodes and stores uploads before the block receives an asset URL.
@@ -153,6 +161,25 @@ runtime: "interactive",
    and in dark mode, and checks the definition. Then look at it in the editor at all four
    viewports.
 
+### Validation that exists, and its limits
+
+`defineBlock` checks slot field paths, repeated-field declarations and boolean visibility
+references through `validateElements`. Types infer content; defaults are cloned and repeaters
+receive `_key` identities. It is not a general runtime schema compiler. Repeaters contain scalar
+fields only; nested repeaters are not part of the contract.
+
+`sanitizeProps` enforces declared number ranges, select membership, text/collection bounds,
+nested scalar shapes and dangerous URL rejection. Storage preserves safe partial URL typing;
+`resolveContent` applies the same defaults and constraints and resolves reference-bearing
+defaults, including repeater children. Unknown nested fields are discarded. Link fields can
+consume download files or YouTube references; image fields accept image assets only. Download
+consumers must render the resolved download attribute. Declare sensible safe defaults.
+
+The block contract includes fields/defaults, metadata, placement, migration, slots, states,
+behaviours and static/interactive runtime. It has no executable interaction-port definitions,
+dependency manifest or generic export-requirement metadata. New blocks cannot add unsupported
+dependencies merely by declaring them. Link/state semantics are owned by [FLOW.md](FLOW.md).
+
 ## Porting a component from another project
 
 Most of the work is mapping its props to fields and its styles to tokens:
@@ -167,9 +194,14 @@ Most of the work is mapping its props to fields and its styles to tokens:
 | `100vh`                                   | `var(--preview-vh, 100vh)` (the canvas frame's height)     |
 | `next/image`, `next/link`                 | `<img>` / `<a>` (blocks also export to Vite)               |
 | Global state, context, data fetching      | Remove — blocks only get `{ id, content, theme }`          |
-| Animation libraries                       | Plain CSS; if unavoidable, add to `src/export/versions.ts` |
+| Animation libraries                       | Prefer CSS; new dependencies need explicit support in both export templates and build tests |
 
 Tailwind classes won't work as-is (the project doesn't use Tailwind); convert them to a CSS module.
+
+Third-party intake is future work, not a runtime integration. Inspect actual source and license,
+record provenance/redistribution requirements and adapt dependencies, fields, assets, links and
+slots before accepting a native block. Do not approximate a supplied site and call it a faithful
+port. Do not add an importer during normal component work.
 
 ## Replacing a legacy block
 
@@ -210,13 +242,20 @@ CSS can't express (e.g. `theme.showBadge`, `theme.mode`); prefer CSS variables f
       the `state` prop.
 - [ ] Every field has a realistic default; renders sensibly with empty strings and empty lists.
 - [ ] Lists use `field.repeater` / `field.list` with `min`/`max`.
-- [ ] Semantic HTML: one `<section>` root, heading levels (`h1` only in heroes), `aria-labelledby`,
-      `alt` text from image fields, real `<a href>` for links.
+- [ ] Semantic root appropriate to the block (`header`/`nav`, `section`, `footer`), deliberate
+      heading levels, accessible names, alt text and real anchors for links/buttons for actions.
+- [ ] Keyboard operation, visible focus, appropriate ARIA, closed-state focus safety and reduced
+      motion checked for intrinsic behaviour. State/behaviour declarations alone do not prove it.
 - [ ] No `position: fixed` / `100vw` (breaks the canvas frame); use the container instead.
 - [ ] Images have explicit aspect ratios so the layout doesn't shift.
 - [ ] Image fields default to `{ src: "", alt: "" }` and render a styled placeholder when `src`
       is empty. As a CSS background, use `cssUrl(src)` from `@/blocks/_shared/media`, never string
       concatenation.
+
+- [ ] Check Canvas/Preview and both exports at all supported widths, long content and enlarged
+      text; test optional/repeated/shared content and reset/undo. Existing definitions with remote
+      demo images are compatibility examples, not a rule requiring remote defaults.
+- [ ] Update the owning documentation; put deferred improvements in ROADMAP, not scattered TODOs.
 
 ## Images and links
 
@@ -226,14 +265,42 @@ Blocks receive image `src` and link `href` values **already resolved and sanitis
 - Uploaded images are stored as `asset:<id>` references. The renderer resolves them to the
   stored data URL in the editor and to `/assets/<id>.<ext>` in exports. A block never sees the
   `asset:` prefix.
-- Image `src` is only ever `""`, a site path (`/…`) or `http(s)`. `data:`/`blob:`/other schemes
-  fall back to the field default.
+- Stored image fields accept empty, asset references, site paths and HTTP(S). Direct data/blob
+  URLs are refused. Resolving a validated upload legitimately yields a data URL in the editor;
+  exported uploads yield file paths. Without a resolver, references are kept for editing.
 - Link `href` with `javascript:`, `vbscript:`, `data:`, `file:` or `blob:` (including obfuscated
   forms) becomes `"#"`.
 - Links to pages of the site are stored as `page:<pageId>` or `page:<pageId>#<sectionId>` and
   arrive as real paths (`/about`, `/about#team`, or `#team` on the same page). A link to a
   deleted page becomes `"#"`.
 
+These guarantees apply to the normal stored-value resolution path; see the default-resolution
+limitation above. The exporter has no preflight yet. A deleted section falls back to its page
+path, and hidden anchors are not currently diagnosed consistently. See [EXPORT.md](EXPORT.md).
+
 So blocks can put these values straight into `<img src>` / `<a href>`. Changing an existing text
 "image URL" field to `field.image` needs a version bump and `migrate` (see
 `migrateImageUrl` in `_shared/media.ts` and the `cta-split` blocks).
+
+## Intake and alternative styling
+
+**IMPLEMENTED:** blocks use the current portable React/CSS Module contract. There is no
+Tailwind build pipeline or automatic external-component importer. Importing JSX alone does not
+make its styling, content, links, dependencies or intrinsic behaviour builder-compatible.
+
+For reviewed intake, supply original source and provenance; bind content/assets/links through
+fields, declare meaningful slots, use site tokens and container-responsive rules, and check
+both export targets. Direct canvas editing uses a single explicit text/textarea/link field
+binding; no inference from DOM structure is permitted. Missing or complex bindings fall back
+to the Inspector.
+
+**EXPLORATORY:** optional author-side Tailwind compilation, scoped against editor chrome and
+producing the same styles in Canvas/Preview/exports. This is not a user CSS-class editor or a
+second component contract. Dependencies, reset styles, theme mapping and dynamic class output
+need a small real component trial before adopting a pipeline. See ROADMAP for the dependency.
+
+Relume workflow inspiration is distinct from redistributing its component source. Its
+[published licence](https://www.relume.ai/legal/licensing-agreement) restricts redistribution
+and competing libraries; verify the licence applicable to the supplied asset and obtain the
+necessary permission before incorporating it. Review 21st.dev assets per component and source
+licence rather than assuming one licence covers every submission.

@@ -1,5 +1,5 @@
 import { ASSET_REF_PREFIX, isAssetId } from "../blocks/media";
-import type { Asset, ProjectDocument } from "./types";
+import type { Asset, ImageAsset, ProjectDocument } from "./types";
 
 /**
  * Uploaded images. Files are never stored as given: the editor decodes them and re-encodes the
@@ -164,7 +164,42 @@ const isDimension = (n: unknown) =>
 /** Full check of an asset from any source: the editor, an import, the AI or a saved document. */
 export function isValidAsset(value: unknown): value is Asset {
   if (typeof value !== "object" || value === null) return false;
-  const a = value as Partial<Asset>;
+  const candidate = value as Record<string, unknown>;
+  if (typeof candidate.id !== "string" || !isAssetId(candidate.id)) return false;
+  if (candidate.type === "video")
+    return (
+      candidate.provider === "youtube" &&
+      typeof candidate.videoId === "string" &&
+      /^[A-Za-z0-9_-]{11}$/.test(candidate.videoId) &&
+      candidate.src === `https://www.youtube.com/watch?v=${candidate.videoId}` &&
+      typeof candidate.filename === "string" &&
+      candidate.filename.length > 0 &&
+      candidate.filename.length <= 100
+    );
+  if (candidate.type === "file") {
+    if (
+      candidate.mimeType !== "application/octet-stream" ||
+      typeof candidate.src !== "string" ||
+      typeof candidate.filename !== "string" ||
+      !/^[A-Za-z0-9_-]+\.(?:pdf|txt|csv|zip)$/.test(candidate.filename)
+    )
+      return false;
+    if (
+      typeof candidate.bytes !== "number" ||
+      !Number.isInteger(candidate.bytes) ||
+      candidate.bytes <= 0 ||
+      candidate.bytes > 2_000_000 ||
+      candidate.src.length > 2_700_000
+    )
+      return false;
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(candidate.src) || candidate.src.length % 4) return false;
+    try {
+      return atob(candidate.src).length === candidate.bytes;
+    } catch {
+      return false;
+    }
+  }
+  const a = value as Partial<ImageAsset>;
   if (typeof a.id !== "string" || !isAssetId(a.id) || a.type !== "image") return false;
   if (!isDimension(a.width) || !isDimension(a.height)) return false;
   if (typeof a.alt !== "string" || a.alt.length > MAX_ALT) return false;
@@ -195,10 +230,13 @@ export function collectAssetRefs(sections: WithContent[]): Set<string> {
 }
 
 /** Every asset the project refers to: pages and shared components. */
-export function projectAssetRefs(project: Pick<ProjectDocument, "pages" | "shared">): Set<string> {
+export function projectAssetRefs(
+  project: Pick<ProjectDocument, "pages" | "shared"> & Partial<Pick<ProjectDocument, "theme">>,
+): Set<string> {
   return collectAssetRefs([
     ...project.pages.flatMap((p) => p.sections),
     ...Object.values(project.shared),
+    { props: project.theme?.brand?.logos ?? {} },
   ]);
 }
 
@@ -208,16 +246,13 @@ export function assetStorageSize(project: ProjectDocument): number {
 }
 
 /**
- * Drops assets that fail validation, and images nothing uses any more (a replaced upload is kept
- * only while undo can still bring it back, i.e. until the project is reloaded).
+ * Drops invalid records only. Valid unused uploads remain in the Library until explicitly removed.
  */
 export function pruneAssets(project: ProjectDocument): { invalid: number; unused: number } {
-  const used = projectAssetRefs(project);
   let invalid = 0;
-  let unused = 0;
+  const unused = 0;
   for (const [key, asset] of Object.entries(project.assets)) {
     if (!isValidAsset(asset) || asset.id !== key) invalid++;
-    else if (!used.has(key)) unused++;
     else continue;
     delete project.assets[key];
   }

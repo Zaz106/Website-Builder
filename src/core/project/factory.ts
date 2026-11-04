@@ -14,6 +14,20 @@ import {
 export function themeFromKit(kit: StyleKit, mode: SiteTheme["mode"] = "light"): SiteTheme {
   return {
     mode,
+    brand: {
+      logos: { light: { src: "", alt: "" }, dark: { src: "", alt: "" } },
+      families: [...new Set([kit.fonts.heading, kit.fonts.body])],
+      schemes: [],
+      activeThemeId: "theme_default",
+      themes: [
+        {
+          id: "theme_default",
+          name: "Theme 1",
+          palettes: structuredClone(kit.palettes),
+          fonts: { ...kit.fonts },
+        },
+      ],
+    },
     palettes: structuredClone(kit.palettes),
     fonts: { ...kit.fonts },
     showBadge: kit.showBadge,

@@ -15,13 +15,20 @@ import type {
 export const otherMode = (mode: ColorMode): ColorMode => (mode === "dark" ? "light" : "dark");
 
 /** The value of one site style prop: what the site set, else the role's usual value. */
-export function siteStyleValue(theme: Pick<SiteTheme, "styles">, role: ElementRole, key: string): SlotValue {
+export function siteStyleValue(
+  theme: Pick<SiteTheme, "styles">,
+  role: ElementRole,
+  key: string,
+): SlotValue {
   const set = sanitizeElementStyle(role, theme.styles?.[role])[key];
   return set ?? (ELEMENT_ROLES[role].fallback as Record<string, SlotValue>)[key];
 }
 
 /** Coarse values for legacy blocks that predate element styles. */
-export function legacyShape(theme: Pick<SiteTheme, "styles">): { borderRadius: BorderRadius; buttonStyle: ButtonStyle } {
+export function legacyShape(theme: Pick<SiteTheme, "styles">): {
+  borderRadius: BorderRadius;
+  buttonStyle: ButtonStyle;
+} {
   const r = siteStyleValue(theme, "button", "radius");
   const radius = Array.isArray(r) ? r[0] : Number(r);
   return {
@@ -41,6 +48,8 @@ export function resolveSiteTheme(theme: SiteTheme): BlockTheme {
  * of the mode that reads on that colour, so a dark band on a light site stays legible.
  */
 export function resolveSectionTheme(theme: SiteTheme, overrides?: SectionOverrides): BlockTheme {
+  const scheme = theme.brand?.schemes.find((s) => s.id === overrides?.scheme);
+  if (scheme) theme = { ...theme, palettes: scheme.palettes };
   const color = overrides?.background?.color;
   if (!color) return resolveSiteTheme(theme);
   const mode: ColorMode = getLuminance(color) > 0.35 ? "light" : "dark";
@@ -59,9 +68,17 @@ function buttonVars(theme: BlockTheme): Record<string, string> {
     case "ghost":
       return { "--button-bg": "transparent", "--button-fg": primary, "--button-border": border };
     case "link":
-      return { "--button-bg": "transparent", "--button-fg": accent, "--button-border": "transparent" };
+      return {
+        "--button-bg": "transparent",
+        "--button-fg": accent,
+        "--button-border": "transparent",
+      };
     default:
-      return { "--button-bg": accent, "--button-fg": contrastText(accent), "--button-border": accent };
+      return {
+        "--button-bg": accent,
+        "--button-fg": contrastText(accent),
+        "--button-border": accent,
+      };
   }
 }
 
@@ -81,7 +98,11 @@ export function themeToCssVars(theme: BlockTheme, sectionWidth?: number): Record
     "--color-on-accent": contrastText(theme.colors.accent),
     "--color-bg": theme.background,
     "--section-bg": theme.background,
-    "--color-surface": mixColors(theme.background, dark ? "#ffffff" : "#000000", dark ? 0.06 : 0.035),
+    "--color-surface": mixColors(
+      theme.background,
+      dark ? "#ffffff" : "#000000",
+      dark ? 0.06 : 0.035,
+    ),
     "--color-border": dark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.08)",
     "--color-muted": dark ? "rgba(255,255,255,0.55)" : "rgba(0,0,0,0.55)",
     "--font-heading": fontStack(theme.fonts.heading),
@@ -93,7 +114,8 @@ export function themeToCssVars(theme: BlockTheme, sectionWidth?: number): Record
     "--button-weight": String(style("button", "weight")),
     "--button-tracking": "0em",
     "--content-max": `${sectionWidth ?? layout.width ?? DEFAULT_CONTENT_WIDTH}px`,
-    "--section-space": layout.spacing !== undefined ? spaceValue(layout.spacing) : "clamp(3.5rem, 9cqi, 8rem)",
+    "--section-space":
+      layout.spacing !== undefined ? spaceValue(layout.spacing) : "clamp(3.5rem, 9cqi, 8rem)",
     "--stack-gap": "clamp(1rem, 2.5cqi, 2rem)",
     ...buttonVars(theme),
   };

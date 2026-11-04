@@ -1,10 +1,11 @@
-import type { Asset, PageSeo } from "../project/types";
+import type { Asset, PageSeo, SectionInstance } from "../project/types";
 import type {
   ColorMode,
   ElementRole,
   FontPair,
   PaletteColors,
   SectionOverrides,
+  SiteTheme,
 } from "../theme/types";
 
 export type ThemePatch = {
@@ -32,6 +33,7 @@ export type Command =
   /** Starts the site over from the starter template, keeping the project's id and name. Not accepted from untrusted sources. */
   | { type: "project.reset" }
   | { type: "theme.update"; patch: ThemePatch }
+  | { type: "theme.brand"; brand: NonNullable<SiteTheme["brand"]> }
   | { type: "theme.applyKit"; name: string }
   | { type: "theme.setMode"; mode: ColorMode }
   | { type: "page.add"; name: string; pageId?: string }
@@ -40,6 +42,7 @@ export type Command =
   | { type: "page.remove"; pageId: string }
   | { type: "page.move"; pageId: string; toIndex: number }
   | { type: "section.add"; pageId: string; variant: string; index?: number; sectionId?: string }
+  | { type: "section.paste"; pageId: string; section: SectionInstance }
   | { type: "section.remove"; sectionId: string }
   | { type: "section.duplicate"; sectionId: string; newSectionId?: string }
   | { type: "section.move"; sectionId: string; toIndex: number }
@@ -56,6 +59,12 @@ export type Command =
   | { type: "shared.rename"; sharedId: string; name: string }
   /** Stores an uploaded image; fields then reference it as `asset:<id>`. */
   | { type: "asset.add"; asset: Asset }
-  | { type: "asset.update"; assetId: string; alt?: string; focalPoint?: { x: number; y: number } | null };
+  | { type: "asset.remove"; assetId: string }
+  | {
+      type: "asset.update";
+      assetId: string;
+      alt?: string;
+      focalPoint?: { x: number; y: number } | null;
+    };
 
 export type CommandType = Command["type"];

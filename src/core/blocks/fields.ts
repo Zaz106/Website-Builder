@@ -2,6 +2,8 @@ export type LinkValue = {
   label: string;
   href: string;
   newTab?: boolean;
+  /** Resolved filename for an uploaded download link. */
+  download?: string;
 };
 
 export type ImageValue = {
@@ -106,7 +108,13 @@ type FieldValue<F extends FieldDef> =
 /** The content object a block component receives, inferred from its field definitions. */
 export type InferContent<M extends FieldMap> = { [K in keyof M]: FieldValue<M[K]> };
 
-export const TEXT_KINDS: readonly FieldKind[] = ["text", "textarea", "richText", "commaList", "list"];
+export const TEXT_KINDS: readonly FieldKind[] = [
+  "text",
+  "textarea",
+  "richText",
+  "commaList",
+  "list",
+];
 
 /** Field helpers keep block definitions short and fully typed. */
 export const field = {

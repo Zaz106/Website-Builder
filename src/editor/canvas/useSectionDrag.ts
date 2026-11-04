@@ -5,7 +5,7 @@ import type { PageDocument } from "@/core/project";
 import { useEffect, useRef, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import { useEditorStore } from "../store/editorStore";
-import { dispatch } from "../store/projectStore";
+import { dispatch, useProjectStore } from "../store/projectStore";
 import { setGrabbing, swallowNextClick } from "../ui/drag";
 import { camera } from "./camera";
 import styles from "./canvas.module.css";
@@ -124,9 +124,15 @@ export function useSectionDrag(
   }, [frameRef]);
 
   return (e: ReactPointerEvent) => {
-    const frame = frameRef.current;
     const container = containerRef.current;
     const target = e.target as HTMLElement;
+    const frame = target.closest<HTMLElement>("[data-canvas-page]");
+    const activePage = useProjectStore
+      .getState()
+      .project?.pages.find((p) => p.id === frame?.dataset.canvasPage);
+    if (!activePage || !frameRef.current?.contains(frame)) return;
+    pageRef.current = activePage;
+    useEditorStore.setState({ activePageId: activePage.id });
     if (e.button !== 0 || active.current || !frame || !container) return;
     if (target.closest("[data-editor-overlay], input, textarea, select")) return;
     const pressed = target.closest<HTMLElement>("[data-section-id]");

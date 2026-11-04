@@ -52,11 +52,13 @@ export function Select<T extends string>({
   variant = "default",
   className,
 }: Props<T>) {
+  const [portalTarget, setPortalTarget] = useState<Element | null>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [position, setPosition] = useState<Position | null>(null);
   const presence = usePresence(open);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const anchorRef = useRef<DOMRect | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const typeahead = useRef({ text: "", at: 0 });
   const listId = useId();
@@ -69,7 +71,9 @@ export function Select<T extends string>({
 
   const openList = () => {
     const trigger = triggerRef.current!;
+    setPortalTarget(trigger.closest("dialog") ?? document.body);
     const r = trigger.getBoundingClientRect();
+    anchorRef.current = r;
     const below = window.innerHeight - r.bottom - GAP - 8;
     const above = r.top - GAP - 8;
     const width = Math.max(r.width, 160);
@@ -103,9 +107,10 @@ export function Select<T extends string>({
   useLayoutEffect(() => {
     if (!open) return;
     listRef.current?.focus({ preventScroll: true });
-    listRef.current
-      ?.querySelector<HTMLElement>(`[data-index="${selectedIndex}"]`)
-      ?.scrollIntoView({ block: "center" });
+    const list = listRef.current;
+    const option = list?.querySelector<HTMLElement>(`[data-index="${selectedIndex}"]`);
+    if (list && option)
+      list.scrollTop = option.offsetTop - (list.clientHeight - option.offsetHeight) / 2;
     // Only when opening; `selectedIndex` doesn't change while the list is open.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -117,7 +122,16 @@ export function Select<T extends string>({
       if (!listRef.current?.contains(target) && !triggerRef.current?.contains(target)) close(false);
     };
     const onScroll = (e: Event) => {
-      if (!listRef.current?.contains(e.target as Node)) close(false);
+      if (listRef.current?.contains(e.target as Node)) return;
+      const anchor = anchorRef.current;
+      const current = triggerRef.current?.getBoundingClientRect();
+      // A focus/click can queue a scroll notification before the menu opens.
+      if (
+        anchor &&
+        current &&
+        (Math.abs(current.top - anchor.top) > 1 || Math.abs(current.left - anchor.left) > 1)
+      )
+        close(false);
     };
     const onResize = () => close(false);
     window.addEventListener("pointerdown", onDown, true);
@@ -132,9 +146,12 @@ export function Select<T extends string>({
 
   useEffect(() => {
     if (!open) return;
-    listRef.current
-      ?.querySelector<HTMLElement>(`[data-index="${active}"]`)
-      ?.scrollIntoView({ block: "nearest" });
+    const list = listRef.current;
+    const option = list?.querySelector<HTMLElement>(`[data-index="${active}"]`);
+    if (!list || !option) return;
+    if (option.offsetTop < list.scrollTop) list.scrollTop = option.offsetTop;
+    else if (option.offsetTop + option.offsetHeight > list.scrollTop + list.clientHeight)
+      list.scrollTop = option.offsetTop + option.offsetHeight - list.clientHeight;
   }, [active, open]);
 
   const jumpTo = (key: string, now: number) => {
@@ -249,7 +266,7 @@ export function Select<T extends string>({
               </div>
             ))}
           </div>,
-          document.body,
+          portalTarget ?? document.body,
         )}
     </>
   );
