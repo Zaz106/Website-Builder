@@ -1,7 +1,6 @@
 "use client";
 
 import { pagePath } from "@/core/project";
-import { OpenAI } from "@lobehub/icons";
 import { Check, CloudOff, Download, Eye, Loader2, Moon, Sun, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { downloadExport, type ExportTarget } from "../export/downloadExport";
@@ -12,6 +11,7 @@ import { dispatch, useProject } from "../store/projectStore";
 import { Button, Menu, Segmented } from "../ui/controls";
 import { useDraft } from "../ui/useDraft";
 import { useEditorTheme } from "../theme/useEditorTheme";
+import { BrandIcon } from "./BrandIcon";
 import styles from "./shell.module.css";
 
 export function Header() {
@@ -43,9 +43,9 @@ export function Header() {
   return (
     <header className={styles.header}>
       <div className={styles.headerLeft}>
-        <span className={styles.brandMark} role="img" aria-label="OpenAI">
-          <OpenAI size={22} aria-hidden="true" />
-          <OpenAI.Text size={19} aria-hidden="true" className={styles.brandText} />
+        <span className={styles.brandMark}>
+          <BrandIcon size={22} />
+          <span className={styles.brandText}>Website Builder</span>
         </span>
         <span className={styles.betaBadge}>Beta</span>
       </div>

@@ -50,13 +50,14 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 7px;
+  gap: 9px;
   color: var(--editor-text);
 }
 
-/* The wordmark's box leaves room below for the "p" descender; nudge it level with the mark. */
 .brandText {
-  transform: translateY(1px);
+  font: 600 0.9375rem / 1 var(--editor-font);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .betaBadge {

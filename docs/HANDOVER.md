@@ -27,7 +27,7 @@ Priorities are block quality, easy direct element editing, clean scalable archit
 - Hidden optional elements must be easy to restore with the Elements eye controls. Required elements do not automatically get a universal hide switch.
 - Use direct colour pickers and the existing full font menu. Show actual site font names rather than “Site heading” in the font dropdown.
 - Nav/footer logos support uploaded images, the existing logo size slider and a compact Remove action identical to background image removal.
-- Header/grid share one height token (60px normally, growing together with enlarged text). Preserve the current separate OpenAI mark/Text source from f6e5746 and blue Beta badge. Do not restore the older Combine proposal.
+- Header/grid share one height token (60px normally, growing together with enlarged text). The brand is `BrandIcon` plus the "Website Builder" text; keep the blue Beta badge. Do not restore the older Combine proposal.
 - Project name/save state belong in the left panel heading. Header contains branding, Canvas/Flow, AI, Preview and Export.
 - Prebuilt page/template buttons were removed. Do not reintroduce them as part of redesign.
 - Block outlines use a clean 2px outside border, no offset gap/shadow underlay. Hover takes priority over block selection; element selection has its own outline. No white hover text labels.
