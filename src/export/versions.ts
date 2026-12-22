@@ -5,7 +5,7 @@
 export const EXPORT_VERSIONS = {
   react: "19.2.8",
   "react-dom": "19.2.8",
-  next: "16.3.6",
+  next: "16.5.3",
   typescript: "^5",
   "@types/react": "^19",
   "@types/react-dom": "^19",
